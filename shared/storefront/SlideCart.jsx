@@ -27,6 +27,8 @@ function Icon({ source }) {
 //   stickyTop    – `top` stays in place while the products scroll under it
 //   totalLabel   – "Subtotal" (default) or e.g. "Estimated total"
 //   showDiscount – the discount code row above the total (the Discounts section of the slide cart)
+//   note         – a line under the total, e.g. "Shipping is calculated in the next step"
+//   checkoutLabel, onCheckout – the footer button (default "Checkout", does nothing)
 //   fullHeight   – fills its container and scrolls the body (storefront), otherwise as tall as its content
 //                  with a minimum height (admin preview)
 // Without items it shows the empty cart (Figma "1.2 Slide Cart (Empty Cart)"): no title, `top` or footer,
@@ -42,6 +44,9 @@ export function SlideCart({
   stickyTop = false,
   totalLabel = 'Subtotal',
   showDiscount = false,
+  note,
+  checkoutLabel = 'Checkout',
+  onCheckout,
   fullHeight = false,
   onQuantityChange,
   onRemove,
@@ -144,8 +149,9 @@ export function SlideCart({
             {formatPrice(total)}
           </span>
         </div>
-        <button type="button" className="sf-PrimaryButton sf-SlideCart__checkout">
-          Checkout
+        {note && <p className="sf-SlideCart__note">{note}</p>}
+        <button type="button" className="sf-PrimaryButton sf-SlideCart__checkout" onClick={onCheckout}>
+          {checkoutLabel}
         </button>
       </footer>
     </div>

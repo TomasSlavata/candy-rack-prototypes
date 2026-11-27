@@ -26,10 +26,18 @@
   --sf-color-primary-disabled: rgba(74, 78, 82, 0.3);
   --sf-color-on-primary: #ffffff;
   --sf-color-overlay: rgba(0, 0, 0, 0.4);
+  --sf-color-option-border: rgba(40, 42, 44, 0.2); /* a choice card that isn't selected (shipping methods) */
+  --sf-color-bg-subtle: rgba(40, 42, 44, 0.05); /* info box, "Select different shipping method" */
+  --sf-color-critical: #be1414; /* error text, icon and input border */
+  --sf-color-critical-bg: rgba(190, 20, 20, 0.05); /* error box, input with an error */
 
   /* Corner radius */
   --sf-radius: 8px; /* thumbnails */
   --sf-radius-pill: 99999px; /* buttons, text inputs, badges, dividers, progress bars */
+  /* Rounded corner style (Figma "CR – Slide Cart – UXD-187", Delivery step) */
+  --sf-radius-control: 12px; /* buttons, text inputs, selects */
+  --sf-radius-card: 16px; /* choice cards, info and error boxes */
+  --sf-radius-none: 0; /* square corner style */
 
   /* Spacing */
   --sf-space-px: 1px;
@@ -38,6 +46,7 @@
   --sf-space-1-5: 6px;
   --sf-space-2: 8px;
   --sf-space-3: 12px;
+  --sf-space-3-5: 14px;
   --sf-space-4: 16px;
   --sf-space-5: 20px;
   --sf-space-6: 24px;
@@ -57,6 +66,9 @@
   --sf-font-weight-regular: 400;
   --sf-font-weight-semibold: 600;
 
+  /* Shadows */
+  --sf-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.12); /* a list over the content (postal code suggestions) – not in Figma yet */
+
   /* Motion */
   /* Slide cart opening and closing (Figma "9.1 Opening Animation", "9.2 Closing Animation") */
   --sf-duration-open: 260ms;
@@ -75,5 +87,8 @@
   --sf-icon-size: 20px;
   --sf-thumbnail-size: 96px;
   --sf-stepper-button-size: 38px;
+  --sf-input-height: 40px;
+  --sf-pin-width: 28px; /* pickup point pin */
+  --sf-pin-height: 42px;
   --sf-slide-cart-width: 480px; /* from a 696px wide viewport, below it the cart is full width */
 }

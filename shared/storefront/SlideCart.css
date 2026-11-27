@@ -347,6 +347,11 @@
   color: var(--sf-color-text-disabled);
 }
 
+/* A note under the total, e.g. "Shipping is calculated in the next step". */
+.sf-SlideCart__note {
+  color: var(--sf-color-text);
+}
+
 /* 16px between the total and the button (12px gap + 4px). */
 .sf-SlideCart__checkout {
   margin-top: var(--sf-space-1);

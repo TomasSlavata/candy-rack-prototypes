@@ -1,0 +1,397 @@
+/* The demo store around the slide cart, the temporary variant switch and the pickup point app mock.
+   The cart is styled by shared/storefront/SlideCart.css, the Delivery step by ../DeliveryStep.css. */
+
+.delivery-store {
+  /* Space the prototype settings take – the store and the cart sit next to (desktop) or below (mobile) them. */
+  --prototype-sidebar-width: 0px;
+  --prototype-bar-height: 56px;
+}
+
+@media (min-width: 768px) {
+  .delivery-store {
+    --prototype-sidebar-width: 380px;
+    --prototype-bar-height: 0px;
+  }
+}
+
+/* Figma "1.1 Cart" uses the rounded corner style (12px button and stepper), like the Delivery step. */
+.delivery-store .sf-SlideCart .sf-PrimaryButton,
+.delivery-store .sf-QuantityStepper {
+  border-radius: var(--sf-radius-control);
+}
+
+/* ——— TEMPORARY prototype settings (not part of the design) ———
+   Prototype chrome, not the store: it copies the iOS-style settings panel of the other
+   Candy Rack prototypes (line item offers, carousel), so its values aren't --sf- tokens. */
+
+.prototype-bar {
+  --pb-fill: rgba(118, 118, 128, 0.12);
+  --pb-label: #3c3c43;
+  --pb-text: #000;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: var(--prototype-bar-height);
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(40, 42, 44, 0.08);
+  font-family: var(--sf-font);
+}
+
+/* Desktop: settings sidebar on the left, full height, scrolls on its own. */
+@media (min-width: 768px) {
+  .prototype-bar {
+    bottom: 0;
+    width: var(--prototype-sidebar-width);
+    height: auto;
+    overflow-y: auto;
+    padding: 24px 20px;
+    border-bottom: none;
+    border-right: 1px solid rgba(40, 42, 44, 0.08);
+  }
+}
+
+/* Label above its control, the control spans the sidebar. */
+.prototype-bar__ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Mobile: label and control on one row. */
+@media (max-width: 767px) {
+  .prototype-bar__ctrl {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .prototype-bar__seg {
+    flex: 1 1 auto;
+  }
+}
+
+.prototype-bar__label {
+  color: var(--pb-label);
+  opacity: 0.75;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: -0.08px;
+  white-space: nowrap;
+}
+
+/* Hint under the settings: a grey box with a two-column list of countries and the digits to type. */
+.prototype-bar__hint {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .prototype-bar__hint {
+    display: flex;
+    margin-top: 20px;
+  }
+}
+
+.prototype-bar__codes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  /* Same grey fill and corners as the segmented control above. */
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--pb-fill);
+  color: var(--pb-text);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.08px;
+}
+
+.prototype-bar__codes > div {
+  display: flex;
+  gap: 8px;
+}
+
+.prototype-bar__codes dt {
+  flex: 0 0 72px;
+  color: var(--pb-label);
+  opacity: 0.75;
+}
+
+.prototype-bar__codes dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* iOS segmented control */
+.prototype-bar__seg {
+  display: flex;
+  gap: 2px;
+  height: 31px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--pb-fill);
+}
+
+.prototype-bar__seg button {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--pb-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.08px;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.prototype-bar__seg button[aria-pressed='true'] {
+  background: #fff;
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* ——— Demo store ——— */
+
+.store-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--prototype-bar-height);
+  margin-left: var(--prototype-sidebar-width);
+  padding: var(--sf-space-4) var(--sf-space-6);
+  border-bottom: var(--sf-space-px) solid var(--sf-color-border);
+}
+
+.store-main {
+  margin-left: var(--prototype-sidebar-width);
+  padding: var(--sf-space-6);
+  font-size: var(--sf-font-size-md);
+  line-height: var(--sf-line-height-md);
+}
+
+.store-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sf-space-3);
+}
+
+.store-notice p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--sf-color-text-muted);
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.secondary-button {
+  padding: var(--sf-space-2) var(--sf-space-4);
+  border: var(--sf-space-px) solid var(--sf-color-primary);
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-color-bg);
+  color: var(--sf-color-primary);
+}
+
+/* ——— Slide cart drawer (same as the rewards bar prototype, next to / below the prototype settings) ——— */
+
+.overlay {
+  position: fixed;
+  inset: var(--prototype-bar-height) 0 0 var(--prototype-sidebar-width);
+  background: var(--sf-color-overlay);
+}
+
+.slide-cart {
+  position: fixed;
+  top: var(--prototype-bar-height);
+  right: 0;
+  bottom: 0;
+  width: calc(100% - var(--prototype-sidebar-width));
+}
+
+.overlay,
+.slide-cart {
+  visibility: hidden;
+  transition:
+    opacity var(--sf-duration-close) var(--sf-easing-close),
+    transform var(--sf-duration-close) var(--sf-easing-close),
+    visibility 0s var(--sf-duration-close);
+}
+
+.overlay {
+  opacity: 0;
+}
+
+.slide-cart {
+  transform: translateX(100%);
+}
+
+.overlay.is-open,
+.slide-cart.is-open {
+  visibility: visible;
+  transition:
+    opacity var(--sf-duration-open) var(--sf-easing-open),
+    transform var(--sf-duration-open) var(--sf-easing-open),
+    visibility 0s;
+}
+
+.overlay.is-open {
+  opacity: 1;
+}
+
+.slide-cart.is-open {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .slide-cart,
+  .overlay.is-open,
+  .slide-cart.is-open {
+    transition: none;
+  }
+}
+
+/* Full width of the store area until it's 696px wide (below 768px the store is the whole viewport,
+   from 768px it's the viewport minus the 380px sidebar), 480px from then on.
+   Media queries can't use CSS variables. */
+@media (min-width: 696px) and (max-width: 767px), (min-width: 1076px) {
+  .slide-cart {
+    width: var(--sf-slide-cart-width);
+  }
+}
+
+/* ——— MOCK pickup point app ——— */
+
+.pickup-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sf-space-4);
+  font-size: var(--sf-font-size-md);
+  line-height: var(--sf-line-height-md);
+}
+
+.pickup-modal__overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--sf-color-overlay);
+}
+
+.pickup-modal__window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+  width: 100%;
+  max-width: var(--sf-slide-cart-width);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: var(--sf-space-5);
+  border-radius: var(--sf-radius-card);
+  background: var(--sf-color-bg);
+}
+
+.pickup-modal p,
+.pickup-modal h2,
+.pickup-modal ul {
+  margin: 0;
+}
+
+.pickup-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sf-space-4);
+}
+
+.pickup-modal__title {
+  font-size: var(--sf-font-size-xl);
+  line-height: var(--sf-line-height-xl);
+  font-weight: var(--sf-font-weight-semibold);
+}
+
+.pickup-modal__close {
+  display: flex;
+  padding: var(--sf-space-1-5);
+  margin: calc(-1 * var(--sf-space-1-5));
+  border: none;
+  background: none;
+  color: var(--sf-color-icon);
+}
+
+.pickup-modal__icon {
+  width: var(--sf-icon-size);
+  height: var(--sf-icon-size);
+  background-color: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.pickup-modal__mock {
+  padding: var(--sf-space-2) var(--sf-space-3);
+  border: var(--sf-space-px) dashed var(--sf-color-input-border);
+  border-radius: var(--sf-radius);
+  color: var(--sf-color-text-muted);
+  font-size: var(--sf-font-size-sm);
+  line-height: var(--sf-line-height-sm);
+}
+
+.pickup-modal__points {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.pickup-modal__point {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-3);
+  width: 100%;
+  padding: var(--sf-space-3);
+  border: var(--sf-space-px) solid var(--sf-color-option-border);
+  border-radius: var(--sf-radius-control);
+  background: var(--sf-color-bg);
+  color: var(--sf-color-text);
+  text-align: start;
+}
+
+.pickup-modal__point:hover,
+.pickup-modal__point.is-selected {
+  border-color: var(--sf-color-input-border-active);
+}
+
+.pickup-modal__point > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.pickup-modal__pin {
+  flex-shrink: 0;
+  width: var(--sf-pin-width);
+  height: var(--sf-pin-height);
+  object-fit: contain;
+}

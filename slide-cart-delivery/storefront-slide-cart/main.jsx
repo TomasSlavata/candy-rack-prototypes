@@ -1,0 +1,258 @@
+import { useState } from 'react';
+import { renderStorefront } from '../../shared/storefront/StorefrontShell.jsx';
+import { SlideCart, formatMoney } from '../../shared/storefront/SlideCart.jsx';
+import { usePersistentState, useFeatureSettings } from '../../shared/usePersistentState.js';
+import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
+import { CURRENCY, DEFAULT_SETTINGS } from '../settings.js';
+import { DeliveryStep } from '../DeliveryStep.jsx';
+import { SAMPLE_PREFIXES } from '../postalCode.js';
+import { PickupPointModal } from './PickupPointModal.jsx';
+import './styles.css';
+
+// Sample data from Figma "36.3 Storefront • Shipping Method" – a Czech store.
+const INITIAL_CART = [
+  { id: 'zoom-fly', title: 'Nike Zoom Fly 5 Premium', variant: '44 / White', price: 100, quantity: 1, image: nikeZoomFly },
+];
+const COUNTRIES = ['Czechia', 'Slovakia', 'Poland', 'Hungary', 'Romania'];
+
+// Shipping methods for any postal code (Shopify returns them for the address – Storefront API CartDeliveryOption).
+// Pickup methods come with their points: in production the pickup point app (e.g. Globe Pickup Points & Shipping)
+// shows its own map; the points here are made up, only the first Zásilkovna ones are from Figma.
+const METHODS = [
+  {
+    id: 'zasilkovna',
+    title: 'Zásilkovna pickup point',
+    description: '1–2 business days',
+    price: 2.99,
+    pickupPoints: [
+      { id: 'z-box-karlin', name: 'Z-BOX Praha 8, Karlín, Křižíkova 213/44', address: 'Křižíkova 44, Praha, 186 00' },
+      { id: 'ella-shop', name: 'ELLA Shop', address: 'Dělnická 71, Praha, 170 00' },
+      { id: 'z-box-florenc', name: 'Z-BOX Praha 8, Florenc', address: 'Křižíkova 2, Praha, 186 00' },
+    ],
+  },
+  {
+    id: 'ppl',
+    title: 'PPL pickup point',
+    description: '1–2 business days',
+    price: 3.49,
+    pickupPoints: [
+      { id: 'ppl-albert', name: 'PPL Parcelshop – Albert Karlín', address: 'Sokolovská 100, Praha, 186 00' },
+      { id: 'ppl-box-vitkova', name: 'PPL Parcelbox Vítkova', address: 'Vítkova 12, Praha, 186 00' },
+    ],
+  },
+  { id: 'gls', title: 'GLS home delivery', description: 'Next business day', price: 4.99 },
+];
+
+const VARIANTS = [
+  { value: 1, label: 'Cards' },
+  { value: 2, label: 'Grouped' },
+];
+
+// Slide cart with the Delivery step. Texts and font sizes come from the admin part (after Save).
+// Everything else lives only in this page (a reload starts over), except the variant switch.
+function Storefront() {
+  const [settings] = useFeatureSettings(DEFAULT_SETTINGS);
+  // TEMPORARY: compares the two ways a chosen method can show, until the team picks one.
+  const [variant, setVariant] = usePersistentState('slide-cart-delivery:variant', 1);
+
+  const [cart, setCart] = useState(INITIAL_CART);
+  const [isCartOpen, setCartOpen] = useState(true);
+  const [step, setStep] = useState('cart'); // 'cart' | 'delivery'
+  const [checkedOut, setCheckedOut] = useState(false);
+
+  const [country, setCountry] = useState(COUNTRIES[0]);
+  const [postalCode, setPostalCode] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
+  const [pickupPoints, setPickupPoints] = useState({}); // chosen point by method id
+  // The pickup point app: { methodId, previousId } – previousId is the method to go back to if it closes
+  // without a point.
+  const [modal, setModal] = useState(null);
+  const [errors, setErrors] = useState({});
+  const [errorKey, setErrorKey] = useState(undefined);
+
+  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const selected = METHODS.find((method) => method.id === selectedId);
+  const pickupPoint = selected?.pickupPoints && pickupPoints[selected.id];
+
+  const changePostalCode = (value) => {
+    setPostalCode(value);
+    if (value.trim() !== '') {
+      setErrors((current) => ({ ...current, postalCode: false }));
+    } else {
+      // No postal code, no methods – the choice goes too.
+      setSelectedId(null);
+      setPickupPoints({});
+      setErrors((current) => ({ ...current, method: false }));
+    }
+  };
+
+  // A pickup method opens the pickup point app right away (Figma flow).
+  const selectMethod = (id) => {
+    const method = METHODS.find((item) => item.id === id);
+    setErrors((current) => ({ ...current, method: false }));
+    if (method.pickupPoints && !(id === selectedId && pickupPoints[id])) {
+      setModal({ methodId: id, previousId: selectedId });
+    }
+    setSelectedId(id);
+  };
+
+  const choosePoint = (point) => {
+    setPickupPoints((current) => ({ ...current, [modal.methodId]: point }));
+    setModal(null);
+  };
+
+  // Closed without a point: back to what was chosen before (nothing, for the first choice – Figma 1.3).
+  // From "Change", the point chosen before stays.
+  const closeModal = () => {
+    if (!pickupPoints[modal.methodId]) setSelectedId(modal.previousId);
+    setModal(null);
+  };
+
+  const continueToCheckout = () => {
+    const found = {
+      postalCode: postalCode.trim() === '',
+      method: postalCode.trim() !== '' && !(selected && (!selected.pickupPoints || pickupPoint)),
+    };
+    if (found.postalCode || found.method) {
+      setErrors(found);
+      setErrorKey((key) => (key ?? 0) + 1);
+      return;
+    }
+    checkout();
+  };
+
+  const checkout = () => {
+    setCartOpen(false);
+    setCheckedOut(true);
+  };
+
+  const openCart = () => {
+    setCheckedOut(false);
+    setCartOpen(true);
+  };
+
+  const delivery = settings.enabled;
+
+  return (
+    <div className="delivery-store">
+      {/* TEMPORARY – not part of the design: prototype settings (same look as the other Candy Rack prototypes). */}
+      <div className="prototype-bar">
+        <div className="prototype-bar__ctrl">
+          <span className="prototype-bar__label" id="prototype-variant">
+            Variant
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-variant">
+            {VARIANTS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={variant === value}
+                onClick={() => setVariant(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {/* Which postal codes have sample suggestions (postalCode.js). Desktop only – the mobile bar has no room. */}
+        <div className="prototype-bar__ctrl prototype-bar__hint">
+          <span className="prototype-bar__label">Postal codes with suggestions</span>
+          <dl className="prototype-bar__codes">
+            {SAMPLE_PREFIXES.map(({ country, prefixes }) => (
+              <div key={country}>
+                <dt>{country}</dt>
+                <dd>{prefixes.join(', ')}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+
+      <header className="store-header">
+        <strong>Demo store</strong>
+        <button type="button" className="link-button" onClick={openCart}>
+          Cart ({count})
+        </button>
+      </header>
+
+      <main className="store-main">
+        {checkedOut ? (
+          <div className="store-notice">
+            <p>
+              <strong>The customer goes to Shopify checkout</strong> (not part of the prototype).
+            </p>
+            {delivery && selected && (
+              <p className="muted">
+                {selected.title}
+                {pickupPoint && ` – ${pickupPoint.name}`}, {formatMoney(selected.price, CURRENCY)}
+              </p>
+            )}
+            <button type="button" className="secondary-button" onClick={openCart}>
+              Back to cart
+            </button>
+          </div>
+        ) : (
+          <p className="muted">Open the cart to try the Delivery step.</p>
+        )}
+      </main>
+
+      <div className={`overlay${isCartOpen ? ' is-open' : ''}`} onClick={() => setCartOpen(false)} />
+      <aside className={`slide-cart${isCartOpen ? ' is-open' : ''}`} aria-label="Cart" aria-hidden={!isCartOpen}>
+        {delivery && step === 'delivery' && cart.length > 0 ? (
+          <DeliveryStep
+            fullHeight
+            postalCodeSuggestions
+            settings={settings}
+            currency={CURRENCY}
+            subtotal={subtotal}
+            countries={COUNTRIES}
+            country={country}
+            postalCode={postalCode}
+            methods={METHODS}
+            selectedId={selectedId}
+            pickupPoint={pickupPoint}
+            errors={errors}
+            errorKey={errorKey}
+            variant={variant}
+            onCountryChange={setCountry}
+            onPostalCodeChange={changePostalCode}
+            onSelectMethod={selectMethod}
+            onChangePickupPoint={() => setModal({ methodId: selectedId, previousId: selectedId })}
+            onBack={() => setStep('cart')}
+            onClose={() => setCartOpen(false)}
+            onContinue={continueToCheckout}
+          />
+        ) : (
+          // Figma 1.1: with Delivery on, the cart leads to the Delivery step instead of checkout.
+          <SlideCart
+            fullHeight
+            items={cart}
+            currency={CURRENCY}
+            totalLabel="Estimated total"
+            showDiscount
+            note={delivery ? 'Shipping is calculated in the next step' : undefined}
+            checkoutLabel={delivery ? 'Continue to delivery' : 'Checkout'}
+            onCheckout={delivery ? () => setStep('delivery') : checkout}
+            onQuantityChange={(id, quantity) =>
+              setCart((current) => current.map((item) => (item.id === id ? { ...item, quantity } : item)))
+            }
+            onRemove={(id) => setCart((current) => current.filter((item) => item.id !== id))}
+            onClose={() => setCartOpen(false)}
+          />
+        )}
+      </aside>
+
+      {modal && (
+        <PickupPointModal
+          method={METHODS.find((method) => method.id === modal.methodId)}
+          selectedPointId={pickupPoints[modal.methodId]?.id}
+          onChoose={choosePoint}
+          onClose={closeModal}
+        />
+      )}
+    </div>
+  );
+}
+
+renderStorefront(<Storefront />);
