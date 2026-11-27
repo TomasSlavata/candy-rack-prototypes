@@ -405,12 +405,9 @@ function MethodError({ boxRef, text }) {
 
 // The shipping methods, as variant 1 or 2 (see DeliveryStep).
 function Methods({ settings, methods, selectedId, pickupPoint, variant, error, formatPrice, onSelect, onChangePickupPoint }) {
-  // Variant 2: with a method chosen, the list collapses to it; "Select different shipping method" opens it again.
-  const [expanded, setExpanded] = useState(false);
-  const select = (id) => {
-    onSelect?.(id);
-    setExpanded(false);
-  };
+  // Variant 2: with a method chosen, the list collapses to it; "Select different shipping method" clears
+  // the choice, which opens the whole list again with nothing selected.
+  const select = (id) => onSelect?.(id);
 
   const row = (method) => (
     <MethodRow
@@ -439,13 +436,13 @@ function Methods({ settings, methods, selectedId, pickupPoint, variant, error, f
   }
 
   const selected = methods.find((method) => method.id === selectedId);
-  if (selected && !expanded) {
+  if (selected) {
     return (
       <div className="sf-Delivery__list" role="radiogroup" aria-label={settings.shippingMethodTitle}>
         {error}
         <div>
           <div className="sf-OptionCard sf-OptionCard--selected sf-OptionCard--raised">{row(selected)}</div>
-          <button type="button" className="sf-SelectDifferent" aria-expanded={false} onClick={() => setExpanded(true)}>
+          <button type="button" className="sf-SelectDifferent" onClick={() => select(null)}>
             <span>Select different shipping method</span>
             <Icon source={chevronDownIcon} />
           </button>

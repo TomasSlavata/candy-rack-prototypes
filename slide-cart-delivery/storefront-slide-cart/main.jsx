@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { renderStorefront } from '../../shared/storefront/StorefrontShell.jsx';
 import { SlideCart, formatMoney } from '../../shared/storefront/SlideCart.jsx';
 import { usePersistentState, useFeatureSettings } from '../../shared/usePersistentState.js';
@@ -64,8 +64,7 @@ function Storefront() {
   const [postalCode, setPostalCode] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [pickupPoints, setPickupPoints] = useState({}); // chosen point by method id
-  // The pickup point app: { methodId, previousId } – previousId is the method to go back to if it closes
-  // without a point.
+  // The pickup point app: { methodId } – the pickup method it picks a point for.
   const [modal, setModal] = useState(null);
   const [errors, setErrors] = useState({});
   const [errorKey, setErrorKey] = useState(undefined);
@@ -73,15 +72,23 @@ function Storefront() {
   // Shipping method section: "none" (info box), "loading" (skeleton) or "shown" (methods).
   // Every complete postal code loads its methods (SAMPLE: the same methods for any code).
   // While the customer edits the code (the field has focus), the methods (and the footer) stay as they are, until:
-  //   – the code is complete again: they load again, the chosen method and point stay;
+  //   – the code is complete again: they load again. The same code keeps the chosen method and point;
+  //     a different code keeps a home delivery but drops a pickup method with its point (it was near
+  //     the old address), so the customer picks a point again;
   //   – the customer leaves the field with an incomplete (or empty) code, or "Continue to checkout"
   //     with an incomplete code: back to the info box.
   const complete = isCompletePostalCode(country, postalCode);
   const loadKey = complete ? `${country} ${postalCode}` : null;
   const [methodsState, setMethodsState] = useState('none');
   const [hadMethods, setHadMethods] = useState(false); // methods were shown before this edit
+  const choiceKey = useRef(null); // the code the chosen method and point are for
   useEffect(() => {
     if (loadKey) {
+      if (choiceKey.current !== null && choiceKey.current !== loadKey) {
+        setPickupPoints({});
+        setSelectedId((id) => (METHODS.find((method) => method.id === id)?.pickupPoints ? null : id));
+      }
+      choiceKey.current = loadKey;
       setMethodsState('loading');
       const timer = setTimeout(() => {
         setMethodsState('shown');
@@ -115,27 +122,27 @@ function Storefront() {
     setErrors({});
   };
 
-  // A pickup method opens the pickup point app right away (Figma flow).
+  // A pickup method opens the pickup point app right away (Figma flow) and only becomes the chosen
+  // method once a point is picked there. null clears the choice (variant 2: "Select different shipping method").
   const selectMethod = (id) => {
     const method = METHODS.find((item) => item.id === id);
     setErrors((current) => ({ ...current, method: false }));
-    if (method.pickupPoints && !(id === selectedId && pickupPoints[id])) {
-      setModal({ methodId: id, previousId: selectedId });
+    if (method?.pickupPoints && !(id === selectedId && pickupPoints[id])) {
+      setModal({ methodId: id });
+      return;
     }
     setSelectedId(id);
   };
 
   const choosePoint = (point) => {
     setPickupPoints((current) => ({ ...current, [modal.methodId]: point }));
+    setSelectedId(modal.methodId);
     setModal(null);
   };
 
-  // Closed without a point: back to what was chosen before (nothing, for the first choice – Figma 1.3).
+  // Closed without a point: what was chosen before stays (nothing, for the first choice – Figma 1.3).
   // From "Change", the point chosen before stays.
-  const closeModal = () => {
-    if (!pickupPoints[modal.methodId]) setSelectedId(modal.previousId);
-    setModal(null);
-  };
+  const closeModal = () => setModal(null);
 
   const continueToCheckout = () => {
     const found = {
@@ -254,7 +261,7 @@ function Storefront() {
             onPostalCodeChange={changePostalCode}
             onPostalCodeBlur={leavePostalCode}
             onSelectMethod={selectMethod}
-            onChangePickupPoint={() => setModal({ methodId: selectedId, previousId: selectedId })}
+            onChangePickupPoint={() => setModal({ methodId: selectedId })}
             onBack={() => setStep('cart')}
             onClose={() => setCartOpen(false)}
             onContinue={continueToCheckout}
