@@ -32,7 +32,7 @@ function Icon({ source }) {
 // Every change of the digits asks again – typing fast asks only once the customer pauses.
 // Keyboard: ↓/↑ move through the list, Enter picks, Escape closes it.
 // suggest=false – a plain formatted field (admin preview).
-function PostalCodeInput({ country, value, invalid, suggest, onChange }) {
+function PostalCodeInput({ country, value, invalid, suggest, onChange, onBlur }) {
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -117,6 +117,7 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange }) {
         onBlur={() => {
           setOpen(false);
           setActive(-1);
+          onBlur?.();
         }}
         onKeyDown={onKeyDown}
       />
@@ -169,9 +170,10 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange }) {
 //   settings     – texts, font sizes and the link color (settings.js)
 //   countries    – names for the Country select
 //   methods      – [{ id, title, description, price, pickupPoints }] – pickupPoints means the customer picks
-//                  a point after choosing the method. Shown once the postal code is complete (all digits
-//                  of the country's format), until then the info box.
-//   methodsLoading – the methods for the postal code are on their way: a skeleton of 2 methods instead
+//                  a point after choosing the method.
+//   methodsState – what the Shipping method section shows: "none" the info box, "loading" a skeleton of
+//                  2 methods, "shown" the methods. Without it: the methods once the postal code is complete
+//                  (all digits of the country's format), the info box until then (admin preview).
 //   selectedId   – the chosen method, pickupPoint – the point chosen for it ({ name, address })
 //   errors       – { postalCode, method } after "Continue to checkout"; errorKey changes with every press,
 //                  so the error scrolls into view again
@@ -196,9 +198,10 @@ export function DeliveryStep({
   corners = 'rounded',
   fullHeight = false,
   postalCodeSuggestions = false,
-  methodsLoading = false,
+  methodsState,
   onCountryChange,
   onPostalCodeChange,
+  onPostalCodeBlur,
   onSelectMethod,
   onChangePickupPoint,
   onBack,
@@ -206,11 +209,11 @@ export function DeliveryStep({
   onContinue,
 }) {
   const formatPrice = (amount) => formatMoney(amount, currency);
-  const complete = isCompletePostalCode(country, postalCode);
-  const showMethods = complete && !methodsLoading;
+  const shownState = methodsState ?? (isCompletePostalCode(country, postalCode) ? 'shown' : 'none');
+  const showMethods = shownState === 'shown';
   const selected = methods.find((method) => method.id === selectedId);
   // A pickup method counts as chosen only with its point.
-  // Only while the methods show – a choice kept from another postal code doesn't count until they load.
+  // Only while the methods show – a choice kept for another postal code doesn't count while they load.
   const chosen = showMethods && selected && (!selected.pickupPoints || pickupPoint) ? selected : null;
   const total = subtotal + (chosen?.price ?? 0);
   const buttonLabel = settings.buttonLabel.replaceAll(TOTAL_VARIABLE, formatPrice(total));
@@ -288,6 +291,7 @@ export function DeliveryStep({
                 invalid={Boolean(errors.postalCode)}
                 suggest={postalCodeSuggestions}
                 onChange={onPostalCodeChange}
+                onBlur={onPostalCodeBlur}
               />
               {errors.postalCode && <span className="sf-Field__error">{settings.postalCodeError}</span>}
             </label>
@@ -295,13 +299,13 @@ export function DeliveryStep({
 
           <section className="sf-Delivery__methods">
             <h3 className="sf-Delivery__heading">{settings.shippingMethodTitle}</h3>
-            {!complete ? (
-              // Shown until the postal code is complete (admin: Banner).
+            {shownState === 'none' ? (
+              // Shown until there are methods for the postal code (admin: Banner).
               <div className="sf-InfoBox">
                 <Icon source={infoIcon} />
                 <p>{settings.bannerText}</p>
               </div>
-            ) : methodsLoading ? (
+            ) : shownState === 'loading' ? (
               <MethodsSkeleton variant={variant} />
             ) : (
               <Methods

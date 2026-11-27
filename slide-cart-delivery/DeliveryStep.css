@@ -69,6 +69,15 @@
   border-color: var(--sf-color-input-border-active);
 }
 
+/* Hover (Figma "Select" and "Text Input", State=Hover): darker 1px border. Not on a field with an error,
+   and only on devices that hover. */
+@media (hover: hover) {
+  .sf-TextInput:not(.sf-TextInput--error):hover,
+  .sf-Select select:hover {
+    border-color: var(--sf-color-input-border-active);
+  }
+}
+
 /* Error (Figma 1.2.1): 2px red border, light red fill. */
 .sf-TextInput--error,
 .sf-TextInput--error:focus {

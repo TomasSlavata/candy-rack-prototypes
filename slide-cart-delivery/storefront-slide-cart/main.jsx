@@ -70,19 +70,31 @@ function Storefront() {
   const [errors, setErrors] = useState({});
   const [errorKey, setErrorKey] = useState(undefined);
 
-  // The methods load for every new complete postal code (SAMPLE: the same methods for any code).
-  // While the code is incomplete the info box shows; the chosen method and point stay for the next code.
+  // Shipping method section: "none" (info box), "loading" (skeleton) or "shown" (methods).
+  // Every complete postal code loads its methods (SAMPLE: the same methods for any code).
+  // While the customer edits the code (the field has focus), the methods (and the footer) stay as they are, until:
+  //   – the code is complete again: they load again, the chosen method and point stay;
+  //   – the customer leaves the field with an incomplete (or empty) code, or "Continue to checkout"
+  //     with an incomplete code: back to the info box.
   const complete = isCompletePostalCode(country, postalCode);
   const loadKey = complete ? `${country} ${postalCode}` : null;
-  const [loadedKey, setLoadedKey] = useState(null); // the code the shown methods are for
-  const methodsLoading = loadKey !== null && loadKey !== loadedKey;
+  const [methodsState, setMethodsState] = useState('none');
+  const [hadMethods, setHadMethods] = useState(false); // methods were shown before this edit
   useEffect(() => {
-    if (!loadKey) {
-      setLoadedKey(null); // the same code typed again loads again
-      return undefined;
+    if (loadKey) {
+      setMethodsState('loading');
+      const timer = setTimeout(() => {
+        setMethodsState('shown');
+        setHadMethods(true);
+      }, METHODS_WAIT);
+      return () => clearTimeout(timer);
     }
-    const timer = setTimeout(() => setLoadedKey(loadKey), METHODS_WAIT);
-    return () => clearTimeout(timer);
+    // Editing (even an empty field): keep what's there. A load cut short goes back to the methods shown
+    // before (if any).
+    setMethodsState((current) => (current === 'loading' ? (hadMethods ? 'shown' : 'none') : current));
+    return undefined;
+    // hadMethods is only read for a load cut short.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadKey]);
 
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -90,9 +102,16 @@ function Storefront() {
   const selected = METHODS.find((method) => method.id === selectedId);
   const pickupPoint = selected?.pickupPoints && pickupPoints[selected.id];
 
+  // Left the field with an incomplete or empty code: the methods for the old code go.
+  const leavePostalCode = () => {
+    if (complete || methodsState === 'none') return;
+    setMethodsState('none');
+    setHadMethods(false);
+  };
+
   const changePostalCode = (value) => {
     setPostalCode(value);
-    // A new postal code: its error goes, and the methods (with their error) until they load again.
+    // A new postal code: the postal code and method errors go.
     setErrors({});
   };
 
@@ -125,6 +144,11 @@ function Storefront() {
       method: complete && !(selected && (!selected.pickupPoints || pickupPoint)),
     };
     if (found.postalCode || found.method) {
+      // An incomplete code: the methods for an old code go, the info box says what to do.
+      if (found.postalCode) {
+        setMethodsState('none');
+        setHadMethods(false);
+      }
       setErrors(found);
       setErrorKey((key) => (key ?? 0) + 1);
       return;
@@ -213,7 +237,7 @@ function Storefront() {
           <DeliveryStep
             fullHeight
             postalCodeSuggestions
-            methodsLoading={methodsLoading}
+            methodsState={methodsState}
             settings={settings}
             currency={CURRENCY}
             subtotal={subtotal}
@@ -228,6 +252,7 @@ function Storefront() {
             variant={variant}
             onCountryChange={setCountry}
             onPostalCodeChange={changePostalCode}
+            onPostalCodeBlur={leavePostalCode}
             onSelectMethod={selectMethod}
             onChangePickupPoint={() => setModal({ methodId: selectedId, previousId: selectedId })}
             onBack={() => setStep('cart')}
