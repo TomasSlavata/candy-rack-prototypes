@@ -6,10 +6,15 @@ import chevronLeftIcon from '../shared/storefront/images/chevron-left.svg';
 import closeIcon from '../shared/storefront/images/close.svg';
 import infoIcon from '../shared/storefront/images/info.svg';
 import plusIcon from '../shared/storefront/images/plus.svg';
+import spinnerIcon from '../shared/storefront/images/spinner.svg';
 import packetaPin from './images/packeta-pin.svg';
-import radioCheckedIcon from './images/radio-checked.svg';
-import radioIcon from './images/radio.svg';
-import { formatPostalCode, suggestPostalCodes } from './postalCode.js';
+import {
+  SUGGEST_FROM_DIGITS,
+  SUGGEST_WAIT,
+  formatPostalCode,
+  isCompletePostalCode,
+  suggestPostalCodes,
+} from './postalCode.js';
 import { TOTAL_VARIABLE } from './settings.js';
 import '../shared/storefront/tokens.css';
 import '../shared/storefront/SlideCart.css';
@@ -22,6 +27,9 @@ function Icon({ source }) {
 
 // Postal code field with suggestions (combobox): formatted as the customer types (postalCode.js),
 // from 3 digits a list of matching codes with their city opens under it. Picking one fills the field.
+// The codes come from a service, so they take a moment (SUGGEST_WAIT): meanwhile the list shows "Searching…".
+// When the service finds nothing, the list says so – the customer can keep the code as typed.
+// Every change of the digits asks again – typing fast asks only once the customer pauses.
 // Keyboard: ↓/↑ move through the list, Enter picks, Escape closes it.
 // suggest=false – a plain formatted field (admin preview).
 function PostalCodeInput({ country, value, invalid, suggest, onChange }) {
@@ -29,8 +37,30 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const activeOption = useRef(null);
-  const suggestions = suggest ? suggestPostalCodes(country, value) : [];
-  const shown = open && suggestions.length > 0;
+  const [suggestions, setSuggestions] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [searched, setSearched] = useState(false); // the service answered for the current digits
+  const noResults = searched && suggestions.length === 0;
+  const shown = open && (loading || searched);
+
+  // SAMPLE: stands in for the request to the postal code service.
+  const digits = value.replace(/\D/g, '');
+  useEffect(() => {
+    setSuggestions([]);
+    setSearched(false);
+    setActive(-1);
+    if (!suggest || digits.length < SUGGEST_FROM_DIGITS) {
+      setLoading(false);
+      return undefined;
+    }
+    setLoading(true);
+    const timer = setTimeout(() => {
+      setSuggestions(suggestPostalCodes(country, digits));
+      setLoading(false);
+      setSearched(true);
+    }, SUGGEST_WAIT);
+    return () => clearTimeout(timer);
+  }, [suggest, country, digits]);
 
   useEffect(() => {
     activeOption.current?.scrollIntoView({ block: 'nearest' });
@@ -92,7 +122,26 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange }) {
       />
       {shown && (
         // mousedown would blur the field and close the list before the click lands.
-        <ul className="sf-Suggestions" id={listId} role="listbox" onMouseDown={(event) => event.preventDefault()}>
+        <ul
+          className="sf-Suggestions"
+          id={listId}
+          role="listbox"
+          aria-busy={loading}
+          onMouseDown={(event) => event.preventDefault()}
+        >
+          {loading && (
+            <li className="sf-Suggestions__status" role="status">
+              <span className="sf-Suggestions__spinner">
+                <Icon source={spinnerIcon} />
+              </span>
+              Searching…
+            </li>
+          )}
+          {noResults && (
+            <li className="sf-Suggestions__status" role="status">
+              No matching postal codes
+            </li>
+          )}
           {suggestions.map((suggestion, index) => (
             <li
               key={suggestion.code}
@@ -120,7 +169,9 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange }) {
 //   settings     – texts, font sizes and the link color (settings.js)
 //   countries    – names for the Country select
 //   methods      – [{ id, title, description, price, pickupPoints }] – pickupPoints means the customer picks
-//                  a point after choosing the method. Shown once a postal code is entered.
+//                  a point after choosing the method. Shown once the postal code is complete (all digits
+//                  of the country's format), until then the info box.
+//   methodsLoading – the methods for the postal code are on their way: a skeleton of 2 methods instead
 //   selectedId   – the chosen method, pickupPoint – the point chosen for it ({ name, address })
 //   errors       – { postalCode, method } after "Continue to checkout"; errorKey changes with every press,
 //                  so the error scrolls into view again
@@ -145,6 +196,7 @@ export function DeliveryStep({
   corners = 'rounded',
   fullHeight = false,
   postalCodeSuggestions = false,
+  methodsLoading = false,
   onCountryChange,
   onPostalCodeChange,
   onSelectMethod,
@@ -154,10 +206,12 @@ export function DeliveryStep({
   onContinue,
 }) {
   const formatPrice = (amount) => formatMoney(amount, currency);
-  const hasPostalCode = postalCode.trim() !== '';
+  const complete = isCompletePostalCode(country, postalCode);
+  const showMethods = complete && !methodsLoading;
   const selected = methods.find((method) => method.id === selectedId);
   // A pickup method counts as chosen only with its point.
-  const chosen = selected && (!selected.pickupPoints || pickupPoint) ? selected : null;
+  // Only while the methods show – a choice kept from another postal code doesn't count until they load.
+  const chosen = showMethods && selected && (!selected.pickupPoints || pickupPoint) ? selected : null;
   const total = subtotal + (chosen?.price ?? 0);
   const buttonLabel = settings.buttonLabel.replaceAll(TOTAL_VARIABLE, formatPrice(total));
 
@@ -241,7 +295,15 @@ export function DeliveryStep({
 
           <section className="sf-Delivery__methods">
             <h3 className="sf-Delivery__heading">{settings.shippingMethodTitle}</h3>
-            {hasPostalCode ? (
+            {!complete ? (
+              // Shown until the postal code is complete (admin: Banner).
+              <div className="sf-InfoBox">
+                <Icon source={infoIcon} />
+                <p>{settings.bannerText}</p>
+              </div>
+            ) : methodsLoading ? (
+              <MethodsSkeleton variant={variant} />
+            ) : (
               <Methods
                 settings={settings}
                 methods={methods}
@@ -253,12 +315,6 @@ export function DeliveryStep({
                 onSelect={onSelectMethod}
                 onChangePickupPoint={onChangePickupPoint}
               />
-            ) : (
-              // Shown until a postal code is entered (admin: Banner).
-              <div className="sf-InfoBox">
-                <Icon source={infoIcon} />
-                <p>{settings.bannerText}</p>
-              </div>
             )}
           </section>
         </div>
@@ -293,6 +349,43 @@ export function DeliveryStep({
           {buttonLabel}
         </button>
       </footer>
+    </div>
+  );
+}
+
+// While the methods load: 2 placeholder methods in the variant's layout – separate cards (1) or one card (2).
+function MethodsSkeleton({ variant }) {
+  const row = (
+    <div className="sf-OptionRow sf-SkeletonRow">
+      <span className="sf-Skeleton sf-Skeleton--radio" />
+      <span className="sf-OptionRow__text">
+        <span className="sf-SkeletonLine sf-SkeletonLine--name">
+          <span className="sf-Skeleton" />
+        </span>
+        <span className="sf-SkeletonLine sf-SkeletonLine--description">
+          <span className="sf-Skeleton" />
+        </span>
+      </span>
+      <span className="sf-SkeletonLine sf-SkeletonLine--price">
+        <span className="sf-Skeleton" />
+      </span>
+    </div>
+  );
+
+  return (
+    <div className="sf-Delivery__list" role="status" aria-label="Loading shipping methods">
+      {variant === 1 ? (
+        <>
+          <div className="sf-OptionCard">{row}</div>
+          <div className="sf-OptionCard">{row}</div>
+        </>
+      ) : (
+        <div className="sf-OptionCard">
+          {row}
+          <Divider />
+          {row}
+        </div>
+      )}
     </div>
   );
 }
@@ -385,7 +478,7 @@ function MethodRow({ method, checked, pickupPoint, settings, formatPrice, onSele
   return (
     <>
       <button type="button" role="radio" aria-checked={checked} className="sf-OptionRow" onClick={onSelect}>
-        <img className="sf-Radio" src={checked ? radioCheckedIcon : radioIcon} alt="" />
+        <span className={`sf-Radio${checked ? ' sf-Radio--checked' : ''}`} aria-hidden="true" />
         <span className="sf-OptionRow__text">
           <span className="sf-OptionRow__name">{method.title}</span>
           <span className="sf-OptionRow__description">{method.description}</span>

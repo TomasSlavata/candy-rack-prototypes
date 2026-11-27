@@ -44,6 +44,7 @@ import appIcon from '../../shared/admin/candy-rack-icon.png';
 import { CURRENCY, DEFAULT_SETTINGS } from '../settings.js';
 import { DeliveryStep } from '../DeliveryStep.jsx';
 import { DeliveryCard } from './DeliveryCard.jsx';
+import { isCompletePostalCode } from '../postalCode.js';
 
 // Page layout from Figma "4.0 Responsive Layout" (same as the rewards bar prototype):
 //   1280+      three columns: SC navigation card | settings card | preview
@@ -198,7 +199,9 @@ function DeliveryPreview({ settings }) {
   };
 
   const continueToCheckout = () => {
-    const found = { postalCode: postalCode.trim() === '', method: postalCode.trim() !== '' && !selectedId };
+    // Methods show only for a complete postal code (DeliveryStep).
+    const complete = isCompletePostalCode(PREVIEW_COUNTRIES[0], postalCode);
+    const found = { postalCode: !complete, method: complete && !selectedId };
     if (!found.postalCode && !found.method) return;
     setErrors(found);
     setErrorKey((key) => (key ?? 0) + 1);

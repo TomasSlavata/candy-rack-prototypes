@@ -26,6 +26,18 @@ export function formatPostalCode(country, value) {
   return result;
 }
 
+// Whether the postal code has all the digits of the country's format – only then can Shopify return
+// the shipping methods for it. A country without a format: anything entered.
+export function isCompletePostalCode(country, value) {
+  const format = FORMATS[country];
+  if (!format) return value.trim() !== '';
+  return formatPostalCode(country, value).length === format.length;
+}
+
+// How long the shipping methods take to load for a complete postal code, in ms (SAMPLE: a real
+// answer from Shopify varies).
+export const METHODS_WAIT = 800;
+
 // Postal codes the field suggests – SAMPLE DATA for the prototype, a few cities per country.
 // In production they come from a postal code service (Shopify doesn't offer a lookup).
 // SAMPLE_PREFIXES lists what to type to see them (the storefront's prototype settings show it).
@@ -105,6 +117,10 @@ const SAMPLE_CODES = {
 
 // Suggestions start after this many digits.
 export const SUGGEST_FROM_DIGITS = 3;
+
+// How long the suggestions take after the last digit, in ms: the field waits for a pause in typing
+// (300 ms) and then for the service's answer (SAMPLE: 600 ms, a real one varies).
+export const SUGGEST_WAIT = 300 + 600;
 
 const digitsOf = (value) => value.replace(/\D/g, '');
 

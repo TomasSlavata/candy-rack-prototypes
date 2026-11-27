@@ -121,6 +121,30 @@
   color: var(--sf-color-text-muted);
 }
 
+/* Instead of the codes: a spinner and "Searching…" while they load, or "No matching postal codes". */
+.sf-Suggestions__status {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  padding: var(--sf-space-2) var(--sf-space-4);
+  color: var(--sf-color-text-muted);
+}
+
+.sf-Suggestions__spinner {
+  display: flex;
+  color: var(--sf-color-icon);
+}
+
+.sf-Suggestions__spinner .sf-Icon {
+  animation: sf-spin var(--sf-duration-spin) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-Suggestions__spinner .sf-Icon {
+    animation: none;
+  }
+}
+
 /* Native select (the browser's own list opens), its arrow replaced by the chevron icon. */
 .sf-Select {
   position: relative;
@@ -233,10 +257,40 @@
   text-align: start;
 }
 
+/* Radio button (Figma "Radio Button"): Default – white with a grey border; Hover – darker border,
+   while its row is hovered (only on devices that hover, so a tap doesn't leave it dark);
+   Checked – dark fill with a white dot. */
 .sf-Radio {
+  position: relative;
   flex-shrink: 0;
   width: var(--sf-icon-size);
   height: var(--sf-icon-size);
+  border: var(--sf-space-px) solid var(--sf-color-input-border);
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-color-bg);
+  transition: border-color var(--sf-duration-state) var(--sf-easing-state);
+}
+
+@media (hover: hover) {
+  .sf-OptionRow:hover .sf-Radio {
+    border-color: var(--sf-color-input-border-active);
+  }
+}
+
+.sf-Radio--checked {
+  border-color: var(--sf-color-primary);
+  background: var(--sf-color-primary);
+}
+
+.sf-Radio--checked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: var(--sf-space-2);
+  height: var(--sf-space-2);
+  margin: auto;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-color-on-primary);
 }
 
 .sf-OptionRow__text,
@@ -267,6 +321,60 @@
 .sf-OptionRow__price {
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+/* Skeleton while the methods load: a row as tall as a real one, with grey shapes pulsing in place of
+   the radio, name, description and price. Not in Figma. */
+.sf-SkeletonLine {
+  display: flex;
+  align-items: center;
+}
+
+.sf-SkeletonLine--name {
+  height: calc(var(--delivery-name-size) + var(--sf-space-1-5));
+}
+
+.sf-SkeletonLine--description,
+.sf-SkeletonLine--price {
+  height: calc(var(--delivery-description-size) + var(--sf-space-1-5));
+}
+
+.sf-SkeletonLine--name .sf-Skeleton {
+  width: 55%;
+}
+
+.sf-SkeletonLine--description .sf-Skeleton {
+  width: 35%;
+}
+
+.sf-SkeletonLine--price .sf-Skeleton {
+  width: var(--sf-space-10);
+}
+
+.sf-Skeleton {
+  display: block;
+  flex-shrink: 0;
+  height: var(--sf-space-3);
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-color-skeleton);
+  animation: sf-skeleton-pulse var(--sf-duration-skeleton) var(--sf-easing-state) infinite;
+}
+
+.sf-Skeleton--radio {
+  width: var(--sf-icon-size);
+  height: var(--sf-icon-size);
+}
+
+@keyframes sf-skeleton-pulse {
+  50% {
+    opacity: var(--sf-opacity-skeleton-dim);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-Skeleton {
+    animation: none;
+  }
 }
 
 /* The chosen pickup point under its method: pin, name and address, Change link. */

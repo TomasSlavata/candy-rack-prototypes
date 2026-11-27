@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { renderStorefront } from '../../shared/storefront/StorefrontShell.jsx';
 import { SlideCart, formatMoney } from '../../shared/storefront/SlideCart.jsx';
 import { usePersistentState, useFeatureSettings } from '../../shared/usePersistentState.js';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import { CURRENCY, DEFAULT_SETTINGS } from '../settings.js';
 import { DeliveryStep } from '../DeliveryStep.jsx';
-import { SAMPLE_PREFIXES } from '../postalCode.js';
+import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode } from '../postalCode.js';
 import { PickupPointModal } from './PickupPointModal.jsx';
 import './styles.css';
 
@@ -70,6 +70,21 @@ function Storefront() {
   const [errors, setErrors] = useState({});
   const [errorKey, setErrorKey] = useState(undefined);
 
+  // The methods load for every new complete postal code (SAMPLE: the same methods for any code).
+  // While the code is incomplete the info box shows; the chosen method and point stay for the next code.
+  const complete = isCompletePostalCode(country, postalCode);
+  const loadKey = complete ? `${country} ${postalCode}` : null;
+  const [loadedKey, setLoadedKey] = useState(null); // the code the shown methods are for
+  const methodsLoading = loadKey !== null && loadKey !== loadedKey;
+  useEffect(() => {
+    if (!loadKey) {
+      setLoadedKey(null); // the same code typed again loads again
+      return undefined;
+    }
+    const timer = setTimeout(() => setLoadedKey(loadKey), METHODS_WAIT);
+    return () => clearTimeout(timer);
+  }, [loadKey]);
+
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const selected = METHODS.find((method) => method.id === selectedId);
@@ -77,14 +92,8 @@ function Storefront() {
 
   const changePostalCode = (value) => {
     setPostalCode(value);
-    if (value.trim() !== '') {
-      setErrors((current) => ({ ...current, postalCode: false }));
-    } else {
-      // No postal code, no methods – the choice goes too.
-      setSelectedId(null);
-      setPickupPoints({});
-      setErrors((current) => ({ ...current, method: false }));
-    }
+    // A new postal code: its error goes, and the methods (with their error) until they load again.
+    setErrors({});
   };
 
   // A pickup method opens the pickup point app right away (Figma flow).
@@ -111,8 +120,9 @@ function Storefront() {
 
   const continueToCheckout = () => {
     const found = {
-      postalCode: postalCode.trim() === '',
-      method: postalCode.trim() !== '' && !(selected && (!selected.pickupPoints || pickupPoint)),
+      postalCode: !complete,
+      // Shows once the methods are there (right away, or after they load).
+      method: complete && !(selected && (!selected.pickupPoints || pickupPoint)),
     };
     if (found.postalCode || found.method) {
       setErrors(found);
@@ -203,6 +213,7 @@ function Storefront() {
           <DeliveryStep
             fullHeight
             postalCodeSuggestions
+            methodsLoading={methodsLoading}
             settings={settings}
             currency={CURRENCY}
             subtotal={subtotal}
