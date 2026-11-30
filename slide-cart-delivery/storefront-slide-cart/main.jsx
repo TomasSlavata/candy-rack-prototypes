@@ -19,26 +19,36 @@ const COUNTRIES = ['Czechia', 'Slovakia', 'Poland', 'Hungary', 'Romania'];
 // Shipping methods for any postal code (Shopify returns them for the address – Storefront API CartDeliveryOption).
 // Pickup methods come with their points: in production the pickup point app (e.g. Globe Pickup Points & Shipping)
 // shows its own map; the points here are made up, only the first Zásilkovna ones are from Figma.
+// distance, allDay (open 24/7) and map (the pin's place on the mock map, in % of its width and height) are
+// only for the pickup point app mock.
 const METHODS = [
   {
     id: 'zasilkovna',
+    carrier: 'packeta', // which pin its points have (PickupPin.jsx)
     title: 'Zásilkovna pickup point',
     description: '1–2 business days',
     price: 2.99,
     pickupPoints: [
-      { id: 'z-box-karlin', name: 'Z-BOX Praha 8, Karlín, Křižíkova 213/44', address: 'Křižíkova 44, Praha, 186 00' },
-      { id: 'ella-shop', name: 'ELLA Shop', address: 'Dělnická 71, Praha, 170 00' },
-      { id: 'z-box-florenc', name: 'Z-BOX Praha 8, Florenc', address: 'Křižíkova 2, Praha, 186 00' },
+      { id: 'z-box-karlin', name: 'Z-BOX Praha 8, Karlín, Křižíkova 213/44', address: 'Křižíkova 44, Praha, 186 00', distance: '0.35 km', allDay: true, map: { x: 46, y: 52 } },
+      { id: 'ella-shop', name: 'ELLA Shop', address: 'Dělnická 71, Praha, 170 00', distance: '0.52 km', allDay: false, map: { x: 28, y: 22 } },
+      { id: 'z-box-florenc', name: 'Z-BOX Praha 8, Florenc', address: 'Křižíkova 2, Praha, 186 00', distance: '0.70 km', allDay: true, map: { x: 18, y: 64 } },
+      { id: 'z-box-invalidovna', name: 'Z-BOX Praha 8, Karlín, Sokolovská 663/136c', address: 'Sokolovská 663/136c, Praha, 186 00', distance: '0.74 km', allDay: true, map: { x: 72, y: 40 } },
+      { id: 'albert-molakova', name: 'Praha 8, Karlín, Molákova 576/11', address: 'Molákova 576/11, Praha, 186 00', distance: '0.81 km', allDay: false, map: { x: 80, y: 58 } },
+      { id: 'z-box-holesovice', name: 'Z-BOX Praha 7, Holešovice, Jankovcova 1566/2b', address: 'Jankovcova 1566/2b, Praha, 170 00', distance: '1.20 km', allDay: true, map: { x: 58, y: 14 } },
     ],
   },
   {
     id: 'ppl',
+    carrier: 'ppl',
     title: 'PPL pickup point',
     description: '1–2 business days',
     price: 3.49,
     pickupPoints: [
-      { id: 'ppl-albert', name: 'PPL Parcelshop – Albert Karlín', address: 'Sokolovská 100, Praha, 186 00' },
-      { id: 'ppl-box-vitkova', name: 'PPL Parcelbox Vítkova', address: 'Vítkova 12, Praha, 186 00' },
+      { id: 'ppl-albert', name: 'PPL Parcelshop – Albert Karlín', address: 'Sokolovská 100, Praha, 186 00', distance: '0.28 km', allDay: false, map: { x: 40, y: 46 } },
+      { id: 'ppl-box-vitkova', name: 'PPL Parcelbox Vítkova', address: 'Vítkova 12, Praha, 186 00', distance: '0.46 km', allDay: true, map: { x: 62, y: 62 } },
+      { id: 'ppl-trafika-thamova', name: 'PPL Parcelshop – Trafika Thámova', address: 'Thámova 18, Praha, 186 00', distance: '0.63 km', allDay: false, map: { x: 24, y: 30 } },
+      { id: 'ppl-box-palmovka', name: 'PPL Parcelbox Palmovka', address: 'Na Žertvách 2, Praha, 180 00', distance: '1.10 km', allDay: true, map: { x: 84, y: 26 } },
+      { id: 'ppl-billa-zizkov', name: 'PPL Parcelshop – Billa Žižkov', address: 'Husitská 22, Praha, 130 00', distance: '1.35 km', allDay: false, map: { x: 30, y: 78 } },
     ],
   },
   { id: 'gls', title: 'GLS home delivery', description: 'Next business day', price: 4.99 },

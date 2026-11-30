@@ -336,118 +336,329 @@
 @keyframes sf-step-to-under { to { transform: translateX(var(--sf-offset-step-under)); } }
 @keyframes sf-step-from-under { from { transform: translateX(var(--sf-offset-step-under)); } }
 
-/* ——— MOCK pickup point app ——— */
+/* ——— MOCK pickup point app (roughly Globe Pickup Points & Shipping) ———
+   A third-party app, not the store's theme: its own look, so its values aren't --sf- tokens
+   (taken from Globe's styles). The map is a plain grey area with pins. */
 
-.pickup-modal {
+.globe-mock {
+  --globe-text: #111827;
+  --globe-muted: #6b7280;
+  --globe-line: #eef0f3;
+  --globe-field: #f6f7f9;
+  --globe-hover: #f7f8fa;
+  --globe-soft: #e6e6e6;
+  --globe-chip: #f3f4f6;
+  --globe-primary: #000;
+  --globe-map: #e5e7eb;
+
   position: fixed;
   inset: 0;
   z-index: 4;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--sf-space-4);
-  font-size: var(--sf-font-size-md);
-  line-height: var(--sf-line-height-md);
+  padding: 20px 40px;
+  color: var(--globe-text);
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.35;
 }
 
-.pickup-modal__overlay {
+.globe-mock__overlay {
   position: absolute;
   inset: 0;
-  background: var(--sf-color-overlay);
+  background: rgba(0, 0, 0, 0.6);
 }
 
-.pickup-modal__window {
+.globe-mock__window {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--sf-space-4);
   width: 100%;
-  max-width: var(--sf-slide-cart-width);
-  max-height: 100%;
-  overflow-y: auto;
-  padding: var(--sf-space-5);
-  border-radius: var(--sf-radius-card);
-  background: var(--sf-color-bg);
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
 }
 
-.pickup-modal p,
-.pickup-modal h2,
-.pickup-modal ul {
+/* List of points on the left */
+.globe-mock__sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 350px;
+  min-height: 0;
+  border-right: 1px solid var(--globe-line);
+}
+
+.globe-mock__search {
+  padding: 15px;
+  border-bottom: 1px solid var(--globe-line);
+}
+
+.globe-mock__input {
+  width: 100%;
+  height: 44px;
+  padding: 12px 14px;
+  border: 1px solid var(--globe-line);
+  border-radius: 12px;
+  background: var(--globe-field);
+  color: var(--globe-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.globe-mock__list {
+  flex: 1 1 auto;
+  min-height: 0;
   margin: 0;
+  padding: 6px 8px;
+  overflow-y: auto;
+  list-style: none;
 }
 
-.pickup-modal__header {
+.globe-mock__row {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--sf-space-4);
+  gap: 12px;
+  margin: 2px 0;
+  padding: 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s;
 }
 
-.pickup-modal__title {
-  font-size: var(--sf-font-size-xl);
-  line-height: var(--sf-line-height-xl);
-  font-weight: var(--sf-font-weight-semibold);
+.globe-mock__row:hover {
+  background: var(--globe-hover);
 }
 
-.pickup-modal__close {
+.globe-mock__row.is-selected {
+  background: var(--globe-soft);
+  box-shadow: inset 0 0 0 1.5px var(--globe-primary);
+  cursor: default;
+}
+
+.globe-mock__row-pin {
   display: flex;
-  padding: var(--sf-space-1-5);
-  margin: calc(-1 * var(--sf-space-1-5));
-  border: none;
-  background: none;
-  color: var(--sf-color-icon);
+  flex-shrink: 0;
+  justify-content: center;
+  width: 24px;
 }
 
-.pickup-modal__icon {
-  width: var(--sf-icon-size);
-  height: var(--sf-icon-size);
+.globe-mock__row-pin .sf-PickupPin__pin {
+  width: auto;
+  height: 24px;
+}
+
+.globe-mock__row-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.globe-mock__name {
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+
+.globe-mock__address {
+  color: var(--globe-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.globe-mock__badge,
+.globe-mock__distance {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--globe-chip);
+  color: var(--globe-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.globe-mock__badge {
+  margin-top: 6px;
+}
+
+.globe-mock__row.is-selected .globe-mock__badge {
+  background: #fff;
+}
+
+.globe-mock__distance {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.globe-mock__select {
+  align-self: stretch;
+  height: 38px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--globe-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The map on the right: grey, with pins */
+.globe-mock__map {
+  position: relative;
+  flex: 1 1 auto;
+  background: var(--globe-map);
+}
+
+.globe-mock__pin {
+  position: absolute;
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  /* The pin's tip sits on the point. */
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  transition: transform 0.15s;
+}
+
+.globe-mock__pin .sf-PickupPin__pin {
+  width: 28px;
+  height: auto;
+}
+
+.globe-mock__pin.is-selected {
+  z-index: 1;
+  transform: translate(-50%, -100%) scale(1.35);
+}
+
+.globe-mock__icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--globe-text);
+  cursor: pointer;
+}
+
+.globe-mock__icon-button:hover {
+  background: var(--globe-chip);
+}
+
+.globe-mock__icon-button--small {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  background: var(--globe-chip);
+}
+
+.globe-mock__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.globe-mock__icon {
+  width: 18px;
+  height: 18px;
   background-color: currentColor;
   mask: var(--icon) center / contain no-repeat;
 }
 
-.pickup-modal__mock {
-  padding: var(--sf-space-2) var(--sf-space-3);
-  border: var(--sf-space-px) dashed var(--sf-color-input-border);
-  border-radius: var(--sf-radius);
-  color: var(--sf-color-text-muted);
-  font-size: var(--sf-font-size-sm);
-  line-height: var(--sf-line-height-sm);
-}
-
-.pickup-modal__points {
+/* Detail of the chosen point, over the map */
+.globe-mock__detail {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: var(--sf-space-2);
-  padding: 0;
-  list-style: none;
+  align-items: flex-start;
+  width: 270px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(17, 24, 39, 0.18);
 }
 
-.pickup-modal__point {
+.globe-mock__detail-header {
   display: flex;
-  align-items: center;
-  gap: var(--sf-space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
   width: 100%;
-  padding: var(--sf-space-3);
-  border: var(--sf-space-px) solid var(--sf-color-option-border);
-  border-radius: var(--sf-radius-control);
-  background: var(--sf-color-bg);
-  color: var(--sf-color-text);
-  text-align: start;
+  margin-bottom: 4px;
 }
 
-.pickup-modal__point:hover,
-.pickup-modal__point.is-selected {
-  border-color: var(--sf-color-input-border-active);
+.globe-mock__detail-name {
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.pickup-modal__point > span {
+.globe-mock__hours {
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--globe-line);
+}
+
+.globe-mock__hours-title {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.globe-mock__hours-row {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  padding: 2px 0;
+  color: var(--globe-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
-.pickup-modal__pin {
-  flex-shrink: 0;
-  width: var(--sf-pin-width);
-  height: var(--sf-pin-height);
-  object-fit: contain;
+.globe-mock__hours-row span:first-child {
+  color: #374151;
+  font-weight: 500;
+}
+
+/* Phone: the whole screen, the list only (the map is left out of the mock) */
+@media (max-width: 767px) {
+  .globe-mock {
+    padding: 0;
+  }
+
+  .globe-mock__window {
+    border-radius: 0;
+  }
+
+  .globe-mock__sidebar {
+    flex: 1 1 auto;
+    border-right: 0;
+  }
+
+  .globe-mock__map {
+    position: absolute;
+    top: 0;
+    right: 0;
+    flex: none;
+    background: none;
+  }
+
+  .globe-mock__pin,
+  .globe-mock__detail {
+    display: none;
+  }
+
+  .globe-mock__search {
+    padding-right: 60px;
+  }
 }

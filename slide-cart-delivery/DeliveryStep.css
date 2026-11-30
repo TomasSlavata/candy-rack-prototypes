@@ -411,6 +411,26 @@
   height: var(--sf-pin-height);
 }
 
+/* The pin (PickupPin.jsx) at its own size; a logo sits on the pin's head, in proportion to the pin
+   (Figma "Pin": a 12px logo on a 26×36px pin, its centre 14px from the top). */
+.sf-PickupPin {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+
+.sf-PickupPin__pin {
+  display: block;
+}
+
+.sf-PickupPin__logo {
+  position: absolute;
+  top: 38.9%;
+  left: 50%;
+  width: 46.2%;
+  transform: translate(-50%, -50%);
+}
+
 /* 16px between the point and the link (12px gap + 4px). */
 .sf-Delivery .sf-PickupPoint__change {
   flex-shrink: 0;

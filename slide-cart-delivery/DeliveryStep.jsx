@@ -7,7 +7,7 @@ import closeIcon from '../shared/storefront/images/close.svg';
 import infoIcon from '../shared/storefront/images/info.svg';
 import plusIcon from '../shared/storefront/images/plus.svg';
 import spinnerIcon from '../shared/storefront/images/spinner.svg';
-import packetaPin from './images/packeta-pin.svg';
+import { PickupPin } from './PickupPin.jsx';
 import {
   SUGGEST_FROM_DIGITS,
   SUGGEST_WAIT,
@@ -489,7 +489,7 @@ function MethodRow({ method, checked, pickupPoint, settings, formatPrice, onSele
           <Divider />
           <div className="sf-PickupPoint">
             <span className="sf-PickupPoint__pin">
-              <img src={packetaPin} alt="" />
+              <PickupPin carrier={method.carrier} />
             </span>
             <span className="sf-PickupPoint__text">
               <span className="sf-OptionRow__name">{pickupPoint.name}</span>
