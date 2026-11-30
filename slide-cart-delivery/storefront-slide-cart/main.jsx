@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { renderStorefront } from '../../shared/storefront/StorefrontShell.jsx';
 import { SlideCart, formatMoney } from '../../shared/storefront/SlideCart.jsx';
 import { usePersistentState, useFeatureSettings } from '../../shared/usePersistentState.js';
+import herschelBackpack from '../../shared/storefront/images/herschel-backpack.png';
+import acgCanwellGlacier from '../../shared/storefront/images/acg-canwell-glacier.webp';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
+import spinnerIcon from '../../shared/storefront/images/spinner.svg';
 import { CURRENCY, DEFAULT_SETTINGS } from '../settings.js';
 import { DeliveryStep } from '../DeliveryStep.jsx';
 import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode } from '../postalCode.js';
@@ -10,10 +13,17 @@ import { PickupPointModal } from './PickupPointModal.jsx';
 import { StepTransition, TRANSITIONS } from './StepTransition.jsx';
 import './styles.css';
 
-// Sample data from Figma "36.3 Storefront • Shipping Method" – a Czech store.
-const INITIAL_CART = [
-  { id: 'zoom-fly', title: 'Nike Zoom Fly 5 Premium', variant: '44 / White', price: 100, quantity: 1, image: nikeZoomFly },
+// Products of the demo store, as in the rewards bar prototype. The cart starts with the Nike only, at $100 as in
+// Figma "36.3 Storefront • Shipping Method" – a Czech store.
+const PRODUCTS = [
+  { id: 'canwell-glacier', title: 'ACG Canwell Glacier', variant: 'M / Black', price: 139.99, image: acgCanwellGlacier },
+  { id: 'zoom-fly', title: 'Nike Zoom Fly 5 Premium', variant: '44 / White', price: 100, image: nikeZoomFly },
+  { id: 'backpack', title: 'Herschel Classic Backpack', variant: 'One Size / Black', price: 29.99, image: herschelBackpack },
 ];
+// How long adding a product takes – stands in for the request to Shopify. Meanwhile its button shows a spinner.
+const ADD_DELAY = 800;
+
+const INITIAL_CART = [{ ...PRODUCTS[1], quantity: 1 }];
 const COUNTRIES = ['Czechia', 'Slovakia', 'Poland', 'Hungary', 'Romania'];
 
 // Shipping methods for any postal code (Shopify returns them for the address – Storefront API CartDeliveryOption).
@@ -181,9 +191,29 @@ function Storefront() {
     setCheckedOut(true);
   };
 
+  // The cart always opens on the cart step – also after closing it on the Delivery step, which keeps
+  // everything filled in for "Continue to delivery".
   const openCart = () => {
     setCheckedOut(false);
+    setStep('cart');
     setCartOpen(true);
+  };
+
+  // After ADD_DELAY the product is in the cart and the cart opens (on the cart step).
+  const [addingIds, setAddingIds] = useState([]);
+  const addToCart = (product) => {
+    if (addingIds.includes(product.id)) return;
+    setAddingIds((current) => [...current, product.id]);
+    setTimeout(() => {
+      // A new product goes first, as in Shopify carts; more of one already in the cart keeps its place.
+      setCart((current) =>
+        current.some((item) => item.id === product.id)
+          ? current.map((item) => (item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item))
+          : [{ ...product, quantity: 1 }, ...current],
+      );
+      setAddingIds((current) => current.filter((id) => id !== product.id));
+      openCart();
+    }, ADD_DELAY);
   };
 
   const delivery = settings.enabled;
@@ -249,7 +279,7 @@ function Storefront() {
       </header>
 
       <main className="store-main">
-        {checkedOut ? (
+        {checkedOut && (
           <div className="store-notice">
             <p>
               <strong>The customer goes to Shopify checkout</strong> (not part of the prototype).
@@ -264,9 +294,28 @@ function Storefront() {
               Back to cart
             </button>
           </div>
-        ) : (
-          <p className="muted">Open the cart to try the Delivery step.</p>
         )}
+        <div className="store-products">
+          {PRODUCTS.map((product) => (
+            <div key={product.id} className="store-product">
+              <img className="store-product__image" src={product.image} alt="" />
+              <div>
+                <div className="store-product__title">{product.title}</div>
+                <div className="muted">{formatMoney(product.price, CURRENCY)}</div>
+              </div>
+              {/* Loading: the label stays (invisible) so the button keeps its size, the spinner sits over it. */}
+              <button
+                type="button"
+                className={`secondary-button${addingIds.includes(product.id) ? ' secondary-button--loading' : ''}`}
+                aria-busy={addingIds.includes(product.id)}
+                onClick={() => addToCart(product)}
+              >
+                <span className="secondary-button__label">Add to cart</span>
+                <span className="secondary-button__spinner" style={{ '--spinner-icon': `url("${spinnerIcon}")` }} aria-hidden="true" />
+              </button>
+            </div>
+          ))}
+        </div>
       </main>
 
       <div className={`overlay${isCartOpen ? ' is-open' : ''}`} onClick={() => setCartOpen(false)} />
@@ -274,6 +323,7 @@ function Storefront() {
         <StepTransition
           step={delivery && step === 'delivery' && cart.length > 0 ? 'delivery' : 'cart'}
           transition={transition}
+          open={isCartOpen}
           render={(shownStep) =>
             shownStep === 'delivery' ? (
               <DeliveryStep

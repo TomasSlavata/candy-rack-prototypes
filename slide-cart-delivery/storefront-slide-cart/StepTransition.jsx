@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // TEMPORARY: the ways the slide cart can go from one step to the next, until the team picks one.
 export const TRANSITIONS = [
@@ -14,14 +14,20 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
 
 // Shows the slide cart's current step (render(step) draws it). On a step change, the step left stays
 // on screen until the new one has come in, the direction (forward = to a later step) picks the side.
-export function StepTransition({ step, transition: chosen, render }) {
+// open: whether the slide cart is open. A step that changes as it opens (it was closed) swaps at once –
+// the cart slides in already on the new step.
+export function StepTransition({ step, transition: chosen, open = true, render }) {
   const transition = TRANSITIONS.some(({ value }) => value === chosen) ? chosen : 'parallax';
   const [shown, setShown] = useState(step);
   const [leaving, setLeaving] = useState(null);
   const [direction, setDirection] = useState('forward');
+  const wasOpen = useRef(open);
+  useEffect(() => {
+    wasOpen.current = open;
+  }, [open]);
 
   if (step !== shown) {
-    const animate = transition !== 'instant' && !reducedMotion();
+    const animate = wasOpen.current && transition !== 'instant' && !reducedMotion();
     setLeaving(animate ? shown : null);
     setDirection(ORDER.indexOf(step) > ORDER.indexOf(shown) ? 'forward' : 'back');
     setShown(step);
