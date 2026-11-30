@@ -248,6 +248,18 @@
   border-color: var(--sf-color-input-border);
 }
 
+/* Variant 1: each card is one method – hovering a card that isn't selected gives it the selected border
+   (never stronger than selected), with the radio inside darkening (only on devices that hover). */
+.sf-OptionCard--choice {
+  transition: border-color var(--sf-duration-state) var(--sf-easing-state);
+}
+
+@media (hover: hover) {
+  .sf-OptionCard--choice:hover {
+    border-color: var(--sf-color-input-border);
+  }
+}
+
 /* Variant 2, collapsed: the card sits over the top of the "Select different shipping method" box. */
 .sf-OptionCard--raised {
   position: relative;
@@ -333,8 +345,8 @@
   white-space: nowrap;
 }
 
-/* Skeleton while the methods load: a row as tall as a real one, with grey shapes pulsing in place of
-   the radio, name, description and price. Not in Figma. */
+/* Skeleton while the methods load: grey shapes pulsing in place of the radio, name and price
+   (no description – not every method has one). Not in Figma. */
 .sf-SkeletonLine {
   display: flex;
   align-items: center;
@@ -344,17 +356,12 @@
   height: calc(var(--delivery-name-size) + var(--sf-space-1-5));
 }
 
-.sf-SkeletonLine--description,
 .sf-SkeletonLine--price {
   height: calc(var(--delivery-description-size) + var(--sf-space-1-5));
 }
 
 .sf-SkeletonLine--name .sf-Skeleton {
   width: 55%;
-}
-
-.sf-SkeletonLine--description .sf-Skeleton {
-  width: 35%;
 }
 
 .sf-SkeletonLine--price .sf-Skeleton {

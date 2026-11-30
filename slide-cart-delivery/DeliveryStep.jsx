@@ -358,15 +358,13 @@ export function DeliveryStep({
 }
 
 // While the methods load: 2 placeholder methods in the variant's layout – separate cards (1) or one card (2).
+// Name and price only: not every method has a description.
 function MethodsSkeleton({ variant }) {
   const row = (
     <div className="sf-OptionRow sf-SkeletonRow">
       <span className="sf-Skeleton sf-Skeleton--radio" />
       <span className="sf-OptionRow__text">
         <span className="sf-SkeletonLine sf-SkeletonLine--name">
-          <span className="sf-Skeleton" />
-        </span>
-        <span className="sf-SkeletonLine sf-SkeletonLine--description">
           <span className="sf-Skeleton" />
         </span>
       </span>
@@ -427,7 +425,7 @@ function Methods({ settings, methods, selectedId, pickupPoint, variant, error, f
       <div className="sf-Delivery__list" role="radiogroup" aria-label={settings.shippingMethodTitle}>
         {error}
         {methods.map((method) => (
-          <div key={method.id} className={`sf-OptionCard${method.id === selectedId ? ' sf-OptionCard--selected' : ''}`}>
+          <div key={method.id} className={`sf-OptionCard sf-OptionCard--choice${method.id === selectedId ? ' sf-OptionCard--selected' : ''}`}>
             {row(method)}
           </div>
         ))}
