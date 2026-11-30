@@ -7,6 +7,7 @@ import { CURRENCY, DEFAULT_SETTINGS } from '../settings.js';
 import { DeliveryStep } from '../DeliveryStep.jsx';
 import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode } from '../postalCode.js';
 import { PickupPointModal } from './PickupPointModal.jsx';
+import { StepTransition, TRANSITIONS } from './StepTransition.jsx';
 import './styles.css';
 
 // Sample data from Figma "36.3 Storefront • Shipping Method" – a Czech store.
@@ -54,6 +55,8 @@ function Storefront() {
   const [settings] = useFeatureSettings(DEFAULT_SETTINGS);
   // TEMPORARY: compares the two ways a chosen method can show, until the team picks one.
   const [variant, setVariant] = usePersistentState('slide-cart-delivery:variant', 1);
+  // TEMPORARY: compares ways to go from the cart to the Delivery step and back.
+  const [transition, setTransition] = usePersistentState('slide-cart-delivery:transition', 'parallax');
 
   const [cart, setCart] = useState(INITIAL_CART);
   const [isCartOpen, setCartOpen] = useState(true);
@@ -179,6 +182,24 @@ function Storefront() {
     <div className="delivery-store">
       {/* TEMPORARY – not part of the design: prototype settings (same look as the other Candy Rack prototypes). */}
       <div className="prototype-bar">
+        {/* Desktop only, like the hint below – the mobile bar has room for one setting. */}
+        <div className="prototype-bar__ctrl prototype-bar__desktop">
+          <span className="prototype-bar__label" id="prototype-transition">
+            Step transition
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-transition">
+            {TRANSITIONS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={transition === value}
+                onClick={() => setTransition(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="prototype-bar__ctrl">
           <span className="prototype-bar__label" id="prototype-variant">
             Variant
@@ -197,7 +218,7 @@ function Storefront() {
           </div>
         </div>
         {/* Which postal codes have sample suggestions (postalCode.js). Desktop only – the mobile bar has no room. */}
-        <div className="prototype-bar__ctrl prototype-bar__hint">
+        <div className="prototype-bar__ctrl prototype-bar__desktop prototype-bar__hint">
           <span className="prototype-bar__label">Postal codes with suggestions</span>
           <dl className="prototype-bar__codes">
             {SAMPLE_PREFIXES.map(({ country, prefixes }) => (
@@ -240,50 +261,56 @@ function Storefront() {
 
       <div className={`overlay${isCartOpen ? ' is-open' : ''}`} onClick={() => setCartOpen(false)} />
       <aside className={`slide-cart${isCartOpen ? ' is-open' : ''}`} aria-label="Cart" aria-hidden={!isCartOpen}>
-        {delivery && step === 'delivery' && cart.length > 0 ? (
-          <DeliveryStep
-            fullHeight
-            postalCodeSuggestions
-            methodsState={methodsState}
-            settings={settings}
-            currency={CURRENCY}
-            subtotal={subtotal}
-            countries={COUNTRIES}
-            country={country}
-            postalCode={postalCode}
-            methods={METHODS}
-            selectedId={selectedId}
-            pickupPoint={pickupPoint}
-            errors={errors}
-            errorKey={errorKey}
-            variant={variant}
-            onCountryChange={setCountry}
-            onPostalCodeChange={changePostalCode}
-            onPostalCodeBlur={leavePostalCode}
-            onSelectMethod={selectMethod}
-            onChangePickupPoint={() => setModal({ methodId: selectedId })}
-            onBack={() => setStep('cart')}
-            onClose={() => setCartOpen(false)}
-            onContinue={continueToCheckout}
-          />
-        ) : (
-          // Figma 1.1: with Delivery on, the cart leads to the Delivery step instead of checkout.
-          <SlideCart
-            fullHeight
-            items={cart}
-            currency={CURRENCY}
-            totalLabel="Estimated total"
-            showDiscount
-            note={delivery ? 'Shipping is calculated in the next step' : undefined}
-            checkoutLabel={delivery ? 'Continue to delivery' : 'Checkout'}
-            onCheckout={delivery ? () => setStep('delivery') : checkout}
-            onQuantityChange={(id, quantity) =>
-              setCart((current) => current.map((item) => (item.id === id ? { ...item, quantity } : item)))
-            }
-            onRemove={(id) => setCart((current) => current.filter((item) => item.id !== id))}
-            onClose={() => setCartOpen(false)}
-          />
-        )}
+        <StepTransition
+          step={delivery && step === 'delivery' && cart.length > 0 ? 'delivery' : 'cart'}
+          transition={transition}
+          render={(shownStep) =>
+            shownStep === 'delivery' ? (
+              <DeliveryStep
+                fullHeight
+                postalCodeSuggestions
+                methodsState={methodsState}
+                settings={settings}
+                currency={CURRENCY}
+                subtotal={subtotal}
+                countries={COUNTRIES}
+                country={country}
+                postalCode={postalCode}
+                methods={METHODS}
+                selectedId={selectedId}
+                pickupPoint={pickupPoint}
+                errors={errors}
+                errorKey={errorKey}
+                variant={variant}
+                onCountryChange={setCountry}
+                onPostalCodeChange={changePostalCode}
+                onPostalCodeBlur={leavePostalCode}
+                onSelectMethod={selectMethod}
+                onChangePickupPoint={() => setModal({ methodId: selectedId })}
+                onBack={() => setStep('cart')}
+                onClose={() => setCartOpen(false)}
+                onContinue={continueToCheckout}
+              />
+            ) : (
+              // Figma 1.1: with Delivery on, the cart leads to the Delivery step instead of checkout.
+              <SlideCart
+                fullHeight
+                items={cart}
+                currency={CURRENCY}
+                totalLabel="Estimated total"
+                showDiscount
+                note={delivery ? 'Shipping is calculated in the next step' : undefined}
+                checkoutLabel={delivery ? 'Continue to delivery' : 'Checkout'}
+                onCheckout={delivery ? () => setStep('delivery') : checkout}
+                onQuantityChange={(id, quantity) =>
+                  setCart((current) => current.map((item) => (item.id === id ? { ...item, quantity } : item)))
+                }
+                onRemove={(id) => setCart((current) => current.filter((item) => item.id !== id))}
+                onClose={() => setCartOpen(false)}
+              />
+            )
+          }
+        />
       </aside>
 
       {modal && (

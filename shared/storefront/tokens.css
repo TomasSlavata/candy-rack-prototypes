@@ -81,6 +81,9 @@
   --sf-easing-state: ease;
   --sf-duration-spin: 1s; /* one turn of a spinner */
   --sf-duration-skeleton: 1.6s; /* one pulse of a loading skeleton – not in Figma yet */
+  /* Going from one slide cart step to the next (cart → Delivery) – not in Figma yet; it moves with --sf-duration-open and --sf-easing-open */
+  --sf-offset-step-under: -25%; /* "Parallax": how far the step underneath shifts */
+  --sf-shadow-step: -8px 0 24px rgba(0, 0, 0, 0.12); /* "Parallax", "Slide over": the edge of the step on top */
 
   /* Opacity */
   --sf-opacity-removing: 0.4; /* a product card while it's being removed */

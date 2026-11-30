@@ -85,17 +85,22 @@
   white-space: nowrap;
 }
 
-/* Hint under the settings: a grey box with a two-column list of countries and the digits to type. */
-.prototype-bar__hint {
+/* Settings shown only in the desktop sidebar – the mobile bar has room for one. */
+.prototype-bar__desktop {
   display: none;
 }
 
 @media (min-width: 768px) {
-  .prototype-bar__hint {
+  .prototype-bar__desktop {
     display: flex;
+  }
+
+  .prototype-bar__ctrl + .prototype-bar__ctrl {
     margin-top: 20px;
   }
 }
+
+/* Hint under the settings: a grey box with a two-column list of countries and the digits to type. */
 
 .prototype-bar__codes {
   display: flex;
@@ -279,6 +284,57 @@
     width: var(--sf-slide-cart-width);
   }
 }
+
+/* ——— TEMPORARY: step transitions (StepTransition.jsx) ———
+   During a change both steps fill the drawer, one over the other; the entering one ends it. */
+
+.step-stage {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.step-panel {
+  height: 100%;
+}
+
+.step-panel--leaving,
+.step-panel--entering {
+  position: absolute;
+  inset: 0;
+  /* Both ways with the slide cart's opening duration and curve. */
+  animation-duration: var(--sf-duration-open);
+  animation-timing-function: var(--sf-easing-open);
+  animation-fill-mode: both;
+}
+
+/* Slide: the new step pushes the old one out – forward from the right, back from the left. */
+.step-stage--slide.step-stage--forward .step-panel--entering { animation-name: sf-step-from-right; }
+.step-stage--slide.step-stage--forward .step-panel--leaving { animation-name: sf-step-to-left; }
+.step-stage--slide.step-stage--back .step-panel--entering { animation-name: sf-step-from-left; }
+.step-stage--slide.step-stage--back .step-panel--leaving { animation-name: sf-step-to-right; }
+
+/* Parallax and Slide over: forward, the new step comes over the old one; back, the step on top slides away.
+   In Parallax the step underneath shifts a bit, in Slide over it stays put. */
+.step-stage--parallax .step-panel--entering,
+.step-stage--parallax .step-panel--leaving,
+.step-stage--slide-over .step-panel--entering,
+.step-stage--slide-over .step-panel--leaving {
+  box-shadow: var(--sf-shadow-step);
+}
+.step-stage--parallax.step-stage--forward .step-panel--entering,
+.step-stage--slide-over.step-stage--forward .step-panel--entering { animation-name: sf-step-from-right; }
+.step-stage--parallax.step-stage--back .step-panel--leaving,
+.step-stage--slide-over.step-stage--back .step-panel--leaving { z-index: 1; animation-name: sf-step-to-right; }
+.step-stage--parallax.step-stage--forward .step-panel--leaving { animation-name: sf-step-to-under; }
+.step-stage--parallax.step-stage--back .step-panel--entering { animation-name: sf-step-from-under; }
+
+@keyframes sf-step-from-right { from { transform: translateX(100%); } }
+@keyframes sf-step-from-left { from { transform: translateX(-100%); } }
+@keyframes sf-step-to-left { to { transform: translateX(-100%); } }
+@keyframes sf-step-to-right { to { transform: translateX(100%); } }
+@keyframes sf-step-to-under { to { transform: translateX(var(--sf-offset-step-under)); } }
+@keyframes sf-step-from-under { from { transform: translateX(var(--sf-offset-step-under)); } }
 
 /* ——— MOCK pickup point app ——— */
 
