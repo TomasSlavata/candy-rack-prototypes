@@ -178,6 +178,7 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange, onFocus, 
 //                  2 methods, "shown" the methods. Without it: the methods once the postal code is complete
 //                  (all digits of the country's format), the info box until then (admin preview).
 //   selectedId   – the chosen method, pickupPoint – the point chosen for it ({ name, address })
+//   continuing   – "Continue to checkout" waits for the methods: a spinner in the button, the step locked
 //   errors       – { postalCode, method } after "Continue to checkout"; errorKey changes with every press,
 //                  so the error scrolls into view again
 //   variant      – how a chosen method shows: 1 separate cards, all stay visible (Figma 1.4.1.x),
@@ -203,6 +204,7 @@ export function DeliveryStep({
   postalCodeSuggestions = false,
   methodsState,
   onCountryChange,
+  continuing = false,
   onPostalCodeChange,
   onPostalCodeFocus,
   onPostalCodeBlur,
@@ -267,7 +269,8 @@ export function DeliveryStep({
         </button>
       </header>
 
-      <div className="sf-SlideCart__body">
+      {/* Continuing (waiting for the methods to go on): the step is locked and greyed out until then. */}
+      <div className={`sf-SlideCart__body${continuing ? ' sf-Delivery__locked' : ''}`} inert={continuing ? '' : undefined}>
         <div className="sf-Delivery__content">
           <div className="sf-Delivery__fields">
             <label className="sf-Field">
@@ -357,8 +360,19 @@ export function DeliveryStep({
             <span className={updating ? 'sf-Delivery__value--updating' : undefined}>{formatPrice(total)}</span>
           </div>
         </div>
-        <button type="button" className="sf-PrimaryButton sf-SlideCart__checkout" onClick={onContinue}>
-          {buttonLabel}
+        {/* Continuing: a spinner in place of the label (kept, invisible, so the button keeps its size). */}
+        <button
+          type="button"
+          className={`sf-PrimaryButton sf-SlideCart__checkout${continuing ? ' sf-PrimaryButton--loading' : ''}`}
+          aria-busy={continuing}
+          onClick={continuing ? undefined : onContinue}
+        >
+          <span className="sf-PrimaryButton__label">{buttonLabel}</span>
+          {continuing && (
+            <span className="sf-PrimaryButton__spinner">
+              <Icon source={spinnerIcon} />
+            </span>
+          )}
         </button>
       </footer>
     </div>

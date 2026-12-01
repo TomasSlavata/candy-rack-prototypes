@@ -226,7 +226,7 @@
 .sf-ProductCard--removing .sf-ProductCard__thumbnail,
 .sf-ProductCard--removing .sf-ProductCard__name,
 .sf-ProductCard--removing .sf-ProductCard__bottom {
-  opacity: var(--sf-opacity-removing);
+  opacity: var(--sf-opacity-busy);
 }
 
 /* Icon button "Loading" state: the spinner in the icon color, turning. */

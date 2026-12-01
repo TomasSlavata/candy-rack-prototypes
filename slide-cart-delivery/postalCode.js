@@ -35,8 +35,9 @@ export function isCompletePostalCode(country, value) {
 }
 
 // How long the shipping methods take to load for a complete postal code, in ms (SAMPLE: a real
-// answer from Shopify varies).
-export const METHODS_WAIT = 800;
+// answer from Shopify varies, around 800 ms).
+// TEMPORARY: 6 s, to try "Continue to checkout" while the methods load.
+export const METHODS_WAIT = 6000;
 
 // Postal codes the field suggests – SAMPLE DATA for the prototype, a few cities per country.
 // In production they come from a postal code service (Shopify doesn't offer a lookup).

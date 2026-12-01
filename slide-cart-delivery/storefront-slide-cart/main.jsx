@@ -200,7 +200,26 @@ function Storefront() {
   // From "Change", the point chosen before stays.
   const closeModal = () => setModal(null);
 
+  // "Continue to checkout" while the methods load: it waits for them (spinner, step locked – as Shopify
+  // checkout does), then goes on by itself – to checkout, or to the error if the code or method isn't valid.
+  const [continuing, setContinuing] = useState(false);
+  useEffect(() => {
+    if (!continuing || methodsState === 'loading') return;
+    setContinuing(false);
+    continueToCheckout();
+    // Only when the methods are there.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [continuing, methodsState]);
+  // Leaving the step (back, closing the cart) stops waiting.
+  useEffect(() => {
+    setContinuing(false);
+  }, [step, isCartOpen]);
+
   const continueToCheckout = () => {
+    if (methodsState === 'loading') {
+      setContinuing(true);
+      return;
+    }
     const valid = complete && isExistingPostalCode(country, postalCode);
     const found = {
       postalCode: !valid,
@@ -387,6 +406,7 @@ function Storefront() {
                 onChangePickupPoint={() => setModal({ methodId: selectedId })}
                 onBack={() => setStep('cart')}
                 onClose={() => setCartOpen(false)}
+                continuing={continuing}
                 onContinue={continueToCheckout}
               />
             ) : (

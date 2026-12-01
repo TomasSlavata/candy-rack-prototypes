@@ -499,3 +499,44 @@
 .sf-Delivery__value--updating {
   color: var(--sf-color-text-disabled);
 }
+
+/* "Continue to checkout" waiting for the methods (as Shopify checkout's "Pay now" while rates load):
+   the step can't be changed and is greyed out, the button shows a spinner instead of its label. */
+.sf-Delivery__locked {
+  opacity: var(--sf-opacity-busy);
+  transition: opacity var(--sf-duration-state) var(--sf-easing-state);
+}
+
+.sf-Delivery .sf-PrimaryButton {
+  position: relative;
+}
+
+/* Loading (Figma "Primary Large Button", state Loading): the disabled background, a white spinner. */
+.sf-Delivery .sf-PrimaryButton--loading,
+.sf-Delivery .sf-PrimaryButton--loading:hover,
+.sf-Delivery .sf-PrimaryButton--loading:active {
+  background: var(--sf-color-primary-disabled);
+  cursor: default;
+}
+
+.sf-PrimaryButton--loading .sf-PrimaryButton__label {
+  visibility: hidden;
+}
+
+.sf-PrimaryButton__spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sf-PrimaryButton__spinner .sf-Icon {
+  animation: sf-spin var(--sf-duration-spin) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-PrimaryButton__spinner .sf-Icon {
+    animation: none;
+  }
+}
