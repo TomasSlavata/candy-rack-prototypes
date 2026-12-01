@@ -29,6 +29,7 @@ function Icon({ source }) {
 //   showDiscount – the discount code row above the total (the Discounts section of the slide cart)
 //   note         – a line under the total, e.g. "Shipping is calculated in the next step"
 //   checkoutLabel, onCheckout – the footer button (default "Checkout", does nothing)
+//   actions      – the footer's buttons instead of that one (e.g. a feature's own checkout buttons)
 //   fullHeight   – fills its container and scrolls the body (storefront), otherwise as tall as its content
 //                  with a minimum height (admin preview)
 // Without items it shows the empty cart (Figma "1.2 Slide Cart (Empty Cart)"): no title, `top` or footer,
@@ -47,6 +48,7 @@ export function SlideCart({
   note,
   checkoutLabel = 'Checkout',
   onCheckout,
+  actions,
   fullHeight = false,
   onQuantityChange,
   onRemove,
@@ -150,9 +152,11 @@ export function SlideCart({
           </span>
         </div>
         {note && <p className="sf-SlideCart__note">{note}</p>}
-        <button type="button" className="sf-PrimaryButton sf-SlideCart__checkout" onClick={onCheckout}>
-          {checkoutLabel}
-        </button>
+        {actions ?? (
+          <button type="button" className="sf-PrimaryButton sf-SlideCart__checkout" onClick={onCheckout}>
+            {checkoutLabel}
+          </button>
+        )}
       </footer>
     </div>
   );

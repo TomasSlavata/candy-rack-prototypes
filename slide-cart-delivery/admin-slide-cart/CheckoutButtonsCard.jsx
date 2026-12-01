@@ -1,0 +1,173 @@
+import {
+  BlockStack,
+  Box,
+  Card,
+  Checkbox,
+  ChoiceList,
+  Divider,
+  InlineGrid,
+  Select,
+  Text,
+  TextField,
+} from '@shopify/polaris';
+import { ColorField } from '../../shared/custom/ColorField.jsx';
+import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
+import { BORDER_WIDTH, FONT_SIZE, MAX_LENGTH } from '../settings.js';
+
+// Two colors side by side: default and hover (as in production).
+function ColorPair({ settings, set, prefix, label }) {
+  return (
+    <InlineGrid columns={2} gap="400">
+      <ColorField label={`${label} default color`} value={settings[prefix]} onChange={set(prefix)} />
+      <ColorField label={`${label} hover color`} value={settings[`${prefix}Hover`]} onChange={set(`${prefix}Hover`)} />
+    </InlineGrid>
+  );
+}
+
+// "Show border" and, when on, its width and colors (as the production secondary button).
+function BorderFields({ settings, set, prefix }) {
+  return (
+    <BlockStack gap="400">
+      <Checkbox label="Show border" checked={settings[`${prefix}Border`]} onChange={set(`${prefix}Border`)} />
+      {settings[`${prefix}Border`] && (
+        <>
+          <FontSizeField
+            label="Border width"
+            value={settings[`${prefix}BorderWidth`]}
+            {...BORDER_WIDTH}
+            onChange={set(`${prefix}BorderWidth`)}
+          />
+          <InlineGrid columns={2} gap="400">
+            <ColorField
+              label="Border default color"
+              value={settings[`${prefix}BorderColor`]}
+              onChange={set(`${prefix}BorderColor`)}
+            />
+            <ColorField
+              label="Border hover color"
+              value={settings[`${prefix}BorderHover`]}
+              onChange={set(`${prefix}BorderHover`)}
+            />
+          </InlineGrid>
+        </>
+      )}
+    </BlockStack>
+  );
+}
+
+// Checkout buttons section of the slide cart settings (as in production, slide-cart-settings?tab=checkoutButtons),
+// with what Delivery changes: with Delivery on, the primary button always goes to the Delivery step (the other
+// actions are disabled, no explanation) and the secondary button can't go to the cart page; a shown secondary
+// button is on the Delivery step too (no setting to hide it there). The look applies to the Delivery step's
+// buttons too.
+export function CheckoutButtonsCard({ settings, onChange }) {
+  const set = (key) => (value) => onChange({ ...settings, [key]: value });
+  const delivery = settings.enabled;
+
+  const primaryChoices = delivery
+    ? [
+        { label: 'Go to Delivery step', value: 'delivery' },
+        { label: 'Go to checkout', value: 'checkout', disabled: true },
+        { label: 'Go to cart page', value: 'cartPage', disabled: true },
+      ]
+    : [
+        { label: 'Go to checkout', value: 'checkout' },
+        { label: 'Go to cart page', value: 'cartPage' },
+      ];
+  // A cart page action saved before Delivery was turned on counts as "Stay on page" while it's on.
+  const secondaryAction = delivery && settings.secondaryAction === 'cartPage' ? 'stay' : settings.secondaryAction;
+
+  return (
+    // Sections split by a full-width divider, as in production.
+    <Card padding="0">
+      <Box padding="400">
+        <BlockStack gap="400">
+          <Text as="h2" variant="headingSm">
+            Checkout buttons
+          </Text>
+          <Text as="h3" variant="bodyMd" fontWeight="medium">
+            Primary button
+          </Text>
+          <ChoiceList
+            title="Button action"
+            choices={primaryChoices}
+            selected={[delivery ? 'delivery' : settings.primaryAction]}
+            onChange={([value]) => !delivery && set('primaryAction')(value)}
+          />
+          <TextField
+            label="Button label"
+            value={settings.checkoutButtonLabel}
+            maxLength={MAX_LENGTH.checkoutButtonLabel}
+            showCharacterCount
+            helpText="Use the {{total}} variable to display the estimated total."
+            autoComplete="off"
+            onChange={set('checkoutButtonLabel')}
+          />
+          <FontSizeField label="Font size" value={settings.primaryFontSize} {...FONT_SIZE} onChange={set('primaryFontSize')} />
+          <ColorPair settings={settings} set={set} prefix="primaryBg" label="Background" />
+          <ColorPair settings={settings} set={set} prefix="primaryText" label="Text" />
+          <BorderFields settings={settings} set={set} prefix="primary" />
+        </BlockStack>
+      </Box>
+      <Divider />
+      <Box padding="400">
+        <BlockStack gap="400">
+          <Text as="h3" variant="bodyMd" fontWeight="medium">
+            Secondary button
+          </Text>
+          <Checkbox
+            label="Show secondary button"
+            checked={settings.secondaryShow}
+            onChange={set('secondaryShow')}
+          />
+          {settings.secondaryShow && (
+            <>
+              <Select
+                label="Style"
+                options={[
+                  { label: 'Button', value: 'button' },
+                  { label: 'Link', value: 'link' },
+                ]}
+                value={settings.secondaryStyle}
+                onChange={set('secondaryStyle')}
+              />
+              <ChoiceList
+                title="Button action"
+                choices={[
+                  { label: 'Stay on page', value: 'stay' },
+                  { label: 'Go to cart page', value: 'cartPage', disabled: delivery },
+                  { label: 'Custom link', value: 'link' },
+                ]}
+                selected={[secondaryAction]}
+                onChange={([value]) => set('secondaryAction')(value)}
+              />
+              {secondaryAction === 'link' && (
+                <TextField
+                  label="Link"
+                  type="url"
+                  placeholder="https://"
+                  value={settings.secondaryUrl}
+                  autoComplete="off"
+                  onChange={set('secondaryUrl')}
+                />
+              )}
+              <TextField
+                label="Button label"
+                value={settings.secondaryLabel}
+                maxLength={MAX_LENGTH.secondaryLabel}
+                showCharacterCount
+                autoComplete="off"
+                onChange={set('secondaryLabel')}
+              />
+              {settings.secondaryStyle === 'button' && (
+                <ColorPair settings={settings} set={set} prefix="secondaryBg" label="Background" />
+              )}
+              <ColorPair settings={settings} set={set} prefix="secondaryText" label="Text" />
+              {settings.secondaryStyle === 'button' && <BorderFields settings={settings} set={set} prefix="secondary" />}
+            </>
+          )}
+        </BlockStack>
+      </Box>
+    </Card>
+  );
+}

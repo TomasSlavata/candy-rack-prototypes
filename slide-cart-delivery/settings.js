@@ -30,8 +30,38 @@ export const DEFAULT_SETTINGS = {
   // Total
   shippingTitle: 'Shipping',
   shippingValue: 'Not selected',
-  // Primary button
+  // Primary button of the Delivery step (its look comes from Checkout buttons)
   buttonLabel: 'Continue to checkout',
+
+  // Checkout buttons (slide cart section "Checkout buttons", as in production) – the buttons of the cart step;
+  // their look also applies to the Delivery step's buttons.
+  // Primary button. With Delivery on, the action is always "Go to Delivery step" (the others are disabled).
+  primaryAction: 'checkout', // 'checkout' | 'cartPage' – only with Delivery off
+  // The cart step's button label. TEMPORARY default for this prototype (Delivery is on); production: "Checkout".
+  checkoutButtonLabel: 'Continue to delivery',
+  primaryFontSize: 16,
+  primaryBg: '282A2C',
+  primaryBgHover: '4A4E52',
+  primaryText: 'FFFFFF',
+  primaryTextHover: 'FFFFFF',
+  primaryBorder: false,
+  primaryBorderWidth: 1,
+  primaryBorderColor: 'A9AAAB',
+  primaryBorderHover: '282A2C',
+  // Secondary button – on the cart step and the Delivery step. "Go to cart page" is disabled with Delivery on.
+  secondaryShow: false,
+  secondaryStyle: 'button', // 'button' | 'link'
+  secondaryAction: 'stay', // 'stay' (closes the cart) | 'cartPage' | 'link'
+  secondaryUrl: '',
+  secondaryLabel: 'Continue shopping',
+  secondaryBg: 'FFFFFF',
+  secondaryBgHover: 'FFFFFF',
+  secondaryText: '282A2C',
+  secondaryTextHover: '282A2C',
+  secondaryBorder: true,
+  secondaryBorderWidth: 1,
+  secondaryBorderColor: 'A9AAAB',
+  secondaryBorderHover: '282A2C',
 };
 
 // Max lengths of the texts (Figma character counters).
@@ -47,10 +77,16 @@ export const MAX_LENGTH = {
   shippingTitle: 30,
   shippingValue: 30,
   buttonLabel: 30,
+  checkoutButtonLabel: 30,
+  secondaryLabel: 30,
 };
+
+// Border width sliders of the checkout buttons (the range isn't in the design).
+export const BORDER_WIDTH = { min: 1, max: 4, step: 1 };
 
 // Font size sliders – the range isn't in the design, same as the rewards bar.
 export const FONT_SIZE = { min: 10, max: 24, step: 1 };
 
-// The button label can show the estimated total: "Pay {{total}}" → "Pay $102.99".
+// Button labels can show the estimated total: "Pay {{total}}" → "Pay $102.99" (on the cart step without
+// shipping, on the Delivery step with it). One variable for both – a proposal for the product and dev team.
 export const TOTAL_VARIABLE = '{{total}}';

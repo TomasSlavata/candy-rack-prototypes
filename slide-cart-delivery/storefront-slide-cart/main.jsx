@@ -6,7 +6,8 @@ import herschelBackpack from '../../shared/storefront/images/herschel-backpack.p
 import acgCanwellGlacier from '../../shared/storefront/images/acg-canwell-glacier.webp';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import spinnerIcon from '../../shared/storefront/images/spinner.svg';
-import { CURRENCY, DEFAULT_SETTINGS } from '../settings.js';
+import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE } from '../settings.js';
+import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { ChosenShippingMethod, DeliveryStep } from '../DeliveryStep.jsx';
 import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode, isExistingPostalCode } from '../postalCode.js';
 import { PickupPointModal } from './PickupPointModal.jsx';
@@ -271,6 +272,15 @@ function Storefront() {
 
   const delivery = settings.enabled;
 
+  // Secondary checkout button (Checkout buttons settings), on the cart and the Delivery step: "Stay on page"
+  // closes the cart. "Go to cart page" (only with Delivery off) and "Custom link" lead out of the prototype –
+  // they do nothing here.
+  const secondaryAction = () => {
+    if (settings.secondaryAction === 'stay' || (delivery && settings.secondaryAction === 'cartPage')) {
+      setCartOpen(false);
+    }
+  };
+
   return (
     <div className="delivery-store">
       {/* TEMPORARY – not part of the design: prototype settings (same look as the other Candy Rack prototypes). */}
@@ -407,6 +417,7 @@ function Storefront() {
                 onClose={() => setCartOpen(false)}
                 continuing={continuing}
                 onContinue={continueToCheckout}
+                onSecondary={secondaryAction}
               />
             ) : (
               // Figma 1.1: with Delivery on, the cart leads to the Delivery step instead of checkout.
@@ -417,8 +428,16 @@ function Storefront() {
                 totalLabel="Estimated total"
                 showDiscount
                 note={delivery ? 'Shipping is calculated in the next step' : undefined}
-                checkoutLabel={delivery ? 'Continue to delivery' : 'Checkout'}
-                onCheckout={delivery ? () => setStep('delivery') : checkout}
+                actions={
+                  // With Delivery on, the primary button always goes to the Delivery step; with it off, to
+                  // checkout (or the cart page – out of the prototype, so to checkout too).
+                  <CheckoutButtons
+                    settings={settings}
+                    label={settings.checkoutButtonLabel.replaceAll(TOTAL_VARIABLE, formatMoney(subtotal, CURRENCY))}
+                    onPrimary={delivery ? () => setStep('delivery') : checkout}
+                    onSecondary={secondaryAction}
+                  />
+                }
                 onQuantityChange={(id, quantity) =>
                   setCart((current) => current.map((item) => (item.id === id ? { ...item, quantity } : item)))
                 }

@@ -66,7 +66,11 @@ const SECTIONS = [
     title: 'Primary button',
     fields: [
       // The {{total}} variable is an open question for the dev team – the preview already fills it in.
-      { key: 'buttonLabel', label: 'Button label', helpText: 'Use the {{total}} variable to display the estimated total.' },
+      {
+        key: 'buttonLabel',
+        label: 'Button label',
+        helpText: 'Use the {{total}} variable to display the estimated total. The button looks as set in Checkout buttons.',
+      },
     ],
   },
 ];

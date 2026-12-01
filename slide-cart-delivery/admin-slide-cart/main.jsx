@@ -42,9 +42,13 @@ import { AdminTopBar, SaveBar } from '../../shared/custom/SaveBar.jsx';
 import { useMediaQuery } from '../../shared/custom/useMediaQuery.js';
 import { useFeatureSettings } from '../../shared/usePersistentState.js';
 import appIcon from '../../shared/admin/candy-rack-icon.png';
-import { CURRENCY, DEFAULT_SETTINGS } from '../settings.js';
+import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE } from '../settings.js';
 import { DeliveryStep } from '../DeliveryStep.jsx';
 import { DeliveryCard } from './DeliveryCard.jsx';
+import { CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
+import { CheckoutButtons } from '../CheckoutButtons.jsx';
+import { SlideCart, formatMoney } from '../../shared/storefront/SlideCart.jsx';
+import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import { isCompletePostalCode } from '../postalCode.js';
 
 // Page layout from Figma "4.0 Responsive Layout" (same as the rewards bar prototype):
@@ -72,9 +76,10 @@ function StatusDot({ on }) {
   return <Box background={on ? 'bg-fill-success' : 'bg-fill-disabled'} borderRadius="100" width="8px" minHeight="8px" />;
 }
 
-// Slide cart sections (Figma "SC navigation"). Only Delivery has a page in this prototype – the others do nothing.
-function navigationSections(deliveryOn) {
-  const item = (content, icon, { on, active, badge } = {}) => ({
+// Slide cart sections (Figma "SC navigation"). Only Delivery and Checkout buttons have a page in this
+// prototype – the others do nothing. `page` is the open one, `onOpen(page)` opens another.
+function navigationSections(deliveryOn, page, onOpen) {
+  const item = (content, icon, { on, badge, opens } = {}) => ({
     content,
     prefix: <Icon source={icon} />,
     suffix:
@@ -86,7 +91,8 @@ function navigationSections(deliveryOn) {
           </Box>
         </InlineStack>
       ),
-    active,
+    active: opens !== undefined && opens === page,
+    onAction: opens === undefined ? undefined : () => onOpen(opens),
   });
   return [
     {
@@ -100,7 +106,7 @@ function navigationSections(deliveryOn) {
         item('Cart items', CartIcon),
         item('Discounts', DiscountIcon, { on: true }),
         item('Total', CashDollarIcon, { on: true }),
-        item('Checkout buttons', ButtonIcon),
+        item('Checkout buttons', ButtonIcon, { opens: 'checkoutButtons' }),
       ],
     },
     {
@@ -118,7 +124,7 @@ function navigationSections(deliveryOn) {
         item('Rewards bar', RewardIcon, { on: false }),
         item('Custom text', InfoIcon, { on: false }),
         item('Terms and conditions', CheckboxIcon, { on: false }),
-        item('Delivery', DeliveryIcon, { on: deliveryOn, active: true, badge: <Badge tone="info">New</Badge> }),
+        item('Delivery', DeliveryIcon, { on: deliveryOn, opens: 'delivery', badge: <Badge tone="info">New</Badge> }),
         item('Custom block (body)', LayoutBlockIcon, { on: false }),
         item('Custom block (footer)', LayoutBlockIcon, { on: false }),
       ],
@@ -130,10 +136,10 @@ function navigationSections(deliveryOn) {
 // no dividers between them (one ActionList with several sections draws them); the group name 12px medium
 // grey, 20px from the card's edge and 18px from its top (with the card's 6px); items start 12px from the edge.
 // Production items are taller (36px) with a medium label – ActionList can't do that, kept as is.
-function SlideCartNavigation({ deliveryOn }) {
+function SlideCartNavigation({ deliveryOn, page, onOpen }) {
   return (
     <BlockStack gap="100">
-      {navigationSections(deliveryOn).map(({ title, items }) => (
+      {navigationSections(deliveryOn, page, onOpen).map(({ title, items }) => (
         <div key={title}>
           <Box paddingInlineStart="500" paddingInlineEnd="300" paddingBlockStart="300">
             <Text as="h3" variant="bodySm" fontWeight="medium" tone="subdued">
@@ -174,7 +180,7 @@ function AppHeader() {
 }
 
 // Slide cart sections below 1280 px – same content as the navigation card, in a popover.
-function SectionsMenu({ deliveryOn }) {
+function SectionsMenu({ deliveryOn, page, onOpen }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -189,7 +195,14 @@ function SectionsMenu({ deliveryOn }) {
       }
     >
       <Box minWidth="240px" paddingBlock="150">
-        <SlideCartNavigation deliveryOn={deliveryOn} />
+        <SlideCartNavigation
+          deliveryOn={deliveryOn}
+          page={page}
+          onOpen={(next) => {
+            onOpen(next);
+            setOpen(false);
+          }}
+        />
       </Box>
     </Popover>
   );
@@ -259,7 +272,39 @@ function DeliveryPreview({ settings }) {
   );
 }
 
+// Preview of the cart step for the Checkout buttons page: the buttons with the edited settings (the same
+// component the storefront shows). The buttons do nothing here.
+const PREVIEW_CART = [
+  { id: 'zoom-fly', title: 'Nike Zoom Fly 5 Premium', variant: '44 / White', price: 100, quantity: 1, image: nikeZoomFly },
+];
+
+function CartPreview({ settings }) {
+  const { lgUp } = useBreakpoints();
+  const total = PREVIEW_CART.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  return (
+    <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
+      <Card padding="0">
+        <SlideCart
+          items={PREVIEW_CART}
+          currency={CURRENCY}
+          totalLabel="Estimated total"
+          showDiscount
+          note={settings.enabled ? 'Shipping is calculated in the next step' : undefined}
+          actions={
+            <CheckoutButtons
+              settings={settings}
+              label={settings.checkoutButtonLabel.replaceAll(TOTAL_VARIABLE, formatMoney(total, CURRENCY))}
+            />
+          }
+        />
+      </Card>
+    </div>
+  );
+}
+
 function SlideCartSettings() {
+  // The open slide cart section: 'delivery' or 'checkoutButtons' (the others have no page here).
+  const [page, setPage] = useState('delivery');
   const isWide = useMediaQuery(WIDE_LAYOUT_QUERY);
   // `saved` lives in the browser (survives reloads, shared with the storefront part), `settings` is the edited copy.
   const [saved, save, reset] = useFeatureSettings(DEFAULT_SETTINGS);
@@ -297,7 +342,7 @@ function SlideCartSettings() {
               <InlineStack align="start">
                 {!isWide && (
                   <Box paddingInline={{ xs: '400', sm: '0' }} paddingBlockEnd="400">
-                    <SectionsMenu deliveryOn={settings.enabled} />
+                    <SectionsMenu deliveryOn={settings.enabled} page={page} onOpen={setPage} />
                   </Box>
                 )}
               </InlineStack>
@@ -306,14 +351,18 @@ function SlideCartSettings() {
                 {isWide && (
                   <Card padding="0">
                     <Box paddingBlock="150">
-                      <SlideCartNavigation deliveryOn={settings.enabled} />
+                      <SlideCartNavigation deliveryOn={settings.enabled} page={page} onOpen={setPage} />
                     </Box>
                   </Card>
                 )}
 
-                <DeliveryCard settings={settings} onChange={setSettings} />
+                {page === 'delivery' ? (
+                  <DeliveryCard settings={settings} onChange={setSettings} />
+                ) : (
+                  <CheckoutButtonsCard settings={settings} onChange={setSettings} />
+                )}
 
-                <DeliveryPreview settings={settings} />
+                {page === 'delivery' ? <DeliveryPreview settings={settings} /> : <CartPreview settings={settings} />}
               </InlineGrid>
             </Box>
           </Page>

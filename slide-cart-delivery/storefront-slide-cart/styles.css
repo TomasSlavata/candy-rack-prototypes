@@ -16,6 +16,7 @@
 
 /* Figma "1.1 Cart" uses the rounded corner style (12px button and stepper), like the Delivery step. */
 .delivery-store .sf-SlideCart .sf-PrimaryButton,
+.delivery-store .sf-SlideCart .sf-CheckoutButtons__secondary,
 .delivery-store .sf-QuantityStepper {
   border-radius: var(--sf-radius-control);
 }
