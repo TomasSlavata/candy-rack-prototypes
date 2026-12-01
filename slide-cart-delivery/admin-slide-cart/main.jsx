@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   ActionList,
   Badge,
+  BlockStack,
   Box,
   Button,
   Card,
@@ -17,12 +18,11 @@ import {
   useBreakpoints,
 } from '@shopify/polaris';
 import {
-  BlankIcon,
+  ButtonIcon,
   CartAbandonedIcon,
   CartIcon,
   CashDollarIcon,
   CheckboxIcon,
-  CursorIcon,
   DeliveryIcon,
   DiscountIcon,
   GiftCardIcon,
@@ -35,6 +35,7 @@ import {
   PaintBrushFlatIcon,
   RewardIcon,
   SortIcon,
+  TextInRowsIcon,
 } from '@shopify/polaris-icons';
 import { renderAdmin } from '../../shared/admin/AdminShell.jsx';
 import { AdminTopBar, SaveBar } from '../../shared/custom/SaveBar.jsx';
@@ -99,7 +100,7 @@ function navigationSections(deliveryOn) {
         item('Cart items', CartIcon),
         item('Discounts', DiscountIcon, { on: true }),
         item('Total', CashDollarIcon, { on: true }),
-        item('Checkout buttons', CursorIcon),
+        item('Checkout buttons', ButtonIcon),
       ],
     },
     {
@@ -107,22 +108,45 @@ function navigationSections(deliveryOn) {
       items: [
         item('Line item', ListBulletedIcon, { on: false }),
         item('Free gift', GiftCardIcon, { on: false }),
-        item('Cart block', LayoutBlockIcon, { on: true }),
+        item('Cart block', TextInRowsIcon, { on: true }),
       ],
     },
     {
       title: 'Features',
       items: [
         item('Announcement bar', MegaphoneIcon, { on: false }),
-        item('Rewards bar', RewardIcon, { on: true }),
+        item('Rewards bar', RewardIcon, { on: false }),
         item('Custom text', InfoIcon, { on: false }),
         item('Terms and conditions', CheckboxIcon, { on: false }),
         item('Delivery', DeliveryIcon, { on: deliveryOn, active: true, badge: <Badge tone="info">New</Badge> }),
-        item('Custom block (body)', BlankIcon, { on: false }),
-        item('Custom block (footer)', BlankIcon, { on: false }),
+        item('Custom block (body)', LayoutBlockIcon, { on: false }),
+        item('Custom block (footer)', LayoutBlockIcon, { on: false }),
       ],
     },
   ];
+}
+
+// The slide cart sections, as close to production as Polaris allows: each group its own list, so there are
+// no dividers between them (one ActionList with several sections draws them); the group name 12px medium
+// grey, 20px from the card's edge and 18px from its top (with the card's 6px); items start 12px from the edge.
+// Production items are taller (36px) with a medium label – ActionList can't do that, kept as is.
+function SlideCartNavigation({ deliveryOn }) {
+  return (
+    <BlockStack gap="100">
+      {navigationSections(deliveryOn).map(({ title, items }) => (
+        <div key={title}>
+          <Box paddingInlineStart="500" paddingInlineEnd="300" paddingBlockStart="300">
+            <Text as="h3" variant="bodySm" fontWeight="medium" tone="subdued">
+              {title}
+            </Text>
+          </Box>
+          <Box paddingInline="150">
+            <ActionList items={items} />
+          </Box>
+        </div>
+      ))}
+    </BlockStack>
+  );
 }
 
 // APP BRIDGE: title bar – the app name row the Shopify admin shows above the app.
@@ -164,8 +188,8 @@ function SectionsMenu({ deliveryOn }) {
         </Button>
       }
     >
-      <Box minWidth="240px">
-        <ActionList sections={navigationSections(deliveryOn)} />
+      <Box minWidth="240px" paddingBlock="150">
+        <SlideCartNavigation deliveryOn={deliveryOn} />
       </Box>
     </Popover>
   );
@@ -282,7 +306,7 @@ function SlideCartSettings() {
                 {isWide && (
                   <Card padding="0">
                     <Box paddingBlock="150">
-                      <ActionList sections={navigationSections(settings.enabled)} />
+                      <SlideCartNavigation deliveryOn={settings.enabled} />
                     </Box>
                   </Card>
                 )}
