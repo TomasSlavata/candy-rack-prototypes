@@ -198,7 +198,7 @@
 .store-product__image {
   width: 100%;
   aspect-ratio: 1;
-  border-radius: var(--sf-radius);
+  border-radius: var(--sf-corner-thumbnail);
   object-fit: contain;
 }
 
@@ -243,7 +243,7 @@
   position: relative;
   padding: var(--sf-space-2) var(--sf-space-4);
   border: var(--sf-space-px) solid var(--sf-color-primary);
-  border-radius: var(--sf-radius-pill);
+  border-radius: var(--sf-corner-button);
   background: var(--sf-color-bg);
   color: var(--sf-color-primary);
 }

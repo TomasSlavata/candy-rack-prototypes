@@ -58,10 +58,15 @@ function designColors({ backgroundColor: bg, textColor: text, errorColor: error 
   };
 }
 
-export function designStyle(settings) {
+// Only the Corner radius setting – e.g. for the demo store around the cart, so it matches the cart.
+export function cornerStyle(settings) {
   const radius = CORNER_RADIUS[settings.cornerRadius] ?? CORNER_RADIUS[60];
+  return Object.fromEntries(CORNER_TOKENS.map((token, index) => [token, radius[index]]));
+}
+
+export function designStyle(settings) {
   return {
-    ...Object.fromEntries(CORNER_TOKENS.map((token, index) => [token, radius[index]])),
+    ...cornerStyle(settings),
     ...designColors(settings),
     '--design-footer-bg': `#${settings.footerBackground}`,
     '--design-footer-divider': settings.footerDivider ? 'var(--sf-color-border)' : 'transparent',

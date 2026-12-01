@@ -8,7 +8,7 @@ import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import spinnerIcon from '../../shared/storefront/images/spinner.svg';
 import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
-import { designStyle } from '../design.js';
+import { cornerStyle, designStyle } from '../design.js';
 import { ChosenShippingMethod, DeliveryStep } from '../DeliveryStep.jsx';
 import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode, isExistingPostalCode } from '../postalCode.js';
 import { PickupPointModal } from './PickupPointModal.jsx';
@@ -285,8 +285,9 @@ function Storefront() {
   };
 
   return (
-    // Design settings: the desktop cart width here, the rest on the cart.
-    <div className="delivery-store" style={{ '--sf-slide-cart-width': `${settings.cartWidth}px` }}>
+    // Design settings: the desktop cart width here, the rest on the cart. The corner radius also here, so the
+    // demo store's product cards match the cart (TEMPORARY prototype choice – a real theme has its own).
+    <div className="delivery-store" style={{ '--sf-slide-cart-width': `${settings.cartWidth}px`, ...cornerStyle(settings) }}>
       {/* TEMPORARY – not part of the design: prototype settings (same look as the other Candy Rack prototypes). */}
       <div className="prototype-bar">
         {/* Desktop only, like the hint below – the mobile bar has room for one setting. */}
