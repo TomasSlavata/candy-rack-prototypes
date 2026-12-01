@@ -13,7 +13,13 @@ import {
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
-import { BORDER_WIDTH, DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH } from '../settings.js';
+import {
+  BORDER_WIDTH,
+  DEFAULT_SETTINGS,
+  FONT_SIZE,
+  MAX_LENGTH,
+  checkoutButtonDefault,
+} from '../settings.js';
 
 // TEMPORARY: how actions that Delivery makes unavailable show, until one is picked – the switch is in the
 // admin navigation (main.jsx, ACTIONS_VARIANT_KEY):
@@ -120,10 +126,11 @@ export function CheckoutButtonsCard({ settings, onChange }) {
           )}
           <TextField
             label="Button label"
+            // Empty until the merchant writes their own; the placeholder is the default for the Delivery state.
             value={settings.checkoutButtonLabel}
             maxLength={MAX_LENGTH.checkoutButtonLabel}
             showCharacterCount
-            placeholder={DEFAULT_SETTINGS.checkoutButtonLabel}
+            placeholder={checkoutButtonDefault(settings)}
             helpText="Use the {{total}} variable to display the estimated total."
             autoComplete="off"
             onChange={set('checkoutButtonLabel')}
@@ -158,12 +165,21 @@ export function CheckoutButtonsCard({ settings, onChange }) {
               />
               <ChoiceList
                 title="Button action"
-                // With Delivery on, "Go to cart page" isn't shown – or is disabled (variant "All actions").
-                choices={[
-                  { label: 'Stay on page', value: 'stay' },
-                  ...(delivery && !allActions ? [] : [{ label: 'Go to cart page', value: 'cartPage', disabled: delivery }]),
-                  { label: 'Custom link', value: 'link' },
-                ]}
+                // With Delivery on, "Go to cart page" isn't shown – or is disabled and last, under the available
+                // actions as with the primary button (variant "All actions").
+                choices={
+                  delivery
+                    ? [
+                        { label: 'Stay on page', value: 'stay' },
+                        { label: 'Custom link', value: 'link' },
+                        ...(allActions ? [{ label: 'Go to cart page', value: 'cartPage', disabled: true }] : []),
+                      ]
+                    : [
+                        { label: 'Stay on page', value: 'stay' },
+                        { label: 'Go to cart page', value: 'cartPage' },
+                        { label: 'Custom link', value: 'link' },
+                      ]
+                }
                 selected={[secondaryAction]}
                 onChange={([value]) => set('secondaryAction')(value)}
               />
