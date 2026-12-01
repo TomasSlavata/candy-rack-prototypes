@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ActionList,
   Badge,
@@ -13,6 +14,7 @@ import {
   Navigation,
   Page,
   Popover,
+  Select,
   Text,
   Toast,
   useBreakpoints,
@@ -45,7 +47,8 @@ import appIcon from '../../shared/admin/candy-rack-icon.png';
 import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE } from '../settings.js';
 import { DeliveryStep } from '../DeliveryStep.jsx';
 import { DeliveryCard } from './DeliveryCard.jsx';
-import { CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
+import { ACTIONS_VARIANTS, ACTIONS_VARIANT_KEY, CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
+import { usePersistentState } from '../../shared/usePersistentState.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { SlideCart, formatMoney } from '../../shared/storefront/SlideCart.jsx';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
@@ -305,6 +308,9 @@ function CartPreview({ settings }) {
 function SlideCartSettings() {
   // The open slide cart section: 'delivery' or 'checkoutButtons' (the others have no page here).
   const [page, setPage] = useState('delivery');
+  // The admin navigation's slot for the prototype settings (rendered by the Frame, outside this component).
+  const [prototypeSlot, setPrototypeSlot] = useState(null);
+  useEffect(() => setPrototypeSlot(document.getElementById(PROTOTYPE_SLOT_ID)), []);
   const isWide = useMediaQuery(WIDE_LAYOUT_QUERY);
   // `saved` lives in the browser (survives reloads, shared with the storefront part), `settings` is the edited copy.
   const [saved, save, reset] = useFeatureSettings(DEFAULT_SETTINGS);
@@ -326,6 +332,11 @@ function SlideCartSettings() {
 
   return (
     <>
+      {prototypeSlot &&
+        page === 'checkoutButtons' &&
+        settings.enabled &&
+        createPortal(<PrototypeSettings />, prototypeSlot)}
+
       <SaveBar open={isDirty} onSave={saveSettings} onDiscard={() => setSettings(saved)} />
 
       <AppHeader />
@@ -375,8 +386,28 @@ function SlideCartSettings() {
   );
 }
 
-// The Shopify admin around the app: dark top bar (with the save bar) and the grey admin navigation (without items).
+// TEMPORARY – not part of the design: prototype settings in the (otherwise empty) admin navigation, to compare
+// variants. Not shown below 768px, where Polaris hides the navigation.
+// Shown only on the Checkout buttons page with Delivery on (where it changes something) – SlideCartSettings
+// renders it into the navigation's slot.
+const PROTOTYPE_SLOT_ID = 'prototype-navigation';
+
+function PrototypeSettings() {
+  const [actionsVariant, setActionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
+  return (
+    <Box padding="400">
+      <Select label="Button action variant" options={ACTIONS_VARIANTS} value={actionsVariant} onChange={setActionsVariant} />
+    </Box>
+  );
+}
+
+// The Shopify admin around the app: dark top bar (with the save bar) and the grey admin navigation (without
+// items – only the prototype settings).
 renderAdmin(<SlideCartSettings />, {
   topBar: <AdminTopBar />,
-  navigation: <Navigation location="/" />,
+  navigation: (
+    <Navigation location="/">
+      <div id={PROTOTYPE_SLOT_ID} />
+    </Navigation>
+  ),
 });

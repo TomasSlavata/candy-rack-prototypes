@@ -12,7 +12,19 @@ import {
 } from '@shopify/polaris';
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
+import { usePersistentState } from '../../shared/usePersistentState.js';
 import { BORDER_WIDTH, FONT_SIZE, MAX_LENGTH } from '../settings.js';
+
+// TEMPORARY: how actions that Delivery makes unavailable show, until one is picked – the switch is in the
+// admin navigation (main.jsx, ACTIONS_VARIANT_KEY):
+//   'radio'       – they aren't shown (as elsewhere in Candy Rack): the primary button has a single
+//                   "Go to Delivery step" radio button, the secondary one no "Go to cart page"
+//   'allDisabled' – all actions shown, the unavailable ones disabled (primary and secondary)
+export const ACTIONS_VARIANT_KEY = 'slide-cart-delivery:actions-variant';
+export const ACTIONS_VARIANTS = [
+  { label: 'Single radio button', value: 'radio' },
+  { label: 'All actions', value: 'allDisabled' },
+];
 
 // Two colors side by side: default and hover (as in production).
 function ColorPair({ settings, set, prefix, label }) {
@@ -57,23 +69,15 @@ function BorderFields({ settings, set, prefix }) {
 
 // Checkout buttons section of the slide cart settings (as in production, slide-cart-settings?tab=checkoutButtons),
 // with what Delivery changes: with Delivery on, the primary button always goes to the Delivery step (the other
-// actions are disabled, no explanation) and the secondary button can't go to the cart page; a shown secondary
+// actions aren't shown) and the secondary button can't go to the cart page (not shown either); a shown secondary
 // button is on the Delivery step too (no setting to hide it there). The look applies to the Delivery step's
 // buttons too.
 export function CheckoutButtonsCard({ settings, onChange }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
   const delivery = settings.enabled;
 
-  const primaryChoices = delivery
-    ? [
-        { label: 'Go to Delivery step', value: 'delivery' },
-        { label: 'Go to checkout', value: 'checkout', disabled: true },
-        { label: 'Go to cart page', value: 'cartPage', disabled: true },
-      ]
-    : [
-        { label: 'Go to checkout', value: 'checkout' },
-        { label: 'Go to cart page', value: 'cartPage' },
-      ];
+  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
+  const allActions = actionsVariant === 'allDisabled';
   // A cart page action saved before Delivery was turned on counts as "Stay on page" while it's on.
   const secondaryAction = delivery && settings.secondaryAction === 'cartPage' ? 'stay' : settings.secondaryAction;
 
@@ -88,12 +92,32 @@ export function CheckoutButtonsCard({ settings, onChange }) {
           <Text as="h3" variant="bodyMd" fontWeight="medium">
             Primary button
           </Text>
-          <ChoiceList
-            title="Button action"
-            choices={primaryChoices}
-            selected={[delivery ? 'delivery' : settings.primaryAction]}
-            onChange={([value]) => !delivery && set('primaryAction')(value)}
-          />
+          {delivery ? (
+            <ChoiceList
+              title="Button action"
+              choices={[
+                { label: 'Go to Delivery step', value: 'delivery' },
+                ...(allActions
+                  ? [
+                      { label: 'Go to checkout', value: 'checkout', disabled: true },
+                      { label: 'Go to cart page', value: 'cartPage', disabled: true },
+                    ]
+                  : []),
+              ]}
+              selected={['delivery']}
+              onChange={() => {}}
+            />
+          ) : (
+            <ChoiceList
+              title="Button action"
+              choices={[
+                { label: 'Go to checkout', value: 'checkout' },
+                { label: 'Go to cart page', value: 'cartPage' },
+              ]}
+              selected={[settings.primaryAction]}
+              onChange={([value]) => set('primaryAction')(value)}
+            />
+          )}
           <TextField
             label="Button label"
             value={settings.checkoutButtonLabel}
@@ -133,9 +157,10 @@ export function CheckoutButtonsCard({ settings, onChange }) {
               />
               <ChoiceList
                 title="Button action"
+                // With Delivery on, "Go to cart page" isn't shown – or is disabled (variant "All actions").
                 choices={[
                   { label: 'Stay on page', value: 'stay' },
-                  { label: 'Go to cart page', value: 'cartPage', disabled: delivery },
+                  ...(delivery && !allActions ? [] : [{ label: 'Go to cart page', value: 'cartPage', disabled: delivery }]),
                   { label: 'Custom link', value: 'link' },
                 ]}
                 selected={[secondaryAction]}

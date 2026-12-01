@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 const PREFIX = 'candy-rack-prototypes:';
+// Same-tab change: the browser's storage event only reaches other tabs.
+const SAME_TAB_EVENT = 'candy-rack-prototypes:change';
 
 const isPlainObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -18,7 +20,8 @@ function read(storageKey, initialValue) {
 
 // Like useState, but the value survives page reloads (stored in the browser's localStorage).
 // Each viewer has their own copy – nothing is shared between people.
-// Other open tabs of the same browser update live, so an admin part and a storefront part stay in sync.
+// Other open tabs of the same browser update live, so an admin part and a storefront part stay in sync –
+// and so do other components of the same page using the same key.
 export function usePersistentState(key, initialValue) {
   const storageKey = PREFIX + key;
   const [value, setValue] = useState(() => read(storageKey, initialValue));
@@ -27,8 +30,15 @@ export function usePersistentState(key, initialValue) {
     const onStorage = (event) => {
       if (event.key === storageKey) setValue(read(storageKey, initialValue));
     };
+    const onSameTab = (event) => {
+      if (event.detail === storageKey) setValue(read(storageKey, initialValue));
+    };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener(SAME_TAB_EVENT, onSameTab);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener(SAME_TAB_EVENT, onSameTab);
+    };
   }, [storageKey, initialValue]);
 
   const save = useCallback(
@@ -36,6 +46,7 @@ export function usePersistentState(key, initialValue) {
       setValue(next);
       try {
         localStorage.setItem(storageKey, JSON.stringify(next));
+        window.dispatchEvent(new CustomEvent(SAME_TAB_EVENT, { detail: storageKey }));
       } catch {
         // Storage can be unavailable (private window) – keep the in-memory value.
       }
@@ -47,6 +58,7 @@ export function usePersistentState(key, initialValue) {
     setValue(initialValue);
     try {
       localStorage.removeItem(storageKey);
+      window.dispatchEvent(new CustomEvent(SAME_TAB_EVENT, { detail: storageKey }));
     } catch {}
   }, [storageKey, initialValue]);
 
