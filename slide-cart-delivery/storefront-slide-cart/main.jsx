@@ -6,7 +6,7 @@ import herschelBackpack from '../../shared/storefront/images/herschel-backpack.p
 import acgCanwellGlacier from '../../shared/storefront/images/acg-canwell-glacier.webp';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import spinnerIcon from '../../shared/storefront/images/spinner.svg';
-import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE } from '../settings.js';
+import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { ChosenShippingMethod, DeliveryStep } from '../DeliveryStep.jsx';
 import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode, isExistingPostalCode } from '../postalCode.js';
@@ -73,7 +73,9 @@ const VARIANTS = [
 // Slide cart with the Delivery step. Texts and font sizes come from the admin part (after Save).
 // Everything else lives only in this page (a reload starts over), except the variant switch.
 function Storefront() {
-  const [settings] = useFeatureSettings(DEFAULT_SETTINGS);
+  const [savedSettings] = useFeatureSettings(DEFAULT_SETTINGS);
+  // Empty texts show their defaults, as in production.
+  const settings = withDefaultTexts(savedSettings);
   // TEMPORARY: compares the two ways a chosen method can show, until the team picks one.
   const [variant, setVariant] = usePersistentState('slide-cart-delivery:variant', 1);
   // TEMPORARY: compares ways to go from the cart to the Delivery step and back.

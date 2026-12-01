@@ -44,7 +44,7 @@ import { AdminTopBar, SaveBar } from '../../shared/custom/SaveBar.jsx';
 import { useMediaQuery } from '../../shared/custom/useMediaQuery.js';
 import { useFeatureSettings } from '../../shared/usePersistentState.js';
 import appIcon from '../../shared/admin/candy-rack-icon.png';
-import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE } from '../settings.js';
+import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
 import { DeliveryStep } from '../DeliveryStep.jsx';
 import { DeliveryCard } from './DeliveryCard.jsx';
 import { ACTIONS_VARIANTS, ACTIONS_VARIANT_KEY, CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
@@ -373,7 +373,12 @@ function SlideCartSettings() {
                   <CheckoutButtonsCard settings={settings} onChange={setSettings} />
                 )}
 
-                {page === 'delivery' ? <DeliveryPreview settings={settings} /> : <CartPreview settings={settings} />}
+                {/* Empty texts show their defaults, as in production. */}
+                {page === 'delivery' ? (
+                  <DeliveryPreview settings={withDefaultTexts(settings)} />
+                ) : (
+                  <CartPreview settings={withDefaultTexts(settings)} />
+                )}
               </InlineGrid>
             </Box>
           </Page>

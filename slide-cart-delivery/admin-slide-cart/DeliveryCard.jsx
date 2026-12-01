@@ -3,7 +3,7 @@ import { Badge, Banner, BlockStack, Box, Button, Card, Divider, InlineStack, Lin
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
-import { FONT_SIZE, MAX_LENGTH } from '../settings.js';
+import { DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH } from '../settings.js';
 
 // The sections of the card, top to bottom (Figma "37.1 Admin • Shipping Method", frame 1.1).
 // Each field: a text (with its max length), a font size or a color; helpText where the design has one.
@@ -88,6 +88,7 @@ function Field({ field, value, onChange }) {
       value={value}
       maxLength={MAX_LENGTH[field.key]}
       showCharacterCount
+      placeholder={DEFAULT_SETTINGS[field.key]}
       multiline={field.multiline ? 2 : undefined}
       helpText={field.helpText}
       autoComplete="off"

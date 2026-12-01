@@ -13,7 +13,7 @@ import {
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
-import { BORDER_WIDTH, FONT_SIZE, MAX_LENGTH } from '../settings.js';
+import { BORDER_WIDTH, DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH } from '../settings.js';
 
 // TEMPORARY: how actions that Delivery makes unavailable show, until one is picked – the switch is in the
 // admin navigation (main.jsx, ACTIONS_VARIANT_KEY):
@@ -123,6 +123,7 @@ export function CheckoutButtonsCard({ settings, onChange }) {
             value={settings.checkoutButtonLabel}
             maxLength={MAX_LENGTH.checkoutButtonLabel}
             showCharacterCount
+            placeholder={DEFAULT_SETTINGS.checkoutButtonLabel}
             helpText="Use the {{total}} variable to display the estimated total."
             autoComplete="off"
             onChange={set('checkoutButtonLabel')}
@@ -181,6 +182,7 @@ export function CheckoutButtonsCard({ settings, onChange }) {
                 value={settings.secondaryLabel}
                 maxLength={MAX_LENGTH.secondaryLabel}
                 showCharacterCount
+                placeholder={DEFAULT_SETTINGS.secondaryLabel}
                 autoComplete="off"
                 onChange={set('secondaryLabel')}
               />

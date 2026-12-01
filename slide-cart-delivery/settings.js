@@ -81,6 +81,16 @@ export const MAX_LENGTH = {
   secondaryLabel: 30,
 };
 
+// As in production: a text setting left empty shows its default as the field's placeholder, and the default
+// is what the slide cart shows – so no label, title or button is ever empty. For the storefront and previews.
+export function withDefaultTexts(settings) {
+  const filled = { ...settings };
+  for (const key of Object.keys(MAX_LENGTH)) {
+    if (typeof filled[key] !== 'string' || filled[key].trim() === '') filled[key] = DEFAULT_SETTINGS[key];
+  }
+  return filled;
+}
+
 // Border width sliders of the checkout buttons (the range isn't in the design).
 export const BORDER_WIDTH = { min: 1, max: 4, step: 1 };
 
