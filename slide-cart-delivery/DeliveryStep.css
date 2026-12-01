@@ -1,0 +1,542 @@
+/* Delivery step – see DeliveryStep.jsx. Builds on SlideCart.css (header, footer, total, button),
+   storefront tokens only. Font sizes and the link color come from the settings as --delivery-… variables. */
+
+/* Corner style: rounded (storefront, Figma 36.3) or square (admin preview, Figma 37.1). */
+.sf-Delivery {
+  --delivery-radius-control: var(--sf-radius-control);
+  --delivery-radius-card: var(--sf-radius-card);
+}
+
+.sf-Delivery--square {
+  --delivery-radius-control: var(--sf-radius-none);
+  --delivery-radius-card: var(--sf-radius-none);
+}
+
+.sf-Delivery p,
+.sf-Delivery h3 {
+  margin: 0;
+}
+
+.sf-Delivery .sf-PrimaryButton {
+  border-radius: var(--delivery-radius-control);
+}
+
+.sf-Delivery__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-6);
+  padding: var(--sf-space-5);
+}
+
+/* ——— Country and postal code ——— */
+
+.sf-Delivery__fields {
+  display: flex;
+  gap: var(--sf-space-2);
+  align-items: flex-start;
+}
+
+.sf-Field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  min-width: 0;
+}
+
+.sf-Field__error {
+  color: var(--sf-color-critical);
+}
+
+.sf-TextInput,
+.sf-Select select {
+  width: 100%;
+  height: var(--sf-input-height);
+  padding: 0 var(--sf-space-4);
+  border: var(--sf-space-px) solid var(--sf-color-input-border);
+  border-radius: var(--delivery-radius-control);
+  background: var(--sf-color-bg);
+  color: var(--sf-color-text);
+  font: inherit;
+  outline: none;
+}
+
+/* Typing (Active): a 2px dark border, the padding gives up 1px so the text doesn't move (like the stepper). */
+.sf-TextInput:focus,
+.sf-Select select:focus {
+  padding: 0 calc(var(--sf-space-4) - var(--sf-space-px));
+  border-width: var(--sf-space-0-5);
+  border-color: var(--sf-color-input-border-active);
+}
+
+/* Hover (Figma "Select" and "Text Input", State=Hover): darker 1px border. Not on a field with an error,
+   and only on devices that hover. */
+@media (hover: hover) {
+  .sf-TextInput:not(.sf-TextInput--error):hover,
+  .sf-Select select:hover {
+    border-color: var(--sf-color-input-border-active);
+  }
+}
+
+/* Error (Figma 1.2.1): 2px red border, light red fill. */
+.sf-TextInput--error,
+.sf-TextInput--error:focus {
+  padding: 0 calc(var(--sf-space-4) - var(--sf-space-px));
+  border-width: var(--sf-space-0-5);
+  border-color: var(--sf-color-critical);
+  background: var(--sf-color-critical-bg);
+}
+
+/* Postal code suggestions: a list under the field, over the content below it.
+   Aligned to the field's right edge, as wide as its longest city (at most both fields). */
+.sf-Combobox {
+  position: relative;
+  display: flex;
+}
+
+.sf-Suggestions {
+  position: absolute;
+  top: calc(100% + var(--sf-space-1));
+  right: 0;
+  /* Above everything in the Delivery step, also the raised card of variant 2 (z-index 1). */
+  z-index: 2;
+  width: max-content;
+  min-width: 100%;
+  max-width: calc(200% + var(--sf-space-2));
+  /* 5½ rows, so it's clear the list scrolls */
+  max-height: calc((var(--sf-line-height-md) + 2 * var(--sf-space-2)) * 5.5 + 2 * var(--sf-space-1));
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--sf-space-1) 0;
+  border: var(--sf-space-px) solid var(--sf-color-option-border);
+  border-radius: var(--delivery-radius-control);
+  background: var(--sf-color-bg);
+  box-shadow: var(--sf-shadow-popover);
+  list-style: none;
+}
+
+.sf-Suggestion {
+  display: flex;
+  gap: var(--sf-space-2);
+  padding: var(--sf-space-2) var(--sf-space-4);
+  color: var(--sf-color-text);
+  cursor: pointer;
+}
+
+.sf-Suggestion.is-active {
+  background: var(--sf-color-bg-subtle);
+}
+
+.sf-Suggestion__city {
+  color: var(--sf-color-text-muted);
+}
+
+/* Instead of the codes: a spinner and "Searching…" while they load, or "No matching postal codes". */
+.sf-Suggestions__status {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-2);
+  padding: var(--sf-space-2) var(--sf-space-4);
+  color: var(--sf-color-text-muted);
+}
+
+.sf-Suggestions__spinner {
+  display: flex;
+  color: var(--sf-color-icon);
+}
+
+.sf-Suggestions__spinner .sf-Icon {
+  animation: sf-spin var(--sf-duration-spin) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-Suggestions__spinner .sf-Icon {
+    animation: none;
+  }
+}
+
+/* Native select (the browser's own list opens), its arrow replaced by the chevron icon. */
+.sf-Select {
+  position: relative;
+  display: flex;
+}
+
+.sf-Select select {
+  padding-right: calc(var(--sf-space-3) + var(--sf-icon-size) + var(--sf-space-2));
+  appearance: none;
+  cursor: pointer;
+}
+
+.sf-Select select:focus {
+  padding-right: calc(var(--sf-space-3) + var(--sf-icon-size) + var(--sf-space-2) - var(--sf-space-px));
+}
+
+.sf-Select .sf-Icon {
+  position: absolute;
+  top: 50%;
+  right: var(--sf-space-3);
+  transform: translateY(-50%);
+  color: var(--sf-color-icon);
+  pointer-events: none;
+}
+
+/* ——— Shipping methods ——— */
+
+.sf-Delivery__methods {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+}
+
+.sf-Delivery__heading {
+  font-size: var(--delivery-title-size);
+  line-height: calc(var(--delivery-title-size) + var(--sf-space-1-5));
+  font-weight: var(--sf-font-weight-semibold);
+}
+
+.sf-Delivery__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+/* Info box (before a postal code) and error box (no method chosen). */
+.sf-InfoBox,
+.sf-ErrorBox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sf-space-3);
+  padding: var(--sf-space-3-5) var(--sf-space-4);
+  border-radius: var(--delivery-radius-card);
+}
+
+.sf-InfoBox {
+  background: var(--sf-color-bg-subtle);
+  font-size: var(--delivery-banner-size);
+  line-height: calc(var(--delivery-banner-size) + var(--sf-space-1-5));
+}
+
+.sf-InfoBox .sf-Icon {
+  color: var(--sf-color-icon);
+}
+
+.sf-ErrorBox {
+  background: var(--sf-color-critical-bg);
+  color: var(--sf-color-critical);
+  /* Clear of the body edges when it's scrolled into view. */
+  scroll-margin: var(--sf-space-5);
+}
+
+/* The icon stays centered on the first text line when the banner font size grows. */
+.sf-InfoBox .sf-Icon {
+  margin-top: max(0px, calc((var(--delivery-banner-size) + var(--sf-space-1-5) - var(--sf-icon-size)) / 2));
+}
+
+.sf-Field {
+  scroll-margin: var(--sf-space-5);
+}
+
+/* A card with one method (variant 1) or all of them (variant 2). Selected: darker border. */
+.sf-OptionCard {
+  overflow: hidden;
+  border: var(--sf-space-px) solid var(--sf-color-option-border);
+  border-radius: var(--delivery-radius-card);
+  background: var(--sf-color-bg);
+}
+
+.sf-OptionCard--selected {
+  border-color: var(--sf-color-input-border);
+}
+
+/* Variant 1: each card is one method – hovering a card that isn't selected gives it the selected border
+   (never stronger than selected), with the radio inside darkening (only on devices that hover). */
+.sf-OptionCard--choice {
+  transition: border-color var(--sf-duration-state) var(--sf-easing-state);
+}
+
+@media (hover: hover) {
+  .sf-OptionCard--choice:hover {
+    border-color: var(--sf-color-input-border);
+  }
+}
+
+/* Variant 2, collapsed: the card sits over the top of the "Select different shipping method" box. */
+.sf-OptionCard--raised {
+  position: relative;
+  z-index: 1;
+}
+
+.sf-OptionCard__divider {
+  padding: 0 var(--sf-space-4);
+}
+
+.sf-Delivery .sf-OptionRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-4);
+  width: 100%;
+  padding: var(--sf-space-3-5) var(--sf-space-4);
+  text-align: start;
+}
+
+/* Radio button (Figma "Radio Button"): Default – white with a grey border; Hover – darker border,
+   while its row is hovered (only on devices that hover, so a tap doesn't leave it dark);
+   Checked – dark fill with a white dot. */
+.sf-Radio {
+  position: relative;
+  flex-shrink: 0;
+  width: var(--sf-icon-size);
+  height: var(--sf-icon-size);
+  border: var(--sf-space-px) solid var(--sf-color-input-border);
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-color-bg);
+  transition: border-color var(--sf-duration-state) var(--sf-easing-state);
+}
+
+@media (hover: hover) {
+  .sf-OptionRow:hover .sf-Radio {
+    border-color: var(--sf-color-input-border-active);
+  }
+}
+
+.sf-Radio--checked {
+  border-color: var(--sf-color-primary);
+  background: var(--sf-color-primary);
+}
+
+.sf-Radio--checked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: var(--sf-space-2);
+  height: var(--sf-space-2);
+  margin: auto;
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-color-on-primary);
+}
+
+.sf-OptionRow__text,
+.sf-PickupPoint__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sf-space-0-5);
+  min-width: 0;
+}
+
+.sf-OptionRow__name {
+  font-size: var(--delivery-name-size);
+  line-height: calc(var(--delivery-name-size) + var(--sf-space-1-5));
+  font-weight: var(--sf-font-weight-semibold);
+}
+
+.sf-OptionRow__description,
+.sf-OptionRow__price {
+  font-size: var(--delivery-description-size);
+  line-height: calc(var(--delivery-description-size) + var(--sf-space-1-5));
+}
+
+.sf-OptionRow__description {
+  color: var(--sf-color-text-muted);
+}
+
+.sf-OptionRow__price {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Skeleton while the methods load: grey shapes pulsing in place of the radio, name and price
+   (no description – not every method has one). Not in Figma. */
+.sf-SkeletonLine {
+  display: flex;
+  align-items: center;
+}
+
+.sf-SkeletonLine--name {
+  height: calc(var(--delivery-name-size) + var(--sf-space-1-5));
+}
+
+.sf-SkeletonLine--price {
+  height: calc(var(--delivery-description-size) + var(--sf-space-1-5));
+}
+
+.sf-SkeletonLine--name .sf-Skeleton {
+  width: 55%;
+}
+
+.sf-SkeletonLine--price .sf-Skeleton {
+  width: var(--sf-space-10);
+}
+
+.sf-Skeleton {
+  display: block;
+  flex-shrink: 0;
+  height: var(--sf-space-3);
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-color-skeleton);
+  animation: sf-skeleton-pulse var(--sf-duration-skeleton) var(--sf-easing-state) infinite;
+}
+
+.sf-Skeleton--radio {
+  width: var(--sf-icon-size);
+  height: var(--sf-icon-size);
+}
+
+@keyframes sf-skeleton-pulse {
+  50% {
+    opacity: var(--sf-opacity-skeleton-dim);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-Skeleton {
+    animation: none;
+  }
+}
+
+/* The chosen pickup point under its method: pin, name and address, Change link. */
+.sf-PickupPoint {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sf-space-3);
+  padding: var(--sf-space-3-5) var(--sf-space-4) var(--sf-space-3-5) var(--sf-space-3);
+}
+
+.sf-PickupPoint__pin {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--sf-pin-width);
+  height: var(--sf-pin-height);
+}
+
+/* The pin (PickupPin.jsx) at its own size; a logo sits on the pin's head, in proportion to the pin
+   (Figma "Pin": a 12px logo on a 26×36px pin, its centre 14px from the top). */
+.sf-PickupPin {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+
+.sf-PickupPin__pin {
+  display: block;
+}
+
+.sf-PickupPin__logo {
+  position: absolute;
+  top: 38.9%;
+  left: 50%;
+  width: 46.2%;
+  transform: translate(-50%, -50%);
+}
+
+/* 16px between the point and the link (12px gap + 4px). */
+.sf-Delivery .sf-PickupPoint__change {
+  flex-shrink: 0;
+  margin-left: var(--sf-space-1);
+  padding: 0;
+  color: var(--delivery-link-color);
+  font-size: var(--delivery-link-size);
+  line-height: calc(var(--delivery-link-size) + var(--sf-space-1-5));
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+/* Variant 2: grey box under the chosen method, its top hidden behind the card. */
+.sf-Delivery .sf-SelectDifferent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sf-space-2);
+  width: 100%;
+  margin-top: calc(-1 * var(--sf-space-8));
+  padding: calc(var(--sf-space-8) + var(--sf-space-3-5)) var(--sf-space-4) var(--sf-space-3-5);
+  border-radius: var(--delivery-radius-card);
+  background: var(--sf-color-bg-subtle);
+}
+
+.sf-Delivery .sf-SelectDifferent:hover {
+  background: var(--sf-color-stepper-active);
+}
+
+/* ——— Footer ——— */
+
+.sf-Delivery__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.sf-Delivery__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-0-5);
+}
+
+.sf-Delivery__line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sf-space-10);
+}
+
+.sf-Delivery__muted {
+  color: var(--sf-color-text-muted);
+}
+
+.sf-Delivery .sf-SelectDifferent {
+  transition: background-color var(--sf-duration-state) var(--sf-easing-state);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-Delivery .sf-SelectDifferent {
+    transition: none;
+  }
+}
+
+/* While the methods load for a new postal code, the kept method's old price and the total wait greyed out
+   for their new values (as the cart's total while a quantity changes). */
+.sf-Delivery__value--updating {
+  color: var(--sf-color-text-disabled);
+}
+
+/* "Continue to checkout" waiting for the methods (as Shopify checkout's "Pay now" while rates load):
+   the step can't be changed and is greyed out, the button shows a spinner instead of its label. */
+.sf-Delivery__locked {
+  opacity: var(--sf-opacity-busy);
+  transition: opacity var(--sf-duration-state) var(--sf-easing-state);
+}
+
+.sf-Delivery .sf-PrimaryButton {
+  position: relative;
+}
+
+/* Loading (Figma "Primary Large Button", state Loading): the disabled background, a white spinner. */
+.sf-Delivery .sf-PrimaryButton--loading,
+.sf-Delivery .sf-PrimaryButton--loading:hover,
+.sf-Delivery .sf-PrimaryButton--loading:active {
+  background: var(--sf-color-primary-disabled);
+  cursor: default;
+}
+
+.sf-PrimaryButton--loading .sf-PrimaryButton__label {
+  visibility: hidden;
+}
+
+.sf-PrimaryButton__spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sf-PrimaryButton__spinner .sf-Icon {
+  animation: sf-spin var(--sf-duration-spin) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-PrimaryButton__spinner .sf-Icon {
+    animation: none;
+  }
+}

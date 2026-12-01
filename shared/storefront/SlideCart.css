@@ -226,7 +226,7 @@
 .sf-ProductCard--removing .sf-ProductCard__thumbnail,
 .sf-ProductCard--removing .sf-ProductCard__name,
 .sf-ProductCard--removing .sf-ProductCard__bottom {
-  opacity: var(--sf-opacity-removing);
+  opacity: var(--sf-opacity-busy);
 }
 
 /* Icon button "Loading" state: the spinner in the icon color, turning. */
@@ -345,6 +345,11 @@
 /* While a product is being removed, the total waits for its new value. */
 .sf-SlideCart__totalValue--updating {
   color: var(--sf-color-text-disabled);
+}
+
+/* A note under the total, e.g. "Shipping is calculated in the next step". */
+.sf-SlideCart__note {
+  color: var(--sf-color-text);
 }
 
 /* 16px between the total and the button (12px gap + 4px). */

@@ -1,0 +1,722 @@
+/* The demo store around the slide cart, the temporary variant switch and the pickup point app mock.
+   The cart is styled by shared/storefront/SlideCart.css, the Delivery step by ../DeliveryStep.css. */
+
+.delivery-store {
+  /* Space the prototype settings take – the store and the cart sit next to (desktop) or below (mobile) them. */
+  --prototype-sidebar-width: 0px;
+  --prototype-bar-height: 56px;
+}
+
+@media (min-width: 768px) {
+  .delivery-store {
+    --prototype-sidebar-width: 380px;
+    --prototype-bar-height: 0px;
+  }
+}
+
+/* Figma "1.1 Cart" uses the rounded corner style (12px button and stepper), like the Delivery step. */
+.delivery-store .sf-SlideCart .sf-PrimaryButton,
+.delivery-store .sf-QuantityStepper {
+  border-radius: var(--sf-radius-control);
+}
+
+/* ——— TEMPORARY prototype settings (not part of the design) ———
+   Prototype chrome, not the store: it copies the iOS-style settings panel of the other
+   Candy Rack prototypes (line item offers, carousel), so its values aren't --sf- tokens. */
+
+.prototype-bar {
+  --pb-fill: rgba(118, 118, 128, 0.12);
+  --pb-label: #3c3c43;
+  --pb-text: #000;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 100%;
+  height: var(--prototype-bar-height);
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(40, 42, 44, 0.08);
+  font-family: var(--sf-font);
+}
+
+/* Desktop: settings sidebar on the left, full height, scrolls on its own. */
+@media (min-width: 768px) {
+  .prototype-bar {
+    bottom: 0;
+    width: var(--prototype-sidebar-width);
+    height: auto;
+    overflow-y: auto;
+    padding: 24px 20px;
+    border-bottom: none;
+    border-right: 1px solid rgba(40, 42, 44, 0.08);
+  }
+}
+
+/* Label above its control, the control spans the sidebar. */
+.prototype-bar__ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Mobile: label and control on one row. */
+@media (max-width: 767px) {
+  .prototype-bar__ctrl {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .prototype-bar__seg {
+    flex: 1 1 auto;
+  }
+}
+
+.prototype-bar__label {
+  color: var(--pb-label);
+  opacity: 0.75;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: -0.08px;
+  white-space: nowrap;
+}
+
+/* Settings shown only in the desktop sidebar – the mobile bar has room for one. */
+.prototype-bar__desktop {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .prototype-bar__desktop {
+    display: flex;
+  }
+
+  .prototype-bar__ctrl + .prototype-bar__ctrl {
+    margin-top: 20px;
+  }
+}
+
+/* Hint under the settings: a grey box with a two-column list of countries and the digits to type. */
+
+.prototype-bar__codes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  /* Same grey fill and corners as the segmented control above. */
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--pb-fill);
+  color: var(--pb-text);
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: -0.08px;
+}
+
+.prototype-bar__codes > div {
+  display: flex;
+  gap: 8px;
+}
+
+.prototype-bar__codes dt {
+  flex: 0 0 72px;
+  color: var(--pb-label);
+  opacity: 0.75;
+}
+
+.prototype-bar__codes dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* iOS segmented control */
+.prototype-bar__seg {
+  display: flex;
+  gap: 2px;
+  height: 31px;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--pb-fill);
+}
+
+.prototype-bar__seg button {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 27px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--pb-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.08px;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.prototype-bar__seg button[aria-pressed='true'] {
+  background: #fff;
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
+}
+
+/* ——— Demo store ——— */
+
+.store-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--prototype-bar-height);
+  margin-left: var(--prototype-sidebar-width);
+  padding: var(--sf-space-4) var(--sf-space-6);
+  border-bottom: var(--sf-space-px) solid var(--sf-color-border);
+}
+
+.store-main {
+  margin-left: var(--prototype-sidebar-width);
+  padding: var(--sf-space-6);
+  font-size: var(--sf-font-size-md);
+  line-height: var(--sf-line-height-md);
+}
+
+/* Product grid, as in the rewards bar prototype */
+.store-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--sf-space-6);
+}
+
+.store-product {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+}
+
+.store-product__image {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--sf-radius);
+  object-fit: contain;
+}
+
+.store-product__title {
+  font-weight: var(--sf-font-weight-semibold);
+}
+
+.store-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sf-space-3);
+  margin-bottom: var(--sf-space-6);
+}
+
+.store-notice p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--sf-color-text-muted);
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.secondary-button {
+  position: relative;
+  padding: var(--sf-space-2) var(--sf-space-4);
+  border: var(--sf-space-px) solid var(--sf-color-primary);
+  border-radius: var(--sf-radius-pill);
+  background: var(--sf-color-bg);
+  color: var(--sf-color-primary);
+}
+
+/* Loading (adding to the cart): a spinning icon in place of the label, the button can't be used. */
+.secondary-button__spinner {
+  position: absolute;
+  inset: 0;
+  width: var(--sf-icon-size);
+  height: var(--sf-icon-size);
+  margin: auto;
+  background-color: var(--sf-color-icon);
+  mask: var(--spinner-icon) center / contain no-repeat;
+  visibility: hidden;
+}
+
+.secondary-button--loading {
+  cursor: default;
+  pointer-events: none;
+}
+
+.secondary-button--loading .secondary-button__label {
+  visibility: hidden;
+}
+
+.secondary-button--loading .secondary-button__spinner {
+  visibility: visible;
+  animation: store-spin var(--sf-duration-spin) linear infinite;
+}
+
+@keyframes store-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ——— Slide cart drawer (same as the rewards bar prototype, next to / below the prototype settings) ——— */
+
+.overlay {
+  position: fixed;
+  inset: var(--prototype-bar-height) 0 0 var(--prototype-sidebar-width);
+  background: var(--sf-color-overlay);
+}
+
+.slide-cart {
+  position: fixed;
+  top: var(--prototype-bar-height);
+  right: 0;
+  bottom: 0;
+  width: calc(100% - var(--prototype-sidebar-width));
+}
+
+.overlay,
+.slide-cart {
+  visibility: hidden;
+  transition:
+    opacity var(--sf-duration-close) var(--sf-easing-close),
+    transform var(--sf-duration-close) var(--sf-easing-close),
+    visibility 0s var(--sf-duration-close);
+}
+
+.overlay {
+  opacity: 0;
+}
+
+.slide-cart {
+  transform: translateX(100%);
+}
+
+.overlay.is-open,
+.slide-cart.is-open {
+  visibility: visible;
+  transition:
+    opacity var(--sf-duration-open) var(--sf-easing-open),
+    transform var(--sf-duration-open) var(--sf-easing-open),
+    visibility 0s;
+}
+
+.overlay.is-open {
+  opacity: 1;
+}
+
+.slide-cart.is-open {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay,
+  .slide-cart,
+  .overlay.is-open,
+  .slide-cart.is-open {
+    transition: none;
+  }
+}
+
+/* Full width of the store area until it's 696px wide (below 768px the store is the whole viewport,
+   from 768px it's the viewport minus the 380px sidebar), 480px from then on.
+   Media queries can't use CSS variables. */
+@media (min-width: 696px) and (max-width: 767px), (min-width: 1076px) {
+  .slide-cart {
+    width: var(--sf-slide-cart-width);
+  }
+}
+
+/* ——— TEMPORARY: step transitions (StepTransition.jsx) ———
+   During a change both steps fill the drawer, one over the other; the entering one ends it. */
+
+.step-stage {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.step-panel {
+  height: 100%;
+}
+
+.step-panel--leaving,
+.step-panel--entering {
+  position: absolute;
+  inset: 0;
+  /* Both ways with the slide cart's opening duration and curve. */
+  animation-duration: var(--sf-duration-open);
+  animation-timing-function: var(--sf-easing-open);
+  animation-fill-mode: both;
+}
+
+/* Slide: the new step pushes the old one out – forward from the right, back from the left. */
+.step-stage--slide.step-stage--forward .step-panel--entering { animation-name: sf-step-from-right; }
+.step-stage--slide.step-stage--forward .step-panel--leaving { animation-name: sf-step-to-left; }
+.step-stage--slide.step-stage--back .step-panel--entering { animation-name: sf-step-from-left; }
+.step-stage--slide.step-stage--back .step-panel--leaving { animation-name: sf-step-to-right; }
+
+/* Parallax and Slide over: forward, the new step comes over the old one; back, the step on top slides away.
+   In Parallax the step underneath shifts a bit, in Slide over it stays put. */
+.step-stage--parallax .step-panel--entering,
+.step-stage--parallax .step-panel--leaving,
+.step-stage--slide-over .step-panel--entering,
+.step-stage--slide-over .step-panel--leaving {
+  box-shadow: var(--sf-shadow-step);
+}
+.step-stage--parallax.step-stage--forward .step-panel--entering,
+.step-stage--slide-over.step-stage--forward .step-panel--entering { animation-name: sf-step-from-right; }
+.step-stage--parallax.step-stage--back .step-panel--leaving,
+.step-stage--slide-over.step-stage--back .step-panel--leaving { z-index: 1; animation-name: sf-step-to-right; }
+.step-stage--parallax.step-stage--forward .step-panel--leaving { animation-name: sf-step-to-under; }
+.step-stage--parallax.step-stage--back .step-panel--entering { animation-name: sf-step-from-under; }
+
+@keyframes sf-step-from-right { from { transform: translateX(100%); } }
+@keyframes sf-step-from-left { from { transform: translateX(-100%); } }
+@keyframes sf-step-to-left { to { transform: translateX(-100%); } }
+@keyframes sf-step-to-right { to { transform: translateX(100%); } }
+@keyframes sf-step-to-under { to { transform: translateX(var(--sf-offset-step-under)); } }
+@keyframes sf-step-from-under { from { transform: translateX(var(--sf-offset-step-under)); } }
+
+/* ——— MOCK pickup point app (roughly Globe Pickup Points & Shipping) ———
+   A third-party app, not the store's theme: its own look, so its values aren't --sf- tokens
+   (taken from Globe's styles). The map is a plain grey area with pins. */
+
+.globe-mock {
+  --globe-text: #111827;
+  --globe-muted: #6b7280;
+  --globe-line: #eef0f3;
+  --globe-field: #f6f7f9;
+  --globe-hover: #f7f8fa;
+  --globe-soft: #e6e6e6;
+  --globe-chip: #f3f4f6;
+  --globe-primary: #000;
+  --globe-map: #e5e7eb;
+
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  padding: 20px 40px;
+  color: var(--globe-text);
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.globe-mock__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.globe-mock__window {
+  position: relative;
+  display: flex;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+}
+
+/* List of points on the left */
+.globe-mock__sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 350px;
+  min-height: 0;
+  border-right: 1px solid var(--globe-line);
+}
+
+.globe-mock__search {
+  padding: 15px;
+  border-bottom: 1px solid var(--globe-line);
+}
+
+.globe-mock__input {
+  width: 100%;
+  height: 44px;
+  padding: 12px 14px;
+  border: 1px solid var(--globe-line);
+  border-radius: 12px;
+  background: var(--globe-field);
+  color: var(--globe-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.globe-mock__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 6px 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.globe-mock__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 2px 0;
+  padding: 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+.globe-mock__row:hover {
+  background: var(--globe-hover);
+}
+
+.globe-mock__row.is-selected {
+  background: var(--globe-soft);
+  box-shadow: inset 0 0 0 1.5px var(--globe-primary);
+  cursor: default;
+}
+
+.globe-mock__row-pin {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  width: 24px;
+}
+
+.globe-mock__row-pin .sf-PickupPin__pin {
+  width: auto;
+  height: 24px;
+}
+
+.globe-mock__row-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.globe-mock__name {
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+
+.globe-mock__address {
+  color: var(--globe-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.globe-mock__badge,
+.globe-mock__distance {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--globe-chip);
+  color: var(--globe-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.globe-mock__badge {
+  margin-top: 6px;
+}
+
+.globe-mock__row.is-selected .globe-mock__badge {
+  background: #fff;
+}
+
+.globe-mock__distance {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.globe-mock__select {
+  align-self: stretch;
+  height: 38px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--globe-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The map on the right: grey, with pins */
+.globe-mock__map {
+  position: relative;
+  flex: 1 1 auto;
+  background: var(--globe-map);
+}
+
+.globe-mock__pin {
+  position: absolute;
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  /* The pin's tip sits on the point. */
+  transform: translate(-50%, -100%);
+  transform-origin: 50% 100%;
+  transition: transform 0.15s;
+}
+
+.globe-mock__pin .sf-PickupPin__pin {
+  width: 28px;
+  height: auto;
+}
+
+.globe-mock__pin.is-selected {
+  z-index: 1;
+  transform: translate(-50%, -100%) scale(1.35);
+}
+
+.globe-mock__icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--globe-text);
+  cursor: pointer;
+}
+
+.globe-mock__icon-button:hover {
+  background: var(--globe-chip);
+}
+
+.globe-mock__icon-button--small {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  background: var(--globe-chip);
+}
+
+.globe-mock__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.globe-mock__icon {
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* Detail of the chosen point, over the map */
+.globe-mock__detail {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 270px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(17, 24, 39, 0.18);
+}
+
+.globe-mock__detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 4px;
+}
+
+.globe-mock__detail-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.globe-mock__hours {
+  width: 100%;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--globe-line);
+}
+
+.globe-mock__hours-title {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.globe-mock__hours-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 0;
+  color: var(--globe-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.globe-mock__hours-row span:first-child {
+  color: #374151;
+  font-weight: 500;
+}
+
+/* Phone: the whole screen, the list only (the map is left out of the mock) */
+@media (max-width: 767px) {
+  .globe-mock {
+    padding: 0;
+  }
+
+  .globe-mock__window {
+    border-radius: 0;
+  }
+
+  .globe-mock__sidebar {
+    flex: 1 1 auto;
+    border-right: 0;
+  }
+
+  .globe-mock__map {
+    position: absolute;
+    top: 0;
+    right: 0;
+    flex: none;
+    background: none;
+  }
+
+  .globe-mock__pin,
+  .globe-mock__detail {
+    display: none;
+  }
+
+  .globe-mock__search {
+    padding-right: 60px;
+  }
+}
