@@ -494,6 +494,22 @@ function Divider() {
   );
 }
 
+// The chosen shipping as Shopify checkout shows it under "Shipping method" – for the demo store's checkout
+// page: one row with the pickup point's name (or the method's name) and the price, in the box of a chosen
+// method on the Delivery step. Not interactive.
+export function ChosenShippingMethod({ currency, method, pickupPoint }) {
+  return (
+    <div className="sf-Delivery sf-ChosenMethod">
+      <div className="sf-OptionCard sf-OptionCard--selected">
+        <div className="sf-OptionRow">
+          <span className="sf-ChosenMethod__name">{pickupPoint ? pickupPoint.name : method.title}</span>
+          <span className="sf-ChosenMethod__price">{formatMoney(method.price, currency)}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // One shipping method: radio, name, description and price; a chosen pickup method shows its point under it.
 function MethodRow({ method, checked, pickupPoint, settings, formatPrice, onSelect, onChangePickupPoint }) {
   return (

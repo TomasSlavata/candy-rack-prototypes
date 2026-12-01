@@ -211,16 +211,26 @@
   font-weight: var(--sf-font-weight-semibold);
 }
 
-.store-notice {
+.store-checkout {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--sf-space-3);
-  margin-bottom: var(--sf-space-6);
+  gap: var(--sf-space-6);
 }
 
-.store-notice p {
+.store-checkout__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+  width: 100%;
+}
+
+.store-checkout__heading {
   margin: 0;
+  /* Same size as "Shipping method" on the Delivery step (its default 16px / 22px). */
+  font-size: var(--sf-font-size-lg);
+  line-height: var(--sf-line-height-lg);
+  font-weight: var(--sf-font-weight-semibold);
 }
 
 .muted {

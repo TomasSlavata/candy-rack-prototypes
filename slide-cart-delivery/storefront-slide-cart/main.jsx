@@ -7,7 +7,7 @@ import acgCanwellGlacier from '../../shared/storefront/images/acg-canwell-glacie
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import spinnerIcon from '../../shared/storefront/images/spinner.svg';
 import { CURRENCY, DEFAULT_SETTINGS } from '../settings.js';
-import { DeliveryStep } from '../DeliveryStep.jsx';
+import { ChosenShippingMethod, DeliveryStep } from '../DeliveryStep.jsx';
 import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode, isExistingPostalCode } from '../postalCode.js';
 import { PickupPointModal } from './PickupPointModal.jsx';
 import { StepTransition, TRANSITIONS } from './StepTransition.jsx';
@@ -325,51 +325,50 @@ function Storefront() {
         </div>
       </div>
 
+      {/* After "Continue to checkout": a stand-in for Shopify checkout – only the chosen shipping. */}
       <header className="store-header">
-        <strong>Demo store</strong>
+        <strong>{checkedOut ? 'Demo store checkout' : 'Demo store'}</strong>
         <button type="button" className="link-button" onClick={openCart}>
-          Cart ({count})
+          {checkedOut ? 'Cart' : `Cart (${count})`}
         </button>
       </header>
 
       <main className="store-main">
-        {checkedOut && (
-          <div className="store-notice">
-            <p>
-              <strong>The customer goes to Shopify checkout</strong> (not part of the prototype).
-            </p>
+        {checkedOut ? (
+          <div className="store-checkout">
             {delivery && selected && (
-              <p className="muted">
-                {selected.title}
-                {pickupPoint && ` – ${pickupPoint.name}`}, {formatMoney(selected.price, CURRENCY)}
-              </p>
+              <section className="store-checkout__section">
+                <h2 className="store-checkout__heading">Shipping method</h2>
+                <ChosenShippingMethod currency={CURRENCY} method={selected} pickupPoint={pickupPoint} />
+              </section>
             )}
             <button type="button" className="secondary-button" onClick={openCart}>
               Back to cart
             </button>
           </div>
-        )}
-        <div className="store-products">
-          {PRODUCTS.map((product) => (
-            <div key={product.id} className="store-product">
-              <img className="store-product__image" src={product.image} alt="" />
-              <div>
-                <div className="store-product__title">{product.title}</div>
-                <div className="muted">{formatMoney(product.price, CURRENCY)}</div>
+        ) : (
+          <div className="store-products">
+            {PRODUCTS.map((product) => (
+              <div key={product.id} className="store-product">
+                <img className="store-product__image" src={product.image} alt="" />
+                <div>
+                  <div className="store-product__title">{product.title}</div>
+                  <div className="muted">{formatMoney(product.price, CURRENCY)}</div>
+                </div>
+                {/* Loading: the label stays (invisible) so the button keeps its size, the spinner sits over it. */}
+                <button
+                  type="button"
+                  className={`secondary-button${addingIds.includes(product.id) ? ' secondary-button--loading' : ''}`}
+                  aria-busy={addingIds.includes(product.id)}
+                  onClick={() => addToCart(product)}
+                >
+                  <span className="secondary-button__label">Add to cart</span>
+                  <span className="secondary-button__spinner" style={{ '--spinner-icon': `url("${spinnerIcon}")` }} aria-hidden="true" />
+                </button>
               </div>
-              {/* Loading: the label stays (invisible) so the button keeps its size, the spinner sits over it. */}
-              <button
-                type="button"
-                className={`secondary-button${addingIds.includes(product.id) ? ' secondary-button--loading' : ''}`}
-                aria-busy={addingIds.includes(product.id)}
-                onClick={() => addToCart(product)}
-              >
-                <span className="secondary-button__label">Add to cart</span>
-                <span className="secondary-button__spinner" style={{ '--spinner-icon': `url("${spinnerIcon}")` }} aria-hidden="true" />
-              </button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </main>
 
       <div className={`overlay${isCartOpen ? ' is-open' : ''}`} onClick={() => setCartOpen(false)} />

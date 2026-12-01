@@ -540,3 +540,32 @@
     animation: none;
   }
 }
+
+/* The chosen shipping on the demo store's checkout page (ChosenShippingMethod, as Shopify checkout shows it):
+   the box of a chosen method from the Delivery step, outside the slide cart – so it sets the base text
+   styles itself. One row: name and price, both semibold. */
+.sf-ChosenMethod {
+  max-width: var(--sf-slide-cart-width);
+  color: var(--sf-color-text);
+  font-family: var(--sf-font);
+  font-size: var(--sf-font-size-md);
+  line-height: var(--sf-line-height-md);
+}
+
+.sf-ChosenMethod *,
+.sf-ChosenMethod *::before,
+.sf-ChosenMethod *::after {
+  box-sizing: border-box;
+}
+
+.sf-ChosenMethod__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: var(--sf-font-weight-semibold);
+}
+
+.sf-ChosenMethod__price {
+  flex-shrink: 0;
+  font-weight: var(--sf-font-weight-semibold);
+  white-space: nowrap;
+}
