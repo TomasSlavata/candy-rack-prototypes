@@ -8,7 +8,7 @@ import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import spinnerIcon from '../../shared/storefront/images/spinner.svg';
 import { CURRENCY, DEFAULT_SETTINGS } from '../settings.js';
 import { DeliveryStep } from '../DeliveryStep.jsx';
-import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode } from '../postalCode.js';
+import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode, isExistingPostalCode } from '../postalCode.js';
 import { PickupPointModal } from './PickupPointModal.jsx';
 import { StepTransition, TRANSITIONS } from './StepTransition.jsx';
 import './styles.css';
@@ -105,6 +105,8 @@ function Storefront() {
   const [methodsState, setMethodsState] = useState('none');
   const [hadMethods, setHadMethods] = useState(false); // methods were shown before this edit
   const choiceKey = useRef(null); // the code the chosen method and point are for
+  const [unknownKey, setUnknownKey] = useState(null); // the code the answer said doesn't exist
+  const [postalCodeFocused, setPostalCodeFocused] = useState(false);
   useEffect(() => {
     if (loadKey) {
       if (choiceKey.current !== null && choiceKey.current !== loadKey) {
@@ -114,6 +116,15 @@ function Storefront() {
       choiceKey.current = loadKey;
       setMethodsState('loading');
       const timer = setTimeout(() => {
+        // A code that doesn't exist (known once the answer is there): no methods but the info box. The postal
+        // code error (the same one as for an incomplete code) waits until the customer leaves the field –
+        // while they're in it, the suggestions already say "No matching postal codes" (and would cover it).
+        if (!isExistingPostalCode(country, postalCode)) {
+          setMethodsState('none');
+          setHadMethods(false);
+          setUnknownKey(loadKey);
+          return;
+        }
         setMethodsState('shown');
         setHadMethods(true);
       }, METHODS_WAIT);
@@ -127,6 +138,9 @@ function Storefront() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadKey]);
 
+  // A code that doesn't exist shows its error once the customer has left the field.
+  const shownErrors = unknownKey === loadKey && loadKey !== null && !postalCodeFocused ? { ...errors, postalCode: true } : errors;
+
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const selected = METHODS.find((method) => method.id === selectedId);
@@ -134,6 +148,7 @@ function Storefront() {
 
   // Left the field with an incomplete or empty code: the methods for the old code go.
   const leavePostalCode = () => {
+    setPostalCodeFocused(false);
     if (complete || methodsState === 'none') return;
     setMethodsState('none');
     setHadMethods(false);
@@ -168,13 +183,14 @@ function Storefront() {
   const closeModal = () => setModal(null);
 
   const continueToCheckout = () => {
+    const valid = complete && isExistingPostalCode(country, postalCode);
     const found = {
-      postalCode: !complete,
+      postalCode: !valid,
       // Shows once the methods are there (right away, or after they load).
-      method: complete && !(selected && (!selected.pickupPoints || pickupPoint)),
+      method: valid && !(selected && (!selected.pickupPoints || pickupPoint)),
     };
     if (found.postalCode || found.method) {
-      // An incomplete code: the methods for an old code go, the info box says what to do.
+      // An incomplete or non-existent code: the methods for an old code go, the info box says what to do.
       if (found.postalCode) {
         setMethodsState('none');
         setHadMethods(false);
@@ -257,9 +273,10 @@ function Storefront() {
             ))}
           </div>
         </div>
-        {/* Which postal codes have sample suggestions (postalCode.js). Desktop only – the mobile bar has no room. */}
+        {/* First digits of the valid postal codes – the sample data of the suggestions (postalCode.js); any other
+            code doesn't exist. Desktop only – the mobile bar has no room. */}
         <div className="prototype-bar__ctrl prototype-bar__desktop prototype-bar__hint">
-          <span className="prototype-bar__label">Postal codes with suggestions</span>
+          <span className="prototype-bar__label">Valid postal codes</span>
           <dl className="prototype-bar__codes">
             {SAMPLE_PREFIXES.map(({ country, prefixes }) => (
               <div key={country}>
@@ -339,11 +356,12 @@ function Storefront() {
                 methods={METHODS}
                 selectedId={selectedId}
                 pickupPoint={pickupPoint}
-                errors={errors}
+                errors={shownErrors}
                 errorKey={errorKey}
                 variant={variant}
                 onCountryChange={setCountry}
                 onPostalCodeChange={changePostalCode}
+                onPostalCodeFocus={() => setPostalCodeFocused(true)}
                 onPostalCodeBlur={leavePostalCode}
                 onSelectMethod={selectMethod}
                 onChangePickupPoint={() => setModal({ methodId: selectedId })}

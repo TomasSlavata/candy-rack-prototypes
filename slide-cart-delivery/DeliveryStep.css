@@ -493,3 +493,9 @@
     transition: none;
   }
 }
+
+/* While the methods load for a new postal code, the kept method's old price and the total wait greyed out
+   for their new values (as the cart's total while a quantity changes). */
+.sf-Delivery__value--updating {
+  color: var(--sf-color-text-disabled);
+}

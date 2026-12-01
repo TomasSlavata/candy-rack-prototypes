@@ -134,7 +134,17 @@ export function suggestPostalCodes(country, value) {
     .map(([code, city]) => ({ code, city }));
 }
 
-// First digits that show suggestions with the sample data, per country – a hint for whoever tries
+// Whether a complete postal code exists: the postal code service knows it – the same data as the suggestions,
+// so they never disagree (SAMPLE: only the codes in SAMPLE_CODES exist). In production the check comes back
+// with the methods. A country the service has no data for (here the United States) accepts any code.
+export function isExistingPostalCode(country, value) {
+  const codes = SAMPLE_CODES[country];
+  if (!codes) return true;
+  const digits = digitsOf(value);
+  return codes.some(([code]) => digitsOf(code) === digits);
+}
+
+// First digits of valid postal codes (they show suggestions), per country – a hint for whoever tries
 // the prototype. Just the digits to type, the field adds the separators itself.
 export const SAMPLE_PREFIXES = Object.entries({
   Czechia: ['252', '186', '602'],

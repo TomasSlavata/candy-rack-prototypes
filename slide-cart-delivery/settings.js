@@ -12,7 +12,7 @@ export const DEFAULT_SETTINGS = {
   countryLabel: 'Country',
   // Postal code
   postalCodeLabel: 'Postal code',
-  postalCodeError: 'Enter a postal code',
+  postalCodeError: 'Enter a valid postal code',
   // Shipping method
   shippingMethodTitle: 'Shipping method',
   shippingMethodTitleSize: 16,

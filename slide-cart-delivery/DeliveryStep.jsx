@@ -32,7 +32,7 @@ function Icon({ source }) {
 // Every change of the digits asks again – typing fast asks only once the customer pauses.
 // Keyboard: ↓/↑ move through the list, Enter picks, Escape closes it.
 // suggest=false – a plain formatted field (admin preview).
-function PostalCodeInput({ country, value, invalid, suggest, onChange, onBlur }) {
+function PostalCodeInput({ country, value, invalid, suggest, onChange, onFocus, onBlur }) {
   const listId = useId();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -113,7 +113,10 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange, onBlur })
         value={value}
         aria-invalid={invalid}
         onChange={(event) => change(formatPostalCode(country, event.target.value))}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setOpen(true);
+          onFocus?.();
+        }}
         onBlur={() => {
           setOpen(false);
           setActive(-1);
@@ -201,6 +204,7 @@ export function DeliveryStep({
   methodsState,
   onCountryChange,
   onPostalCodeChange,
+  onPostalCodeFocus,
   onPostalCodeBlur,
   onSelectMethod,
   onChangePickupPoint,
@@ -213,8 +217,11 @@ export function DeliveryStep({
   const showMethods = shownState === 'shown';
   const selected = methods.find((method) => method.id === selectedId);
   // A pickup method counts as chosen only with its point.
-  // Only while the methods show – a choice kept for another postal code doesn't count while they load.
-  const chosen = showMethods && selected && (!selected.pickupPoints || pickupPoint) ? selected : null;
+  const kept = selected && (!selected.pickupPoints || pickupPoint) ? selected : null;
+  // While the methods load for a new code, a kept choice waits in the footer: its old price and the total
+  // stay, greyed out, until the new ones are there (as the cart's total while a quantity changes).
+  const updating = shownState === 'loading' && kept !== null;
+  const chosen = showMethods || updating ? kept : null;
   const total = subtotal + (chosen?.price ?? 0);
   const buttonLabel = settings.buttonLabel.replaceAll(TOTAL_VARIABLE, formatPrice(total));
 
@@ -291,6 +298,7 @@ export function DeliveryStep({
                 invalid={Boolean(errors.postalCode)}
                 suggest={postalCodeSuggestions}
                 onChange={onPostalCodeChange}
+                onFocus={onPostalCodeFocus}
                 onBlur={onPostalCodeBlur}
               />
               {errors.postalCode && <span className="sf-Field__error">{settings.postalCodeError}</span>}
@@ -338,7 +346,7 @@ export function DeliveryStep({
             <div className="sf-Delivery__line">
               <span>{settings.shippingTitle}</span>
               {chosen ? (
-                <span>{formatPrice(chosen.price)}</span>
+                <span className={updating ? 'sf-Delivery__value--updating' : undefined}>{formatPrice(chosen.price)}</span>
               ) : (
                 <span className="sf-Delivery__muted">{settings.shippingValue}</span>
               )}
@@ -346,7 +354,7 @@ export function DeliveryStep({
           </div>
           <div className="sf-SlideCart__total">
             <span>Estimated total</span>
-            <span>{formatPrice(total)}</span>
+            <span className={updating ? 'sf-Delivery__value--updating' : undefined}>{formatPrice(total)}</span>
           </div>
         </div>
         <button type="button" className="sf-PrimaryButton sf-SlideCart__checkout" onClick={onContinue}>
