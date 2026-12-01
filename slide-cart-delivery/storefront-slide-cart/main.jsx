@@ -100,13 +100,18 @@ function Storefront() {
   //     the old address), so the customer picks a point again;
   //   – the customer leaves the field with an incomplete (or empty) code, or "Continue to checkout"
   //     with an incomplete code: back to the info box.
+  // Postal code error: shown once the customer leaves the field with a code that's filled in but not valid –
+  // incomplete, or one that doesn't exist (known when the answer comes, also if it comes after they left).
+  // While they're in the field, the suggestions say "No matching postal codes" instead (and would cover it).
+  // Once shown, it stays (also back in the field) until the code changes. An empty field gets it only
+  // from "Continue to checkout".
   const complete = isCompletePostalCode(country, postalCode);
   const loadKey = complete ? `${country} ${postalCode}` : null;
   const [methodsState, setMethodsState] = useState('none');
   const [hadMethods, setHadMethods] = useState(false); // methods were shown before this edit
   const choiceKey = useRef(null); // the code the chosen method and point are for
   const [unknownKey, setUnknownKey] = useState(null); // the code the answer said doesn't exist
-  const [postalCodeFocused, setPostalCodeFocused] = useState(false);
+  const postalCodeFocused = useRef(false);
   useEffect(() => {
     if (loadKey) {
       if (choiceKey.current !== null && choiceKey.current !== loadKey) {
@@ -116,13 +121,12 @@ function Storefront() {
       choiceKey.current = loadKey;
       setMethodsState('loading');
       const timer = setTimeout(() => {
-        // A code that doesn't exist (known once the answer is there): no methods but the info box. The postal
-        // code error (the same one as for an incomplete code) waits until the customer leaves the field –
-        // while they're in it, the suggestions already say "No matching postal codes" (and would cover it).
+        // A code that doesn't exist: no methods but the info box, and the error if the customer has left the field.
         if (!isExistingPostalCode(country, postalCode)) {
           setMethodsState('none');
           setHadMethods(false);
           setUnknownKey(loadKey);
+          if (!postalCodeFocused.current) setErrors((current) => ({ ...current, postalCode: true }));
           return;
         }
         setMethodsState('shown');
@@ -138,18 +142,32 @@ function Storefront() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loadKey]);
 
-  // A code that doesn't exist shows its error once the customer has left the field.
-  const shownErrors = unknownKey === loadKey && loadKey !== null && !postalCodeFocused ? { ...errors, postalCode: true } : errors;
-
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const selected = METHODS.find((method) => method.id === selectedId);
   const pickupPoint = selected?.pickupPoints && pickupPoints[selected.id];
 
-  // Left the field with an incomplete or empty code: the methods for the old code go.
+  // Left the field: a code that's filled in but incomplete or unknown shows the error; with an incomplete
+  // or empty code, the methods for the old code go.
   const leavePostalCode = () => {
-    setPostalCodeFocused(false);
+    postalCodeFocused.current = false;
+    if (postalCode !== '' && (!complete || unknownKey === loadKey)) {
+      setErrors((current) => ({ ...current, postalCode: true }));
+    }
     if (complete || methodsState === 'none') return;
+    setMethodsState('none');
+    setHadMethods(false);
+  };
+
+  // Another country empties the postal code (as in Shopify checkout – a code is only valid in its country):
+  // its errors go and the methods for the old code give way to the info box. The chosen method and point go
+  // too – another country is another shipping zone with its own rates, so the customer always picks again.
+  const changeCountry = (value) => {
+    setCountry(value);
+    setPostalCode('');
+    setSelectedId(null);
+    setPickupPoints({});
+    setErrors({});
     setMethodsState('none');
     setHadMethods(false);
   };
@@ -356,12 +374,14 @@ function Storefront() {
                 methods={METHODS}
                 selectedId={selectedId}
                 pickupPoint={pickupPoint}
-                errors={shownErrors}
+                errors={errors}
                 errorKey={errorKey}
                 variant={variant}
-                onCountryChange={setCountry}
+                onCountryChange={changeCountry}
                 onPostalCodeChange={changePostalCode}
-                onPostalCodeFocus={() => setPostalCodeFocused(true)}
+                onPostalCodeFocus={() => {
+                  postalCodeFocused.current = true;
+                }}
                 onPostalCodeBlur={leavePostalCode}
                 onSelectMethod={selectMethod}
                 onChangePickupPoint={() => setModal({ methodId: selectedId })}
