@@ -37,8 +37,9 @@ export const DEFAULT_SETTINGS = {
   // their look also applies to the Delivery step's buttons.
   // Primary button. With Delivery on, the action is always "Go to Delivery step" (the others are disabled).
   primaryAction: 'checkout', // 'checkout' | 'cartPage' – only with Delivery off
-  // The cart step's button label – empty: the default for the Delivery state (checkoutButtonDefault).
-  checkoutButtonLabel: '',
+  // The cart step's button label: null until the merchant edits it – the field then shows the default for the
+  // Delivery state as its value (checkoutButtonDefault); '' after they clear it (the default as placeholder).
+  checkoutButtonLabel: null,
   primaryFontSize: 16,
   primaryBg: '282A2C',
   primaryBgHover: '4A4E52',
@@ -81,8 +82,8 @@ export const MAX_LENGTH = {
   secondaryLabel: 30,
 };
 
-// The cart step's button label follows Delivery while the merchant hasn't written their own (the field is
-// empty): "Checkout", or "Continue to delivery" with Delivery on. Proposal for the dev team: merchants whose
+// The cart step's button label follows Delivery while the merchant hasn't written their own (not edited, or
+// cleared): "Checkout", or "Continue to delivery" with Delivery on. Proposal for the dev team: merchants whose
 // default "Checkout" is already saved should count as not changed too (not done in the prototype – it would
 // clear the field while someone types "Checkout").
 export const checkoutButtonDefault = (settings) => (settings.enabled ? 'Continue to delivery' : 'Checkout');

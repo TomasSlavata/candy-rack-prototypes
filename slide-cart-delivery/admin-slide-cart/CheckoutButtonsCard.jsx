@@ -126,8 +126,9 @@ export function CheckoutButtonsCard({ settings, onChange }) {
           )}
           <TextField
             label="Button label"
-            // Empty until the merchant writes their own; the placeholder is the default for the Delivery state.
-            value={settings.checkoutButtonLabel}
+            // Not edited yet: the default for the Delivery state as the value (as in production); cleared: as
+            // the placeholder.
+            value={settings.checkoutButtonLabel ?? checkoutButtonDefault(settings)}
             maxLength={MAX_LENGTH.checkoutButtonLabel}
             showCharacterCount
             placeholder={checkoutButtonDefault(settings)}
