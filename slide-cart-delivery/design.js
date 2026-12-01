@@ -25,13 +25,44 @@ const CORNER_TOKENS = [
   '--sf-corner-progress',
 ];
 
+// A setting's color at an opacity, as Figma's primitive tokens ("Text/70" = the text color at 70%).
+const withOpacity = (hex, percent) => {
+  const [r, g, b] = [0, 2, 4].map((index) => Number.parseInt(hex.slice(index, index + 2), 16));
+  return `rgba(${r}, ${g}, ${b}, ${percent / 100})`;
+};
+
+// Colors from the Design settings, as Figma's variables derive them (Semantic tokens → Primitive tokens).
+// Set on the cart itself: tokens.css computes its colors once for the page, so the derived ones are
+// recomputed here from the merchant's colors.
+function designColors({ backgroundColor: bg, textColor: text, errorColor: error }) {
+  return {
+    '--sf-color-bg': `#${bg}`, // Bg/Surface-Default = Background/100
+    '--sf-color-text': `#${text}`, // Text/Default = Text/100
+    '--sf-color-text-muted': withOpacity(text, 70), // Text/Secondary
+    '--sf-color-text-disabled': withOpacity(text, 40), // Text/Disabled
+    '--sf-color-icon': withOpacity(text, 70), // Icon/Default
+    '--sf-color-icon-hover': `#${text}`, // Icon/Hover
+    '--sf-color-icon-disabled': withOpacity(text, 20), // Icon/Disabled
+    '--sf-color-border': withOpacity(text, 13), // Border/Default
+    '--sf-color-input-border': withOpacity(text, 40), // Input/Border-Default
+    '--sf-color-input-border-active': `#${text}`, // Input/Border-Hover
+    '--sf-color-stepper-hover': withOpacity(text, 5), // Stepper/Hover
+    '--sf-color-stepper-active': withOpacity(text, 13), // Stepper/Active
+    '--sf-color-critical': `#${error}`, // Text/Critical, Input/Border-Error = Error Message/100
+    '--sf-color-critical-bg': withOpacity(error, 5), // Input/Bg-Error = Error Message/5
+    // TEMPORARY – no variable in Figma yet (new Delivery designs, drafts): derived like their nearest
+    // variables until Figma has them (see slide-cart-delivery/TODO.md).
+    '--sf-color-option-border': withOpacity(text, 20), // as Border/Secondary
+    '--sf-color-bg-subtle': withOpacity(text, 5), // as Bg/Thumbnail
+    '--sf-color-skeleton': withOpacity(text, 10), // as Bg/Tag
+  };
+}
+
 export function designStyle(settings) {
   const radius = CORNER_RADIUS[settings.cornerRadius] ?? CORNER_RADIUS[60];
   return {
     ...Object.fromEntries(CORNER_TOKENS.map((token, index) => [token, radius[index]])),
-    '--sf-color-bg': `#${settings.backgroundColor}`,
-    '--sf-color-text': `#${settings.textColor}`,
-    '--sf-color-critical': `#${settings.errorColor}`,
+    ...designColors(settings),
     '--design-footer-bg': `#${settings.footerBackground}`,
     '--design-footer-divider': settings.footerDivider ? 'var(--sf-color-border)' : 'transparent',
   };

@@ -1,0 +1,101 @@
+# Slide cart delivery – to do
+
+Everything still open for this prototype, to go through step by step. When an item is done, remove it
+(the commit or PR says what was done). New open items go here too.
+
+## Decisions (prototype)
+
+These have a temporary switch in the prototype until the team picks one:
+
+- [ ] **Variant: Cards or Grouped** – how a chosen shipping method shows (storefront prototype settings).
+- [ ] **Step transition** – Parallax (default), Slide, Slide over or Instant (storefront prototype settings).
+- [ ] **Button action variant** – Checkout buttons with Delivery on: unavailable actions hidden
+  ("Single radio button", default) or shown disabled ("All actions"); switch in the admin navigation.
+
+## Prototype – states and behavior to add
+
+- [ ] **Valid postal code with no shipping methods** – ask the dev team whether it can happen. A design
+  exists (not built): a box with a fixed text instead of the methods, turning into an error on Continue.
+- [ ] **Postal code service down** – what the field and the suggestions do when the service doesn't answer.
+- [ ] **Admin preview of the Delivery step** – doesn't show the newer storefront behavior (suggestions,
+  skeleton, methods kept while editing, Continue waiting, step transitions). Decide how much it should show.
+
+## Questions for the dev / product team
+
+- [ ] **Postal code data** – which service gives the suggestions and checks that a code exists; what happens
+  with codes the service doesn't know (the prototype treats them as invalid); overlap with browser autofill.
+- [ ] **United States** – ZIP code and state (no sample data, no state field in the prototype).
+- [ ] **`{{total}}` variable** – one variable for both buttons (the estimated total: cart without shipping,
+  Delivery step with it), replacing `{{subtotal}}`. What does `{{subtotal}}` return today (before or after
+  discounts)? Keep `{{subtotal}}` working as an alias for merchants who use it.
+- [ ] **Cart button label default** – while not changed it follows Delivery ("Checkout" / "Continue to
+  delivery"). Should a saved "Checkout" of existing merchants count as not changed?
+- [ ] **Accessibility of errors** – link each error to its field (`aria-describedby`, `aria-invalid`) and
+  announce it to screen readers.
+
+## Design (Figma)
+
+- [ ] **Error and info box together** – an invalid postal code shows "Enter a valid postal code" under the
+  field and the info box with a similar text in Shipping method. Keep both?
+- [ ] **Grouped variant, expanded state** – no design yet.
+- [ ] **Card hover (Cards variant)** – 40% like a selected card (now) or a weaker 30%?
+- [ ] **Secondary button defaults** – Figma: border `#C8CACC`, hover `#888A8C`. Production admin: `#A9AAAB`,
+  hover `#282A2C`. The prototype uses the production values – align.
+- [ ] **Variables for the new designs** – once the prototype is approved, add Figma variables for the values
+  below (the prototype uses temporary ones).
+
+### Colors – derived from the Design settings
+
+In Figma, colors are Semantic tokens aliasing Primitive tokens: a Design setting at an opacity
+(e.g. `Text/Secondary` → `Text/70`). These prototype tokens have no variable yet; the prototype derives
+them like the nearest existing one (`slide-cart-delivery/design.js`):
+
+| Prototype token | Used for | Temporary value | Like |
+|---|---|---|---|
+| `--sf-color-option-border` | border of a shipping method card that isn't selected | Text color 20% | `Border/Secondary` |
+| `--sf-color-bg-subtle` | info box, "Select different shipping method" | Text color 5% | `Bg/Thumbnail` |
+| `--sf-color-skeleton` | loading skeleton bars | Text color 10% | `Bg/Tag` |
+
+### Other values not in Figma yet
+
+| Prototype token | Used for | Value |
+|---|---|---|
+| `--sf-shadow-popover` | postal code suggestions list | `0 4px 16px rgba(0, 0, 0, 0.12)` |
+| `--sf-duration-skeleton` | one pulse of a loading skeleton | 1.6 s |
+| `--sf-opacity-skeleton-dim` | skeleton at the low point of its pulse | 40% |
+| `--sf-offset-step-under` | step transition "Parallax": how far the step underneath shifts | −25% |
+| `--sf-shadow-step` | step transition: edge of the step on top | `-8px 0 24px rgba(0, 0, 0, 0.12)` |
+
+### Corner radius of the Delivery step
+
+Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-corner-…` tokens):
+
+| Element | Kind |
+|---|---|
+| Country select, Postal code | Text Input |
+| Postal code suggestions list | Card |
+| Shipping method cards, "Select different shipping method", info and error box | Card |
+| Continue to checkout, secondary button | Button |
+| Back, close | Small Icon Button |
+| Loading skeleton bars | Divider |
+| Radio button | always round (not part of the scale) |
+
+## Admin
+
+- [ ] **Texts not in the settings** – "Searching…", "No matching postal codes" (and the fixed text of the
+  no-methods state, if built). Should merchants be able to change them?
+- [ ] **Page actions** – production has Preview, More actions and Deactivate; the prototype has
+  Restore to defaults.
+- [ ] **Slide cart navigation** – production rows are 36 px with a medium label; Polaris ActionList can't
+  do that (32 px, regular).
+
+## Known limits of the prototype (no action needed unless they matter)
+
+- Custom CSS (Design) is only a field, not applied.
+- The pickup point app is a rough mock of Globe (no map on phones, made-up points).
+- Slide cart sections other than Design, Checkout buttons and Delivery have no page.
+- `FontSizeField` exists twice (`shared/custom` and the rewards bar's `AppearanceSection.jsx`).
+
+## Git
+
+- [ ] Push `prototype/slide-cart-delivery` and open a pull request (local commits only so far).

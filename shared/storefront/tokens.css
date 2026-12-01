@@ -26,11 +26,12 @@
   --sf-color-primary-disabled: rgba(74, 78, 82, 0.3);
   --sf-color-on-primary: #ffffff;
   --sf-color-overlay: rgba(0, 0, 0, 0.4);
-  --sf-color-option-border: rgba(40, 42, 44, 0.2); /* a choice card that isn't selected (shipping methods) */
-  --sf-color-bg-subtle: rgba(40, 42, 44, 0.05); /* info box, "Select different shipping method" */
+  --sf-color-option-border: rgba(40, 42, 44, 0.2); /* a choice card that isn't selected (shipping methods) – not in Figma yet */
+  --sf-color-bg-subtle: rgba(40, 42, 44, 0.05); /* info box, "Select different shipping method" – not in Figma yet */
   --sf-color-critical: #be1414; /* error text, icon and input border */
   --sf-color-critical-bg: rgba(190, 20, 20, 0.05); /* error box, input with an error */
   --sf-color-skeleton: rgba(40, 42, 44, 0.1); /* placeholder bars while content loads – not in Figma yet */
+  /* Colors "not in Figma yet": see slide-cart-delivery/TODO.md. */
 
   /* Corner radius */
   --sf-radius: 8px; /* thumbnails */
