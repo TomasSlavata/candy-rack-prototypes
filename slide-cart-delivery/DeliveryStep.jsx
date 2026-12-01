@@ -185,7 +185,6 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange, onFocus, 
 //                  so the error scrolls into view again
 //   variant      – how a chosen method shows: 1 separate cards, all stay visible (Figma 1.4.1.x),
 //                  2 one grouped list that collapses to the chosen method (Figma 1.4.2.x)
-//   corners      – "rounded" (storefront, Figma) or "square" (admin preview, Figma 37.1)
 //   fullHeight   – fills its container and scrolls the body (storefront), as in SlideCart
 //   postalCodeSuggestions – suggest postal codes from 3 digits (storefront only, not the admin preview)
 export function DeliveryStep({
@@ -201,7 +200,6 @@ export function DeliveryStep({
   errors = {},
   errorKey,
   variant = 1,
-  corners = 'rounded',
   fullHeight = false,
   postalCodeSuggestions = false,
   methodsState,
@@ -246,7 +244,6 @@ export function DeliveryStep({
     'sf-SlideCart',
     'sf-Delivery',
     fullHeight && 'sf-SlideCart--fullHeight',
-    corners === 'square' && 'sf-Delivery--square',
   ]
     .filter(Boolean)
     .join(' ');

@@ -1,7 +1,6 @@
 /* Checkout buttons – see CheckoutButtons.jsx. Inside the slide cart (SlideCart.css gives the base
    .sf-PrimaryButton); the merchant's colors and sizes come in as --cb-… variables, the rest is storefront tokens.
-   The corner radius comes from where the buttons are (pill by default, rounded in the storefront, square in
-   the admin preview of the Delivery step). */
+   Corner radius: --sf-corner-button (the Corner radius setting). */
 
 .sf-CheckoutButtons {
   display: flex;
@@ -30,7 +29,7 @@
 /* Secondary button: as large as the primary one, the merchant's colors and border. */
 .sf-SlideCart .sf-CheckoutButtons__secondary {
   padding: var(--sf-space-3) var(--sf-space-5);
-  border-radius: var(--sf-radius-pill);
+  border-radius: var(--sf-corner-button);
   background: var(--cb-secondary-bg);
   color: var(--cb-secondary-text);
   box-shadow: inset 0 0 0 var(--cb-secondary-border-width) var(--cb-secondary-border);

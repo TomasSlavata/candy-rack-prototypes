@@ -47,9 +47,11 @@ import appIcon from '../../shared/admin/candy-rack-icon.png';
 import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
 import { DeliveryStep } from '../DeliveryStep.jsx';
 import { DeliveryCard } from './DeliveryCard.jsx';
+import { DesignCard } from './DesignCard.jsx';
 import { ACTIONS_VARIANTS, ACTIONS_VARIANT_KEY, CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
+import { designStyle } from '../design.js';
 import { SlideCart, formatMoney } from '../../shared/storefront/SlideCart.jsx';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import { isCompletePostalCode } from '../postalCode.js';
@@ -79,7 +81,7 @@ function StatusDot({ on }) {
   return <Box background={on ? 'bg-fill-success' : 'bg-fill-disabled'} borderRadius="100" width="8px" minHeight="8px" />;
 }
 
-// Slide cart sections (Figma "SC navigation"). Only Delivery and Checkout buttons have a page in this
+// Slide cart sections (Figma "SC navigation"). Only Design, Checkout buttons and Delivery have a page in this
 // prototype – the others do nothing. `page` is the open one, `onOpen(page)` opens another.
 function navigationSections(deliveryOn, page, onOpen) {
   const item = (content, icon, { on, badge, opens } = {}) => ({
@@ -100,7 +102,11 @@ function navigationSections(deliveryOn, page, onOpen) {
   return [
     {
       title: 'General',
-      items: [item('Design', PaintBrushFlatIcon), item('Layout', SortIcon), item('Empty cart', CartAbandonedIcon)],
+      items: [
+        item('Design', PaintBrushFlatIcon, { opens: 'design' }),
+        item('Layout', SortIcon),
+        item('Empty cart', CartAbandonedIcon),
+      ],
     },
     {
       title: 'Essentials',
@@ -250,26 +256,28 @@ function DeliveryPreview({ settings }) {
   return (
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
       <Card padding="0">
-        <DeliveryStep
-          settings={settings}
-          currency={CURRENCY}
-          subtotal={PREVIEW_SUBTOTAL}
-          countries={PREVIEW_COUNTRIES}
-          country={PREVIEW_COUNTRIES[0]}
-          postalCode={postalCode}
-          methods={PREVIEW_METHODS}
-          selectedId={selectedId}
-          pickupPoint={selectedId === 'pickup' ? PREVIEW_PICKUP_POINT : null}
-          errors={errors}
-          errorKey={errorKey}
-          corners="square"
-          onPostalCodeChange={changePostalCode}
-          onSelectMethod={(id) => {
-            setSelectedId(id);
-            setErrors((current) => ({ ...current, method: false }));
-          }}
-          onContinue={continueToCheckout}
-        />
+        {/* The Design settings on the slide cart (corner radius, colors, footer). */}
+        <div style={designStyle(settings)}>
+          <DeliveryStep
+            settings={settings}
+            currency={CURRENCY}
+            subtotal={PREVIEW_SUBTOTAL}
+            countries={PREVIEW_COUNTRIES}
+            country={PREVIEW_COUNTRIES[0]}
+            postalCode={postalCode}
+            methods={PREVIEW_METHODS}
+            selectedId={selectedId}
+            pickupPoint={selectedId === 'pickup' ? PREVIEW_PICKUP_POINT : null}
+            errors={errors}
+            errorKey={errorKey}
+            onPostalCodeChange={changePostalCode}
+            onSelectMethod={(id) => {
+              setSelectedId(id);
+              setErrors((current) => ({ ...current, method: false }));
+            }}
+            onContinue={continueToCheckout}
+          />
+        </div>
       </Card>
     </div>
   );
@@ -287,26 +295,28 @@ function CartPreview({ settings }) {
   return (
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
       <Card padding="0">
-        <SlideCart
-          items={PREVIEW_CART}
-          currency={CURRENCY}
-          totalLabel="Estimated total"
-          showDiscount
-          note={settings.enabled ? 'Shipping is calculated in the next step' : undefined}
-          actions={
-            <CheckoutButtons
-              settings={settings}
-              label={settings.checkoutButtonLabel.replaceAll(TOTAL_VARIABLE, formatMoney(total, CURRENCY))}
-            />
-          }
-        />
+        <div style={designStyle(settings)}>
+          <SlideCart
+            items={PREVIEW_CART}
+            currency={CURRENCY}
+            totalLabel="Estimated total"
+            showDiscount
+            note={settings.enabled ? 'Shipping is calculated in the next step' : undefined}
+            actions={
+              <CheckoutButtons
+                settings={settings}
+                label={settings.checkoutButtonLabel.replaceAll(TOTAL_VARIABLE, formatMoney(total, CURRENCY))}
+              />
+            }
+          />
+        </div>
       </Card>
     </div>
   );
 }
 
 function SlideCartSettings() {
-  // The open slide cart section: 'delivery' or 'checkoutButtons' (the others have no page here).
+  // The open slide cart section: 'delivery', 'checkoutButtons' or 'design' (the others have no page here).
   const [page, setPage] = useState('delivery');
   // The admin navigation's slot for the prototype settings (rendered by the Frame, outside this component).
   const [prototypeSlot, setPrototypeSlot] = useState(null);
@@ -367,11 +377,9 @@ function SlideCartSettings() {
                   </Card>
                 )}
 
-                {page === 'delivery' ? (
-                  <DeliveryCard settings={settings} onChange={setSettings} />
-                ) : (
-                  <CheckoutButtonsCard settings={settings} onChange={setSettings} />
-                )}
+                {page === 'delivery' && <DeliveryCard settings={settings} onChange={setSettings} />}
+                {page === 'checkoutButtons' && <CheckoutButtonsCard settings={settings} onChange={setSettings} />}
+                {page === 'design' && <DesignCard settings={settings} onChange={setSettings} />}
 
                 {/* Empty texts show their defaults, as in production. */}
                 {page === 'delivery' ? (

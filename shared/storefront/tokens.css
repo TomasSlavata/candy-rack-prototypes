@@ -35,10 +35,17 @@
   /* Corner radius */
   --sf-radius: 8px; /* thumbnails */
   --sf-radius-pill: 99999px; /* buttons, text inputs, badges, dividers, progress bars */
-  /* Rounded corner style (Figma "CR – Slide Cart – UXD-187", Delivery step) */
-  --sf-radius-control: 12px; /* buttons, text inputs, selects */
-  --sf-radius-card: 16px; /* choice cards, info and error boxes */
-  --sf-radius-none: 0; /* square corner style */
+  /* Corner radius by kind of element (Figma "10.0 Corner Radius") – the slide cart's Corner radius setting
+     (Design) sets them; these are its 100% (the default look). A feature can set them on the cart. */
+  --sf-corner-thumbnail: 8px;
+  --sf-corner-card: 16px;
+  --sf-corner-input: 99999px; /* text inputs, selects, quantity stepper */
+  --sf-corner-button: 99999px;
+  --sf-corner-icon-button: 99999px;
+  --sf-corner-badge: 99999px;
+  --sf-corner-tag: 99999px;
+  --sf-corner-checkbox: 4px;
+  --sf-corner-progress: 99999px; /* progress bars, loading skeletons */
 
   /* Spacing */
   --sf-space-px: 1px;

@@ -165,7 +165,7 @@
   flex-shrink: 0;
   width: var(--sf-thumbnail-size);
   height: var(--sf-thumbnail-size);
-  border-radius: var(--sf-radius);
+  border-radius: var(--sf-corner-thumbnail);
   object-fit: contain;
 }
 
@@ -251,7 +251,7 @@
   align-items: center;
   padding: var(--sf-space-px);
   border: var(--sf-space-px) solid var(--sf-color-input-border);
-  border-radius: var(--sf-radius-pill);
+  border-radius: var(--sf-corner-input);
   background: var(--sf-color-bg);
 }
 
@@ -274,7 +274,7 @@
 /* − and +: hover and active fill the button and darken the icon, disabled lightens the icon. */
 .sf-SlideCart .sf-QuantityStepper__button {
   padding: 0;
-  border-radius: var(--sf-radius-pill);
+  border-radius: var(--sf-corner-input);
   color: var(--sf-color-icon);
 }
 
@@ -361,7 +361,7 @@
 
 .sf-SlideCart .sf-PrimaryButton {
   padding: var(--sf-space-3) var(--sf-space-5);
-  border-radius: var(--sf-radius-pill);
+  border-radius: var(--sf-corner-button);
   background: var(--sf-color-primary);
   color: var(--sf-color-on-primary);
   font-size: var(--sf-font-size-lg);

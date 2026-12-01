@@ -1,16 +1,8 @@
 /* Delivery step – see DeliveryStep.jsx. Builds on SlideCart.css (header, footer, total, button),
    storefront tokens only. Font sizes and the link color come from the settings as --delivery-… variables. */
 
-/* Corner style: rounded (storefront, Figma 36.3) or square (admin preview, Figma 37.1). */
-.sf-Delivery {
-  --delivery-radius-control: var(--sf-radius-control);
-  --delivery-radius-card: var(--sf-radius-card);
-}
-
-.sf-Delivery--square {
-  --delivery-radius-control: var(--sf-radius-none);
-  --delivery-radius-card: var(--sf-radius-none);
-}
+/* Corner radius: by kind of element (--sf-corner-… tokens), set by the slide cart's Corner radius setting
+   (design.js). The Delivery designs in Figma (36.3) are its 60%, the admin preview (37.1) its 0%. */
 
 .sf-Delivery p,
 .sf-Delivery h3 {
@@ -19,7 +11,7 @@
 
 .sf-Delivery .sf-PrimaryButton,
 .sf-Delivery .sf-CheckoutButtons__secondary {
-  border-radius: var(--delivery-radius-control);
+  border-radius: var(--sf-corner-button);
 }
 
 .sf-Delivery__content {
@@ -55,7 +47,7 @@
   height: var(--sf-input-height);
   padding: 0 var(--sf-space-4);
   border: var(--sf-space-px) solid var(--sf-color-input-border);
-  border-radius: var(--delivery-radius-control);
+  border-radius: var(--sf-corner-input);
   background: var(--sf-color-bg);
   color: var(--sf-color-text);
   font: inherit;
@@ -110,7 +102,7 @@
   margin: 0;
   padding: var(--sf-space-1) 0;
   border: var(--sf-space-px) solid var(--sf-color-option-border);
-  border-radius: var(--delivery-radius-control);
+  border-radius: var(--sf-corner-card);
   background: var(--sf-color-bg);
   box-shadow: var(--sf-shadow-popover);
   list-style: none;
@@ -208,7 +200,7 @@
   align-items: flex-start;
   gap: var(--sf-space-3);
   padding: var(--sf-space-3-5) var(--sf-space-4);
-  border-radius: var(--delivery-radius-card);
+  border-radius: var(--sf-corner-card);
 }
 
 .sf-InfoBox {
@@ -241,7 +233,7 @@
 .sf-OptionCard {
   overflow: hidden;
   border: var(--sf-space-px) solid var(--sf-color-option-border);
-  border-radius: var(--delivery-radius-card);
+  border-radius: var(--sf-corner-card);
   background: var(--sf-color-bg);
 }
 
@@ -373,7 +365,7 @@
   display: block;
   flex-shrink: 0;
   height: var(--sf-space-3);
-  border-radius: var(--sf-radius-pill);
+  border-radius: var(--sf-corner-progress);
   background: var(--sf-color-skeleton);
   animation: sf-skeleton-pulse var(--sf-duration-skeleton) var(--sf-easing-state) infinite;
 }
@@ -381,6 +373,8 @@
 .sf-Skeleton--radio {
   width: var(--sf-icon-size);
   height: var(--sf-icon-size);
+  /* A radio button is always round. */
+  border-radius: var(--sf-radius-pill);
 }
 
 @keyframes sf-skeleton-pulse {
@@ -453,7 +447,7 @@
   width: 100%;
   margin-top: calc(-1 * var(--sf-space-8));
   padding: calc(var(--sf-space-8) + var(--sf-space-3-5)) var(--sf-space-4) var(--sf-space-3-5);
-  border-radius: var(--delivery-radius-card);
+  border-radius: var(--sf-corner-card);
   background: var(--sf-color-bg-subtle);
 }
 

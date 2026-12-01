@@ -8,6 +8,7 @@ import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import spinnerIcon from '../../shared/storefront/images/spinner.svg';
 import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
+import { designStyle } from '../design.js';
 import { ChosenShippingMethod, DeliveryStep } from '../DeliveryStep.jsx';
 import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode, isExistingPostalCode } from '../postalCode.js';
 import { PickupPointModal } from './PickupPointModal.jsx';
@@ -284,7 +285,8 @@ function Storefront() {
   };
 
   return (
-    <div className="delivery-store">
+    // Design settings: the desktop cart width here, the rest on the cart.
+    <div className="delivery-store" style={{ '--sf-slide-cart-width': `${settings.cartWidth}px` }}>
       {/* TEMPORARY – not part of the design: prototype settings (same look as the other Candy Rack prototypes). */}
       <div className="prototype-bar">
         {/* Desktop only, like the hint below – the mobile bar has room for one setting. */}
@@ -384,7 +386,12 @@ function Storefront() {
       </main>
 
       <div className={`overlay${isCartOpen ? ' is-open' : ''}`} onClick={() => setCartOpen(false)} />
-      <aside className={`slide-cart${isCartOpen ? ' is-open' : ''}`} aria-label="Cart" aria-hidden={!isCartOpen}>
+      <aside
+        className={`slide-cart${isCartOpen ? ' is-open' : ''}`}
+        style={designStyle(settings)}
+        aria-label="Cart"
+        aria-hidden={!isCartOpen}
+      >
         <StepTransition
           step={delivery && step === 'delivery' && cart.length > 0 ? 'delivery' : 'cart'}
           transition={transition}

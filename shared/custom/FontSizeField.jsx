@@ -5,19 +5,22 @@ import { Box, RangeSlider, TextField } from '@shopify/polaris';
 // Polaris draws the rest of the track solid, the design has it dashed.
 // The field takes whole numbers; on blur it goes to the nearest allowed size (or back, if it's empty).
 // Same as the one in reward-bar-tiers/admin-slide-cart/AppearanceSection.jsx, with the range as props.
-export function FontSizeField({ label, value, min, max, step = 1, onChange }) {
+// Also for other sliders with a number field: `unit` ("px" by default, e.g. "%"), and a `step` the typed
+// value snaps to (e.g. 20 for 0–100% in steps of 20).
+export function FontSizeField({ label, value, min, max, step = 1, unit = 'px', onChange }) {
   const [draft, setDraft] = useState(null); // what's typed, while the field is focused
-  const clamp = (size) => Math.min(max, Math.max(min, size));
+  const snap = (size) => Math.min(max, Math.max(min, min + Math.round((size - min) / step) * step));
+  const maxDigits = String(max).length;
 
   const type = (text) => {
-    const digits = text.replace(/\D/g, '').slice(0, 2);
+    const digits = text.replace(/\D/g, '').slice(0, maxDigits);
     setDraft(digits);
     const size = Number.parseInt(digits, 10);
-    if (size >= min && size <= max) onChange(size);
+    if (size >= min && size <= max && (size - min) % step === 0) onChange(size);
   };
   const finish = () => {
     const size = Number.parseInt(draft, 10);
-    if (!Number.isNaN(size)) onChange(clamp(size));
+    if (!Number.isNaN(size)) onChange(snap(size));
     setDraft(null);
   };
 
@@ -34,7 +37,7 @@ export function FontSizeField({ label, value, min, max, step = 1, onChange }) {
           <TextField
             label={label}
             labelHidden
-            suffix="px"
+            suffix={unit}
             inputMode="numeric"
             autoComplete="off"
             value={draft ?? String(value)}

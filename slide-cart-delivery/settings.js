@@ -33,6 +33,16 @@ export const DEFAULT_SETTINGS = {
   // Primary button of the Delivery step (its look comes from Checkout buttons)
   buttonLabel: 'Continue to checkout',
 
+  // Design (slide cart section "Design", Figma 15192:26699) – the whole slide cart (design.js).
+  cartWidth: 480, // px, desktop
+  backgroundColor: 'FFFFFF',
+  textColor: '282A2C',
+  errorColor: 'BE1414',
+  cornerRadius: 60, // %, in steps of 20 (Figma "10.0 Corner Radius"); 60 is the look of the Delivery designs
+  footerBackground: 'FFFFFF',
+  footerDivider: true,
+  customCss: '', // not applied in the prototype
+
   // Checkout buttons (slide cart section "Checkout buttons", as in production) – the buttons of the cart step;
   // their look also applies to the Delivery step's buttons.
   // Primary button. With Delivery on, the action is always "Go to Delivery step" (the others are disabled).
@@ -98,6 +108,10 @@ export function withDefaultTexts(settings) {
   filled.checkoutButtonLabel = settings.checkoutButtonLabel?.trim() ? settings.checkoutButtonLabel : checkoutButtonDefault(settings);
   return filled;
 }
+
+// Design sliders (the cart width range isn't in the design).
+export const CART_WIDTH = { min: 360, max: 600, step: 10 };
+export const CORNER_RADIUS = { min: 0, max: 100, step: 20 };
 
 // Border width sliders of the checkout buttons (the range isn't in the design).
 export const BORDER_WIDTH = { min: 1, max: 4, step: 1 };
