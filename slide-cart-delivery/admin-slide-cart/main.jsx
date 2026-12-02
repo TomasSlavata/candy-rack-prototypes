@@ -70,9 +70,10 @@ const APP_MAX_WIDTH = '1404px';
 const PREVIEW_SUBTOTAL = 100;
 const PREVIEW_COUNTRIES = ['United States'];
 const PREVIEW_POSTAL_CODE = '12345';
+// Names and prices only: descriptions come from the merchant's shipping settings and not every method has one.
 const PREVIEW_METHODS = [
-  { id: 'pickup', title: 'Pickup point', description: '1–2 business days', price: 2.99, pickupPoints: true },
-  { id: 'home', title: 'Home delivery', description: '2–3 business days', price: 4.99 },
+  { id: 'pickup', title: 'Pickup points', price: 2.99, pickupPoints: true },
+  { id: 'home', title: 'Home delivery', price: 4.99 },
 ];
 const PREVIEW_PICKUP_POINT = { name: 'Main Street Pickup Point', address: '125 Main Street, Springfield 12345' };
 

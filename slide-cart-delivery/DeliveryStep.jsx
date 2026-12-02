@@ -173,7 +173,7 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange, onFocus, 
 // Controlled – the part decides what happens on each action. Used by the storefront part and the admin preview.
 //   settings     – texts, font sizes and the link color (settings.js)
 //   countries    – names for the Country select
-//   methods      – [{ id, title, description, price, pickupPoints }] – pickupPoints means the customer picks
+//   methods      – [{ id, title, description?, price, pickupPoints }] – pickupPoints means the customer picks
 //                  a point after choosing the method.
 //   methodsState – what the Shipping method section shows: "none" the info box, "loading" a skeleton of
 //                  2 methods, "shown" the methods. Without it: the methods once the postal code is complete
@@ -562,7 +562,7 @@ function MethodRow({ method, checked, pickupPoint, pointLayout, settings, format
         <span className={`sf-Radio${checked ? ' sf-Radio--checked' : ''}`} aria-hidden="true" />
         <span className="sf-OptionRow__text">
           <span className="sf-OptionRow__name">{method.title}</span>
-          <span className="sf-OptionRow__description">{method.description}</span>
+          {method.description && <span className="sf-OptionRow__description">{method.description}</span>}
         </span>
         <span className="sf-OptionRow__price">{formatPrice(method.price)}</span>
       </button>
