@@ -45,7 +45,7 @@ import { useMediaQuery } from '../../shared/custom/useMediaQuery.js';
 import { useFeatureSettings } from '../../shared/usePersistentState.js';
 import appIcon from '../../shared/admin/candy-rack-icon.png';
 import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
-import { DeliveryStep } from '../DeliveryStep.jsx';
+import { DeliveryStep, POINT_LAYOUT_KEY, RADIO_KEY, VARIANT_KEY } from '../DeliveryStep.jsx';
 import { DeliveryCard } from './DeliveryCard.jsx';
 import { DesignCard } from './DesignCard.jsx';
 import { ACTIONS_VARIANTS, ACTIONS_VARIANT_KEY, CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
@@ -233,6 +233,10 @@ function DeliveryPreview({ settings }) {
   const [selectedId, setSelectedId] = useState(null);
   const [errors, setErrors] = useState({});
   const [errorKey, setErrorKey] = useState(undefined);
+  // TEMPORARY: the variant, radio button look and layout picked in the storefront prototype settings.
+  const [variant] = usePersistentState(VARIANT_KEY, 2);
+  const [radio] = usePersistentState(RADIO_KEY, 'check');
+  const [pointLayout] = usePersistentState(POINT_LAYOUT_KEY, 'inline');
 
   const changePostalCode = (value) => {
     setPostalCode(value);
@@ -270,6 +274,9 @@ function DeliveryPreview({ settings }) {
             pickupPoint={selectedId === 'pickup' ? PREVIEW_PICKUP_POINT : null}
             errors={errors}
             errorKey={errorKey}
+            variant={variant}
+            radio={radio}
+            pointLayout={pointLayout}
             onPostalCodeChange={changePostalCode}
             onSelectMethod={(id) => {
               setSelectedId(id);

@@ -9,7 +9,7 @@ import spinnerIcon from '../../shared/storefront/images/spinner.svg';
 import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { cornerStyle, designStyle } from '../design.js';
-import { ChosenShippingMethod, DeliveryStep } from '../DeliveryStep.jsx';
+import { ChosenShippingMethod, DeliveryStep, POINT_LAYOUT_KEY, RADIO_KEY, VARIANT_KEY } from '../DeliveryStep.jsx';
 import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode, isExistingPostalCode } from '../postalCode.js';
 import { PickupPointModal } from './PickupPointModal.jsx';
 import { StepTransition, TRANSITIONS } from './StepTransition.jsx';
@@ -66,9 +66,19 @@ const METHODS = [
   { id: 'gls', title: 'GLS home delivery', description: 'Next business day', price: 4.99 },
 ];
 
+const RADIOS = [
+  { value: 'check', label: 'Check' },
+  { value: 'dot', label: 'Dot' },
+];
+
+const POINT_LAYOUTS = [
+  { value: 'inline', label: 'New' },
+  { value: 'below', label: 'Old' },
+];
+
 const VARIANTS = [
-  { value: 1, label: 'Cards' },
   { value: 2, label: 'Grouped' },
+  { value: 1, label: 'Cards' },
 ];
 
 // Slide cart with the Delivery step. Texts and font sizes come from the admin part (after Save).
@@ -78,9 +88,13 @@ function Storefront() {
   // Empty texts show their defaults, as in production.
   const settings = withDefaultTexts(savedSettings);
   // TEMPORARY: compares the two ways a chosen method can show, until the team picks one.
-  const [variant, setVariant] = usePersistentState('slide-cart-delivery:variant', 1);
+  const [variant, setVariant] = usePersistentState(VARIANT_KEY, 2);
   // TEMPORARY: compares ways to go from the cart to the Delivery step and back.
   const [transition, setTransition] = usePersistentState('slide-cart-delivery:transition', 'parallax');
+  // TEMPORARY: compares two looks of a checked radio button.
+  const [radio, setRadio] = usePersistentState(RADIO_KEY, 'check');
+  // TEMPORARY: compares two ways a chosen pickup point shows in its method's card.
+  const [pointLayout, setPointLayout] = usePersistentState(POINT_LAYOUT_KEY, 'inline');
 
   const [cart, setCart] = useState(INITIAL_CART);
   const [isCartOpen, setCartOpen] = useState(true);
@@ -290,7 +304,7 @@ function Storefront() {
     <div className="delivery-store" style={{ '--sf-slide-cart-width': `${settings.cartWidth}px`, ...cornerStyle(settings) }}>
       {/* TEMPORARY – not part of the design: prototype settings (same look as the other Candy Rack prototypes). */}
       <div className="prototype-bar">
-        {/* Desktop only, like the hint below – the mobile bar has room for one setting. */}
+        {/* Desktop only, like the postal code hint – the mobile bar has room for one setting. */}
         <div className="prototype-bar__ctrl prototype-bar__desktop">
           <span className="prototype-bar__label" id="prototype-transition">
             Step transition
@@ -302,23 +316,6 @@ function Storefront() {
                 type="button"
                 aria-pressed={transition === value}
                 onClick={() => setTransition(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="prototype-bar__ctrl">
-          <span className="prototype-bar__label" id="prototype-variant">
-            Variant
-          </span>
-          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-variant">
-            {VARIANTS.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={variant === value}
-                onClick={() => setVariant(value)}
               >
                 {label}
               </button>
@@ -337,6 +334,52 @@ function Storefront() {
               </div>
             ))}
           </dl>
+        </div>
+        <div className="prototype-bar__ctrl">
+          <span className="prototype-bar__label" id="prototype-variant">
+            Variant
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-variant">
+            {VARIANTS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={variant === value}
+                onClick={() => setVariant(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="prototype-bar__ctrl prototype-bar__desktop">
+          <span className="prototype-bar__label" id="prototype-point-layout">
+            Layout
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-point-layout">
+            {POINT_LAYOUTS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={pointLayout === value}
+                onClick={() => setPointLayout(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="prototype-bar__ctrl prototype-bar__desktop">
+          <span className="prototype-bar__label" id="prototype-radio">
+            Radio button
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-radio">
+            {RADIOS.map(({ value, label }) => (
+              <button key={value} type="button" aria-pressed={radio === value} onClick={() => setRadio(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -415,6 +458,8 @@ function Storefront() {
                 errors={errors}
                 errorKey={errorKey}
                 variant={variant}
+                radio={radio}
+                pointLayout={pointLayout}
                 onCountryChange={changeCountry}
                 onPostalCodeChange={changePostalCode}
                 onPostalCodeFocus={() => {

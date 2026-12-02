@@ -7,8 +7,14 @@ Everything still open for this prototype, to go through step by step. When an it
 
 These have a temporary switch in the prototype until the team picks one:
 
-- [ ] **Variant: Cards or Grouped** – how a chosen shipping method shows (storefront prototype settings).
+- [ ] **Variant: Grouped or Cards** – how a chosen shipping method shows; Grouped is the default (storefront
+  prototype settings, the admin preview follows it).
 - [ ] **Step transition** – Parallax (default), Slide, Slide over or Instant (storefront prototype settings).
+- [ ] **Radio button** – checked with a checkmark (the Bundles radio button, Figma CR – Bundles 2043:9374, default)
+  or with a dot (Delivery designs) (storefront prototype settings). The admin preview follows it.
+- [ ] **Layout** – a chosen pickup point in place of the method's name and description with "Change" under it,
+  all rows with the radio at the top ("New", default, Figma CR – Slide Cart 21480:2017, 21484:1667), or its own
+  row with the pin under the method ("Old") (storefront prototype settings, the admin preview follows it).
 - [ ] **Button action variant** – Checkout buttons with Delivery on: unavailable actions hidden
   ("Single radio button", default), shown disabled ("All actions") or no Button action for the primary
   button at all ("No Button action"); switch in the admin navigation.

@@ -95,14 +95,14 @@
   }
 }
 
-/* Hint under the settings: a grey box with a two-column list of countries and the digits to type. */
+/* Hint between the settings: a grey box with a two-column list of countries and the digits to type. */
 
 .prototype-bar__codes {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin: 0;
-  /* Same grey fill and corners as the segmented control above. */
+  /* Same grey fill and corners as the segmented controls. */
   padding: 8px 10px;
   border-radius: 9px;
   background: var(--pb-fill);

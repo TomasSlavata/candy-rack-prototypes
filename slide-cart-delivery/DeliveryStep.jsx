@@ -185,8 +185,23 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange, onFocus, 
 //                  so the error scrolls into view again
 //   variant      – how a chosen method shows: 1 separate cards, all stay visible (Figma 1.4.1.x),
 //                  2 one grouped list that collapses to the chosen method (Figma 1.4.2.x)
+//   radio        – TEMPORARY, the look of a checked radio button: 'check' (the Bundles radio button with a
+//                  checkmark, Figma CR – Bundles 2043:9374) or 'dot' (Figma 1.4.x), until the team picks one
+//   pointLayout  – TEMPORARY, the layout (prototype setting "Layout"), how a chosen pickup point shows:
+//                  'inline' ("New") – in place of the method's name and description, with "Change" under it
+//                  (Figma CR – Slide Cart 21480:2017, 21484:1667), 'below' ("Old") – its own row with the pin
+//                  under the method (Figma 1.4.x), until the team picks one
 //   fullHeight   – fills its container and scrolls the body (storefront), as in SlideCart
 //   postalCodeSuggestions – suggest postal codes from 3 digits (storefront only, not the admin preview)
+// TEMPORARY: where the prototype keeps the radio button look (storefront prototype settings, also read by
+// the admin preview).
+export const RADIO_KEY = 'slide-cart-delivery:radio';
+// TEMPORARY: where the prototype keeps the variant (storefront prototype settings, also read by the admin preview).
+export const VARIANT_KEY = 'slide-cart-delivery:variant';
+// TEMPORARY: where the prototype keeps the layout (storefront prototype settings, also read
+// by the admin preview).
+export const POINT_LAYOUT_KEY = 'slide-cart-delivery:point-layout';
+
 export function DeliveryStep({
   settings,
   currency,
@@ -199,7 +214,9 @@ export function DeliveryStep({
   pickupPoint,
   errors = {},
   errorKey,
-  variant = 1,
+  variant = 2,
+  radio = 'check',
+  pointLayout = 'inline',
   fullHeight = false,
   postalCodeSuggestions = false,
   methodsState,
@@ -243,6 +260,8 @@ export function DeliveryStep({
   const className = [
     'sf-SlideCart',
     'sf-Delivery',
+    radio === 'check' && 'sf-Delivery--checkRadio',
+    pointLayout === 'inline' && 'sf-Delivery--pointInline',
     fullHeight && 'sf-SlideCart--fullHeight',
   ]
     .filter(Boolean)
@@ -325,6 +344,7 @@ export function DeliveryStep({
                 selectedId={selectedId}
                 pickupPoint={pickupPoint}
                 variant={variant}
+                pointLayout={pointLayout}
                 error={errors.method && <MethodError boxRef={methodError} text={settings.shippingMethodError} />}
                 formatPrice={formatPrice}
                 onSelect={onSelectMethod}
@@ -417,7 +437,7 @@ function MethodError({ boxRef, text }) {
 }
 
 // The shipping methods, as variant 1 or 2 (see DeliveryStep).
-function Methods({ settings, methods, selectedId, pickupPoint, variant, error, formatPrice, onSelect, onChangePickupPoint }) {
+function Methods({ settings, methods, selectedId, pickupPoint, variant, pointLayout, error, formatPrice, onSelect, onChangePickupPoint }) {
   // Variant 2: with a method chosen, the list collapses to it; "Select different shipping method" clears
   // the choice, which opens the whole list again with nothing selected.
   const select = (id) => onSelect?.(id);
@@ -428,6 +448,7 @@ function Methods({ settings, methods, selectedId, pickupPoint, variant, error, f
       method={method}
       checked={method.id === selectedId}
       pickupPoint={method.id === selectedId ? pickupPoint : null}
+      pointLayout={pointLayout}
       settings={settings}
       formatPrice={formatPrice}
       onSelect={() => select(method.id)}
@@ -503,8 +524,38 @@ export function ChosenShippingMethod({ currency, method, pickupPoint }) {
   );
 }
 
-// One shipping method: radio, name, description and price; a chosen pickup method shows its point under it.
-function MethodRow({ method, checked, pickupPoint, settings, formatPrice, onSelect, onChangePickupPoint }) {
+// One shipping method: radio, name, description and price; a chosen pickup method shows its point under it
+// (pointLayout 'below') or in place of its name and description (pointLayout 'inline').
+function MethodRow({ method, checked, pickupPoint, pointLayout, settings, formatPrice, onSelect, onChangePickupPoint }) {
+  const textId = useId();
+  if (pickupPoint && pointLayout === 'inline') {
+    // "Change" can't sit inside the radio's button, so the button holds only the radio and covers the whole row
+    // (CSS); the point's name and address are its label.
+    return (
+      <div className="sf-OptionRow sf-OptionRow--point">
+        <button
+          type="button"
+          role="radio"
+          aria-checked={checked}
+          aria-labelledby={textId}
+          className="sf-OptionRow__hit"
+          onClick={onSelect}
+        >
+          <span className={`sf-Radio${checked ? ' sf-Radio--checked' : ''}`} aria-hidden="true" />
+        </button>
+        <span className="sf-OptionRow__text">
+          <span id={textId} className="sf-OptionRow__label">
+            <span className="sf-OptionRow__name">{pickupPoint.name}</span>
+            <span className="sf-OptionRow__description">{pickupPoint.address}</span>
+          </span>
+          <button type="button" className="sf-PickupPoint__change sf-OptionRow__change" onClick={onChangePickupPoint}>
+            {settings.changeLinkLabel}
+          </button>
+        </span>
+        <span className="sf-OptionRow__price">{formatPrice(method.price)}</span>
+      </div>
+    );
+  }
   return (
     <>
       <button type="button" role="radio" aria-checked={checked} className="sf-OptionRow" onClick={onSelect}>

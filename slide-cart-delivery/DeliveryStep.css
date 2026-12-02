@@ -308,6 +308,17 @@
   background: var(--sf-color-on-primary);
 }
 
+/* TEMPORARY – radio "check" (prototype setting): checked shows a white checkmark instead of the dot
+   (Figma CR – Bundles, Radio Button 2043:9374). The icon is a mask, so it takes the color token. */
+.sf-Delivery--checkRadio .sf-Radio--checked::after {
+  inset: calc(-1 * var(--sf-space-px));
+  width: var(--sf-icon-size);
+  height: var(--sf-icon-size);
+  border-radius: 0;
+  -webkit-mask: url('./images/radio-check.svg') center / contain no-repeat;
+  mask: url('./images/radio-check.svg') center / contain no-repeat;
+}
+
 .sf-OptionRow__text,
 .sf-PickupPoint__text {
   display: flex;
@@ -436,6 +447,48 @@
   line-height: calc(var(--delivery-link-size) + var(--sf-space-1-5));
   text-decoration: underline;
   white-space: nowrap;
+}
+
+/* TEMPORARY – layout "New" (prototype setting "Layout", Figma CR – Slide Cart 21480:2017): every row has
+   the radio at the top, 12px to the text and 16px to the price; a chosen pickup point takes the place of the
+   method's name and description, with "Change" under it. */
+.sf-Delivery--pointInline .sf-OptionRow {
+  align-items: flex-start;
+  gap: var(--sf-space-3);
+}
+
+.sf-Delivery--pointInline .sf-OptionRow__price {
+  margin-left: var(--sf-space-1);
+}
+
+.sf-Delivery .sf-OptionRow--point {
+  position: relative;
+}
+
+/* The radio's button covers the whole row, so the row selects like the other rows. */
+.sf-Delivery .sf-OptionRow__hit {
+  display: flex;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.sf-Delivery .sf-OptionRow__hit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.sf-OptionRow__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-0-5);
+}
+
+/* Above the radio's button; 6px under the address (2px gap + 4px). */
+.sf-Delivery .sf-OptionRow__change {
+  position: relative;
+  align-self: flex-start;
+  margin: var(--sf-space-1) 0 0;
 }
 
 /* Variant 2: grey box under the chosen method, its top hidden behind the card. */
