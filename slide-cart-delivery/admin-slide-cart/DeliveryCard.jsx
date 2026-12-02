@@ -69,7 +69,7 @@ const SECTIONS = [
       {
         key: 'buttonLabel',
         label: 'Button label',
-        helpText: 'Use the {{total}} variable to display the estimated total. The button looks as set in Checkout buttons.',
+        helpText: 'Use the {{total}} variable to display the estimated total.',
       },
     ],
   },

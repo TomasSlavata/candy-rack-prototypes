@@ -10,7 +10,8 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **Variant: Cards or Grouped** – how a chosen shipping method shows (storefront prototype settings).
 - [ ] **Step transition** – Parallax (default), Slide, Slide over or Instant (storefront prototype settings).
 - [ ] **Button action variant** – Checkout buttons with Delivery on: unavailable actions hidden
-  ("Single radio button", default) or shown disabled ("All actions"); switch in the admin navigation.
+  ("Single radio button", default), shown disabled ("All actions") or no Button action for the primary
+  button at all ("No Button action"); switch in the admin navigation.
 
 ## Prototype – states and behavior to add
 

@@ -123,7 +123,7 @@ function navigationSections(deliveryOn, page, onOpen) {
       items: [
         item('Line item', ListBulletedIcon, { on: false }),
         item('Free gift', GiftCardIcon, { on: false }),
-        item('Cart block', TextInRowsIcon, { on: true }),
+        item('Cart block', TextInRowsIcon, { on: false }),
       ],
     },
     {

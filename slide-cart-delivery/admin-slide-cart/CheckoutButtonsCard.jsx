@@ -26,10 +26,12 @@ import {
 //   'radio'       – they aren't shown (as elsewhere in Candy Rack): the primary button has a single
 //                   "Go to Delivery step" radio button, the secondary one no "Go to cart page"
 //   'allDisabled' – all actions shown, the unavailable ones disabled (primary and secondary)
+//   'noAction'    – the primary button has no Button action at all; the secondary one as with 'radio'
 export const ACTIONS_VARIANT_KEY = 'slide-cart-delivery:actions-variant';
 export const ACTIONS_VARIANTS = [
   { label: 'Single radio button', value: 'radio' },
   { label: 'All actions', value: 'allDisabled' },
+  { label: 'No Button action', value: 'noAction' },
 ];
 
 // Two colors side by side: default and hover (as in production).
@@ -98,7 +100,7 @@ export function CheckoutButtonsCard({ settings, onChange }) {
           <Text as="h3" variant="bodyMd" fontWeight="medium">
             Primary button
           </Text>
-          {delivery ? (
+          {delivery && actionsVariant === 'noAction' ? null : delivery ? (
             <ChoiceList
               title="Button action"
               choices={[
