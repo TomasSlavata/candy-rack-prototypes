@@ -177,7 +177,7 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange, onFocus, 
 //                  a point after choosing the method.
 //   methodsState – what the Shipping method section shows: "none" the info box, "loading" a skeleton of
 //                  2 methods, "shown" the methods. Without it: the methods once the postal code is complete
-//                  (all digits of the country's format), the info box until then (admin preview).
+//                  (all digits of the country's format), the info box until then.
 //   selectedId   – the chosen method, pickupPoint – the point chosen for it ({ name, address })
 //   continuing   – "Continue to checkout" waits for the methods: a spinner in the button, the step locked
 //   onSecondary  – the secondary checkout button, if the settings show it (CheckoutButtons)

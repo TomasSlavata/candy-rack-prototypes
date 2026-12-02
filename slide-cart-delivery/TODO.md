@@ -24,8 +24,10 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **Valid postal code with no shipping methods** – ask the dev team whether it can happen. A design
   exists (not built): a box with a fixed text instead of the methods, turning into an error on Continue.
 - [ ] **Postal code service down** – what the field and the suggestions do when the service doesn't answer.
-- [ ] **Admin preview of the Delivery step** – doesn't show the newer storefront behavior (suggestions,
-  skeleton, methods kept while editing, Continue waiting, step transitions). Decide how much it should show.
+- [ ] **Admin preview of the Delivery step** – rule: the merchant can simulate every state and text they can set,
+  it doesn't have to work like production (e.g. any postal code shows the methods, from the first digit until
+  it's deleted). Go through the states and texts to check nothing settable is missing (suggestions, skeleton,
+  Continue waiting and step transitions aren't shown now).
 
 ## Questions for the dev / product team
 

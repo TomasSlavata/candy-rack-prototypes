@@ -54,7 +54,6 @@ import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { designStyle } from '../design.js';
 import { SlideCart, formatMoney } from '../../shared/storefront/SlideCart.jsx';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
-import { isCompletePostalCode } from '../postalCode.js';
 
 // Page layout from Figma "4.0 Responsive Layout" (same as the rewards bar prototype):
 //   1280+      three columns: SC navigation card | settings card | preview
@@ -249,10 +248,12 @@ function DeliveryPreview({ settings }) {
     }
   };
 
+  // A preview, not the storefront: any postal code shows the methods – from the first digit until it's deleted –
+  // so the merchant can see every state and text quickly.
+  const hasPostalCode = postalCode.trim() !== '';
+
   const continueToCheckout = () => {
-    // Methods show only for a complete postal code (DeliveryStep).
-    const complete = isCompletePostalCode(PREVIEW_COUNTRIES[0], postalCode);
-    const found = { postalCode: !complete, method: complete && !selectedId };
+    const found = { postalCode: !hasPostalCode, method: hasPostalCode && !selectedId };
     if (!found.postalCode && !found.method) return;
     setErrors(found);
     setErrorKey((key) => (key ?? 0) + 1);
@@ -270,6 +271,7 @@ function DeliveryPreview({ settings }) {
             countries={PREVIEW_COUNTRIES}
             country={PREVIEW_COUNTRIES[0]}
             postalCode={postalCode}
+            methodsState={hasPostalCode ? 'shown' : 'none'}
             methods={PREVIEW_METHODS}
             selectedId={selectedId}
             pickupPoint={selectedId === 'pickup' ? PREVIEW_PICKUP_POINT : null}
