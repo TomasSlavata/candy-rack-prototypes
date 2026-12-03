@@ -20,7 +20,7 @@ These have a temporary switch in the prototype until the team picks one:
   button at all ("No Button action") or two separate buttons ("Separate buttons", from the meeting with the dev
   team: the checkout button keeps its settings and shows on the Delivery step, the cart gets its own "Continue to
   delivery" button with the same look, both labels in Checkout buttons, a modal when turning Delivery on with
-  the primary action "Go to cart page"); switch in the admin navigation (Checkout buttons and Delivery pages).
+  "Go to cart page" as the primary or secondary action); switch in the admin navigation (Checkout buttons and Delivery pages).
 - [ ] **"Separate buttons": Delivery section and the buttons** – the Delivery step's buttons are set only in
   Checkout buttons. Idea: a "Checkout buttons" part in Delivery with "Edit checkout buttons", opening Checkout
   buttons with the preview on the Delivery step. (Mirroring the label in Delivery was tried and dropped: editable

@@ -107,12 +107,15 @@ export function DeliveryCard({ settings, onChange }) {
   const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
   const separate = actionsVariant === 'separate';
   const sections = separate ? SECTIONS.filter((section) => section.title !== 'Primary button') : SECTIONS;
-  // "Separate buttons": a primary button going to the cart page gets a warning before Delivery turns on.
+  // "Separate buttons": a button going to the cart page gets a warning before Delivery turns on.
   const [confirmOpen, setConfirmOpen] = useState(false);
+  // A shown secondary button going to the cart page counts too: with Delivery on it acts as "Stay on page".
+  const primaryToCartPage = settings.primaryAction === 'cartPage';
+  const secondaryToCartPage = settings.secondaryShow && settings.secondaryAction === 'cartPage';
   const turnOn = () => onChange({ ...settings, enabled: true });
   const toggle = () => {
     if (settings.enabled) onChange({ ...settings, enabled: false });
-    else if (separate && settings.primaryAction === 'cartPage') setConfirmOpen(true);
+    else if (separate && (primaryToCartPage || secondaryToCartPage)) setConfirmOpen(true);
     else turnOn();
   };
 
@@ -134,10 +137,20 @@ export function DeliveryCard({ settings, onChange }) {
         secondaryActions={[{ content: 'Cancel', onAction: () => setConfirmOpen(false) }]}
       >
         <Modal.Section>
-          <Text as="p">
-            Your primary checkout button goes to the cart page. With Delivery on, customers go from the cart to the
-            Delivery step and from there to checkout. Check the button labels in Checkout buttons.
-          </Text>
+          <BlockStack gap="200">
+            {primaryToCartPage && (
+              <Text as="p">
+                Your primary button goes to the cart page. With Delivery on, customers go from the cart to the Delivery
+                step and from there to checkout.
+              </Text>
+            )}
+            {secondaryToCartPage && (
+              <Text as="p">
+                Your secondary button goes to the cart page. With Delivery on, it closes the cart instead.
+              </Text>
+            )}
+            <Text as="p">Check the buttons in Checkout buttons.</Text>
+          </BlockStack>
         </Modal.Section>
       </Modal>
       {sections.map((section, index) => (
