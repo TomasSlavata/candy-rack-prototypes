@@ -225,6 +225,20 @@ const PREVIEW_STICKY_STYLE = {
   top: 'calc(var(--pg-top-bar-height) + var(--p-space-400))',
 };
 
+// The preview card; with a header (the Cart / Delivery switch), the header sits on a grey box that shows from
+// behind the card's top (like "Select different shipping method" under a chosen method on the storefront).
+// The grey is the one of a Badge without a tone (e.g. "Off").
+function PreviewFrame({ header, children }) {
+  const card = <Card padding="0">{children}</Card>;
+  if (!header) return card;
+  return (
+    <Box background="bg-fill-transparent-secondary" borderRadius="300">
+      {header}
+      {card}
+    </Box>
+  );
+}
+
 // Interactive preview of the Delivery step with the edited settings (before they're saved) – the same
 // component the storefront shows. Starts in Figma state 1.3.1; edits to the settings keep its state.
 // Back, Change, close and "Checkout" after a valid choice do nothing.
@@ -262,8 +276,7 @@ function DeliveryPreview({ settings, header }) {
 
   return (
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
-      {header}
-      <Card padding="0">
+      <PreviewFrame header={header}>
         {/* The Design settings on the slide cart (corner radius, colors, footer). */}
         <div style={designStyle(settings)}>
           <DeliveryStep
@@ -290,7 +303,7 @@ function DeliveryPreview({ settings, header }) {
             onContinue={continueToCheckout}
           />
         </div>
-      </Card>
+      </PreviewFrame>
     </div>
   );
 }
@@ -306,8 +319,7 @@ function CartPreview({ settings, header }) {
   const total = PREVIEW_CART.reduce((sum, item) => sum + item.price * item.quantity, 0);
   return (
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
-      {header}
-      <Card padding="0">
+      <PreviewFrame header={header}>
         <div style={designStyle(settings)}>
           <SlideCart
             items={PREVIEW_CART}
@@ -323,7 +335,7 @@ function CartPreview({ settings, header }) {
             }
           />
         </div>
-      </Card>
+      </PreviewFrame>
     </div>
   );
 }
@@ -348,14 +360,14 @@ function SlideCartSettings() {
   const twoSteps = page === 'checkoutButtons' && settings.enabled && actionsVariant === 'separate';
   const [previewStep, setPreviewStep] = useState('cart');
   const stepSwitch = twoSteps && (
-    <Box paddingBlockEnd="300">
+    <Box padding="200">
       <InlineStack align="center">
         <ButtonGroup variant="segmented">
           <Button pressed={previewStep === 'cart'} onClick={() => setPreviewStep('cart')}>
             Cart
           </Button>
           <Button pressed={previewStep === 'delivery'} onClick={() => setPreviewStep('delivery')}>
-            Delivery step
+            Delivery
           </Button>
         </ButtonGroup>
       </InlineStack>
