@@ -31,7 +31,7 @@ export const DEFAULT_SETTINGS = {
   shippingTitle: 'Shipping',
   shippingValue: 'Not selected',
   // Primary button of the Delivery step (its look comes from Checkout buttons)
-  buttonLabel: 'Continue to checkout',
+  buttonLabel: 'Checkout',
 
   // Design (slide cart section "Design", Figma 15192:26699) – the whole slide cart (design.js).
   cartWidth: 480, // px, desktop
@@ -50,6 +50,9 @@ export const DEFAULT_SETTINGS = {
   // The cart step's button label: null until the merchant edits it – the field then shows the default for the
   // Delivery state as its value (checkoutButtonDefault); '' after they clear it (the default as placeholder).
   checkoutButtonLabel: null,
+  // Button action variant "Separate buttons" only: the cart step's own button with Delivery on (the checkout
+  // button then shows on the Delivery step with checkoutButtonLabel).
+  deliveryButtonLabel: 'Continue to delivery',
   primaryFontSize: 16,
   primaryBg: '282A2C',
   primaryBgHover: '4A4E52',
@@ -89,23 +92,51 @@ export const MAX_LENGTH = {
   shippingValue: 30,
   buttonLabel: 30,
   checkoutButtonLabel: 30,
+  deliveryButtonLabel: 30,
   secondaryLabel: 30,
 };
 
-// The cart step's button label follows Delivery while the merchant hasn't written their own (not edited, or
-// cleared): "Checkout", or "Continue to delivery" with Delivery on. Proposal for the dev team: merchants whose
-// default "Checkout" is already saved should count as not changed too (not done in the prototype – it would
-// clear the field while someone types "Checkout").
-export const checkoutButtonDefault = (settings) => (settings.enabled ? 'Continue to delivery' : 'Checkout');
+// TEMPORARY: how Delivery changes the Checkout buttons settings, until one is picked – the switch is in the
+// admin navigation (admin-slide-cart/main.jsx). Read by the admin and the storefront.
+//   'radio'       – the unavailable actions aren't shown (as elsewhere in Candy Rack): the primary button has a
+//                   single "Go to Delivery step" radio button, the secondary one no "Go to cart page"
+//   'allDisabled' – all actions shown, the unavailable ones disabled (primary and secondary)
+//   'noAction'    – the primary button has no Button action at all; the secondary one as with 'radio'
+//   'separate'    – two buttons (meeting with the dev team): the checkout button keeps its settings and with
+//                   Delivery on shows on the Delivery step; the cart step gets its own "Continue to delivery"
+//                   button. Both labels are in Checkout buttons, both share the primary button's look.
+export const ACTIONS_VARIANT_KEY = 'slide-cart-delivery:actions-variant';
+export const ACTIONS_VARIANTS = [
+  { label: 'Single radio button', value: 'radio' },
+  { label: 'All actions', value: 'allDisabled' },
+  { label: 'No Button action', value: 'noAction' },
+  { label: 'Separate buttons', value: 'separate' },
+];
+
+// The checkout button label default. In the first three variants it's the cart step's button and follows
+// Delivery while the merchant hasn't written their own (not edited, or cleared): "Checkout", or "Continue to
+// delivery" with Delivery on. Proposal for the dev team: merchants whose default "Checkout" is already saved
+// should count as not changed too (not done in the prototype – it would clear the field while someone types
+// "Checkout"). With "Separate buttons" it's always "Checkout" – the cart step has its own button.
+export const checkoutButtonDefault = (settings, actionsVariant) =>
+  settings.enabled && actionsVariant !== 'separate' ? 'Continue to delivery' : 'Checkout';
 
 // As in production: a text setting left empty shows its default as the field's placeholder, and the default
 // is what the slide cart shows – so no label, title or button is ever empty. For the storefront and previews.
-export function withDefaultTexts(settings) {
+// Also resolves the Button action variant, so the parts only read:
+//   cartButtonLabel  – the cart step's primary button
+//   buttonLabel      – the Delivery step's primary button
+export function withDefaultTexts(settings, actionsVariant) {
   const filled = { ...settings };
   for (const key of Object.keys(MAX_LENGTH)) {
     if (typeof filled[key] !== 'string' || filled[key].trim() === '') filled[key] = DEFAULT_SETTINGS[key];
   }
-  filled.checkoutButtonLabel = settings.checkoutButtonLabel?.trim() ? settings.checkoutButtonLabel : checkoutButtonDefault(settings);
+  filled.checkoutButtonLabel = settings.checkoutButtonLabel?.trim()
+    ? settings.checkoutButtonLabel
+    : checkoutButtonDefault(settings, actionsVariant);
+  const separate = actionsVariant === 'separate';
+  filled.cartButtonLabel = separate && settings.enabled ? filled.deliveryButtonLabel : filled.checkoutButtonLabel;
+  if (separate) filled.buttonLabel = filled.checkoutButtonLabel;
   return filled;
 }
 

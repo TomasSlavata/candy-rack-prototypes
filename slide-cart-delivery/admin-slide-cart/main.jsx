@@ -6,6 +6,7 @@ import {
   BlockStack,
   Box,
   Button,
+  ButtonGroup,
   Card,
   Icon,
   Image,
@@ -44,11 +45,11 @@ import { AdminTopBar, SaveBar } from '../../shared/custom/SaveBar.jsx';
 import { useMediaQuery } from '../../shared/custom/useMediaQuery.js';
 import { useFeatureSettings } from '../../shared/usePersistentState.js';
 import appIcon from '../../shared/admin/candy-rack-icon.png';
-import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
+import { ACTIONS_VARIANTS, ACTIONS_VARIANT_KEY, CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
 import { DeliveryStep, POINT_LAYOUT_KEY, RADIO_KEY, VARIANT_KEY } from '../DeliveryStep.jsx';
 import { DeliveryCard } from './DeliveryCard.jsx';
 import { DesignCard } from './DesignCard.jsx';
-import { ACTIONS_VARIANTS, ACTIONS_VARIANT_KEY, CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
+import { CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { designStyle } from '../design.js';
@@ -226,8 +227,8 @@ const PREVIEW_STICKY_STYLE = {
 
 // Interactive preview of the Delivery step with the edited settings (before they're saved) – the same
 // component the storefront shows. Starts in Figma state 1.3.1; edits to the settings keep its state.
-// Back, Change, close and "Continue to checkout" after a valid choice do nothing.
-function DeliveryPreview({ settings }) {
+// Back, Change, close and "Checkout" after a valid choice do nothing.
+function DeliveryPreview({ settings, header }) {
   const { lgUp } = useBreakpoints();
   const [postalCode, setPostalCode] = useState(PREVIEW_POSTAL_CODE);
   const [selectedId, setSelectedId] = useState(null);
@@ -261,6 +262,7 @@ function DeliveryPreview({ settings }) {
 
   return (
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
+      {header}
       <Card padding="0">
         {/* The Design settings on the slide cart (corner radius, colors, footer). */}
         <div style={designStyle(settings)}>
@@ -299,11 +301,12 @@ const PREVIEW_CART = [
   { id: 'zoom-fly', title: 'Nike Zoom Fly 5 Premium', variant: '44 / White', price: 100, quantity: 1, image: nikeZoomFly },
 ];
 
-function CartPreview({ settings }) {
+function CartPreview({ settings, header }) {
   const { lgUp } = useBreakpoints();
   const total = PREVIEW_CART.reduce((sum, item) => sum + item.price * item.quantity, 0);
   return (
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
+      {header}
       <Card padding="0">
         <div style={designStyle(settings)}>
           <SlideCart
@@ -315,7 +318,7 @@ function CartPreview({ settings }) {
             actions={
               <CheckoutButtons
                 settings={settings}
-                label={settings.checkoutButtonLabel.replaceAll(TOTAL_VARIABLE, formatMoney(total, CURRENCY))}
+                label={settings.cartButtonLabel.replaceAll(TOTAL_VARIABLE, formatMoney(total, CURRENCY))}
               />
             }
           />
@@ -337,6 +340,27 @@ function SlideCartSettings() {
   const [settings, setSettings] = useState(saved);
   const isDirty = JSON.stringify(settings) !== JSON.stringify(saved);
   const [toast, setToast] = useState(null);
+  // TEMPORARY: Button action variant (settings.js), picked in the admin navigation.
+  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
+  const preview = withDefaultTexts(settings, actionsVariant);
+  // "Separate buttons" with Delivery on: Checkout buttons previews both steps – picked above the preview, or by
+  // focusing a label field (the step that shows that button).
+  const twoSteps = page === 'checkoutButtons' && settings.enabled && actionsVariant === 'separate';
+  const [previewStep, setPreviewStep] = useState('cart');
+  const stepSwitch = twoSteps && (
+    <Box paddingBlockEnd="300">
+      <InlineStack align="center">
+        <ButtonGroup variant="segmented">
+          <Button pressed={previewStep === 'cart'} onClick={() => setPreviewStep('cart')}>
+            Cart
+          </Button>
+          <Button pressed={previewStep === 'delivery'} onClick={() => setPreviewStep('delivery')}>
+            Delivery step
+          </Button>
+        </ButtonGroup>
+      </InlineStack>
+    </Box>
+  );
 
   const saveSettings = () => {
     save(settings);
@@ -353,8 +377,7 @@ function SlideCartSettings() {
   return (
     <>
       {prototypeSlot &&
-        page === 'checkoutButtons' &&
-        settings.enabled &&
+        (page === 'checkoutButtons' || page === 'delivery') &&
         createPortal(<PrototypeSettings />, prototypeSlot)}
 
       <SaveBar open={isDirty} onSave={saveSettings} onDiscard={() => setSettings(saved)} />
@@ -388,14 +411,16 @@ function SlideCartSettings() {
                 )}
 
                 {page === 'delivery' && <DeliveryCard settings={settings} onChange={setSettings} />}
-                {page === 'checkoutButtons' && <CheckoutButtonsCard settings={settings} onChange={setSettings} />}
+                {page === 'checkoutButtons' && (
+                  <CheckoutButtonsCard settings={settings} onChange={setSettings} onPreviewStep={setPreviewStep} />
+                )}
                 {page === 'design' && <DesignCard settings={settings} onChange={setSettings} />}
 
                 {/* Empty texts show their defaults, as in production. */}
-                {page === 'delivery' ? (
-                  <DeliveryPreview settings={withDefaultTexts(settings)} />
+                {page === 'delivery' || (twoSteps && previewStep === 'delivery') ? (
+                  <DeliveryPreview settings={preview} header={stepSwitch} />
                 ) : (
-                  <CartPreview settings={withDefaultTexts(settings)} />
+                  <CartPreview settings={preview} header={stepSwitch} />
                 )}
               </InlineGrid>
             </Box>
@@ -411,8 +436,8 @@ function SlideCartSettings() {
 
 // TEMPORARY – not part of the design: prototype settings in the (otherwise empty) admin navigation, to compare
 // variants. Not shown below 768px, where Polaris hides the navigation.
-// Shown only on the Checkout buttons page with Delivery on (where it changes something) – SlideCartSettings
-// renders it into the navigation's slot.
+// Shown on the Checkout buttons and Delivery pages (where it changes something; Delivery: its Primary button
+// section and turning it on in "Separate buttons") – SlideCartSettings renders it into the navigation's slot.
 const PROTOTYPE_SLOT_ID = 'prototype-navigation';
 
 function PrototypeSettings() {

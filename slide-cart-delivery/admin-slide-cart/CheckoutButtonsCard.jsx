@@ -1,4 +1,5 @@
 import {
+  Banner,
   BlockStack,
   Box,
   Card,
@@ -14,25 +15,13 @@ import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import {
+  ACTIONS_VARIANT_KEY,
   BORDER_WIDTH,
   DEFAULT_SETTINGS,
   FONT_SIZE,
   MAX_LENGTH,
   checkoutButtonDefault,
 } from '../settings.js';
-
-// TEMPORARY: how actions that Delivery makes unavailable show, until one is picked – the switch is in the
-// admin navigation (main.jsx, ACTIONS_VARIANT_KEY):
-//   'radio'       – they aren't shown (as elsewhere in Candy Rack): the primary button has a single
-//                   "Go to Delivery step" radio button, the secondary one no "Go to cart page"
-//   'allDisabled' – all actions shown, the unavailable ones disabled (primary and secondary)
-//   'noAction'    – the primary button has no Button action at all; the secondary one as with 'radio'
-export const ACTIONS_VARIANT_KEY = 'slide-cart-delivery:actions-variant';
-export const ACTIONS_VARIANTS = [
-  { label: 'Single radio button', value: 'radio' },
-  { label: 'All actions', value: 'allDisabled' },
-  { label: 'No Button action', value: 'noAction' },
-];
 
 // Two colors side by side: default and hover (as in production).
 function ColorPair({ settings, set, prefix, label }) {
@@ -80,12 +69,19 @@ function BorderFields({ settings, set, prefix }) {
 // actions aren't shown) and the secondary button can't go to the cart page (not shown either); a shown secondary
 // button is on the Delivery step too (no setting to hide it there). The look applies to the Delivery step's
 // buttons too.
-export function CheckoutButtonsCard({ settings, onChange }) {
+// Variant "Separate buttons": with Delivery on, the primary button has two labels – the cart's own button and
+// the checkout button (on the Delivery step) – and no Button action.
+//   onPreviewStep('cart' | 'delivery') – a label field got focus: the preview shows the step with that button
+export function CheckoutButtonsCard({ settings, onChange, onPreviewStep = () => {} }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
   const delivery = settings.enabled;
 
   const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
   const allActions = actionsVariant === 'allDisabled';
+  const separate = delivery && actionsVariant === 'separate';
+  const showCart = () => onPreviewStep('cart');
+  // A dismissed banner stays dismissed for this viewer (not a setting – it isn't saved with the page).
+  const [bannerDismissed, setBannerDismissed] = usePersistentState('slide-cart-delivery:checkout-banner-dismissed', false);
   // A cart page action saved before Delivery was turned on counts as "Stay on page" while it's on.
   const secondaryAction = delivery && settings.secondaryAction === 'cartPage' ? 'stay' : settings.secondaryAction;
 
@@ -94,13 +90,22 @@ export function CheckoutButtonsCard({ settings, onChange }) {
     <Card padding="0">
       <Box padding="400">
         <BlockStack gap="400">
-          <Text as="h2" variant="headingSm">
-            Checkout buttons
-          </Text>
+          <BlockStack gap="300">
+            <Text as="h2" variant="headingSm">
+              Checkout buttons
+            </Text>
+            {/* "Separate buttons": no Button action with Delivery on – the saved action isn't changed, it applies
+                again when Delivery is turned off. */}
+            {separate && !bannerDismissed && (
+              <Banner tone="info" onDismiss={() => setBannerDismissed(true)}>
+                With Delivery on, customers go from the cart to the Delivery step and from there to checkout.
+              </Banner>
+            )}
+          </BlockStack>
           <Text as="h3" variant="bodyMd" fontWeight="medium">
             Primary button
           </Text>
-          {delivery && actionsVariant === 'noAction' ? null : delivery ? (
+          {separate ? null : delivery && actionsVariant === 'noAction' ? null : delivery ? (
             <ChoiceList
               title="Button action"
               choices={[
@@ -126,16 +131,34 @@ export function CheckoutButtonsCard({ settings, onChange }) {
               onChange={([value]) => set('primaryAction')(value)}
             />
           )}
+          {separate && (
+            <TextField
+              label="Cart button label"
+              value={settings.deliveryButtonLabel}
+              maxLength={MAX_LENGTH.deliveryButtonLabel}
+              showCharacterCount
+              placeholder={DEFAULT_SETTINGS.deliveryButtonLabel}
+              helpText="Shown in the cart, opens the Delivery step. Use the {{total}} variable to display the estimated total."
+              autoComplete="off"
+              onFocus={showCart}
+              onChange={set('deliveryButtonLabel')}
+            />
+          )}
           <TextField
-            label="Button label"
+            label={separate ? 'Checkout button label' : 'Button label'}
             // Not edited yet: the default for the Delivery state as the value (as in production); cleared: as
             // the placeholder.
-            value={settings.checkoutButtonLabel ?? checkoutButtonDefault(settings)}
+            value={settings.checkoutButtonLabel ?? checkoutButtonDefault(settings, actionsVariant)}
             maxLength={MAX_LENGTH.checkoutButtonLabel}
             showCharacterCount
-            placeholder={checkoutButtonDefault(settings)}
-            helpText="Use the {{total}} variable to display the estimated total."
+            placeholder={checkoutButtonDefault(settings, actionsVariant)}
+            helpText={
+              separate
+                ? 'Shown in the Delivery step, goes to checkout. Use the {{total}} variable to display the estimated total.'
+                : 'Use the {{total}} variable to display the estimated total.'
+            }
             autoComplete="off"
+            onFocus={() => onPreviewStep(separate ? 'delivery' : 'cart')}
             onChange={set('checkoutButtonLabel')}
           />
           <FontSizeField label="Font size" value={settings.primaryFontSize} {...FONT_SIZE} onChange={set('primaryFontSize')} />
@@ -199,6 +222,7 @@ export function CheckoutButtonsCard({ settings, onChange }) {
               <TextField
                 label="Button label"
                 value={settings.secondaryLabel}
+                onFocus={showCart}
                 maxLength={MAX_LENGTH.secondaryLabel}
                 showCharacterCount
                 placeholder={DEFAULT_SETTINGS.secondaryLabel}

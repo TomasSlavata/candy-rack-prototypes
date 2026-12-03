@@ -95,7 +95,7 @@
 
   /* Opacity */
   /* Content being processed, that can't be used meanwhile: a product card while it's being removed
-     (Figma "13.2 Removing Product"), the Delivery step while "Continue to checkout" waits for the methods. */
+     (Figma "13.2 Removing Product"), the Delivery step while "Checkout" waits for the methods. */
   --sf-opacity-busy: 0.4;
   --sf-opacity-skeleton-dim: 0.4; /* a loading skeleton at the low point of its pulse – not in Figma yet */
 

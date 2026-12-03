@@ -16,8 +16,12 @@ These have a temporary switch in the prototype until the team picks one:
   all rows with the radio at the top ("New", default, Figma CR – Slide Cart 21480:2017, 21484:1667), or its own
   row with the pin under the method ("Old") (storefront prototype settings, the admin preview follows it).
 - [ ] **Button action variant** – Checkout buttons with Delivery on: unavailable actions hidden
-  ("Single radio button", default), shown disabled ("All actions") or no Button action for the primary
-  button at all ("No Button action"); switch in the admin navigation.
+  ("Single radio button", default), shown disabled ("All actions"), no Button action for the primary
+  button at all ("No Button action") or two separate buttons ("Separate buttons", from the meeting with the dev
+  team: the checkout button keeps its settings and shows on the Delivery step, the cart gets its own "Continue to
+  delivery" button with the same look, both labels in Checkout buttons, a modal when turning
+  Delivery on with the primary action "Go to cart page"); switch in the admin navigation (Checkout buttons and
+  Delivery pages).
 
 ## Prototype – states and behavior to add
 
@@ -84,7 +88,7 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 | Country select, Postal code | Text Input |
 | Postal code suggestions list | Card |
 | Shipping method cards, "Select different shipping method", info and error box | Card |
-| Continue to checkout, secondary button | Button |
+| Checkout, secondary button | Button |
 | Back, close | Small Icon Button |
 | Loading skeleton bars | Divider |
 | Radio button | always round (not part of the scale) |

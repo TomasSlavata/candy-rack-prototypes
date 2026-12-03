@@ -6,7 +6,7 @@ import herschelBackpack from '../../shared/storefront/images/herschel-backpack.p
 import acgCanwellGlacier from '../../shared/storefront/images/acg-canwell-glacier.webp';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import spinnerIcon from '../../shared/storefront/images/spinner.svg';
-import { CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
+import { ACTIONS_VARIANT_KEY, CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { cornerStyle, designStyle } from '../design.js';
 import { ChosenShippingMethod, DeliveryStep, POINT_LAYOUT_KEY, RADIO_KEY, VARIANT_KEY } from '../DeliveryStep.jsx';
@@ -86,7 +86,9 @@ const VARIANTS = [
 function Storefront() {
   const [savedSettings] = useFeatureSettings(DEFAULT_SETTINGS);
   // Empty texts show their defaults, as in production.
-  const settings = withDefaultTexts(savedSettings);
+  // TEMPORARY: the Button action variant picked in the admin prototype settings (labels, secondary button).
+  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
+  const settings = withDefaultTexts(savedSettings, actionsVariant);
   // TEMPORARY: compares the two ways a chosen method can show, until the team picks one.
   const [variant, setVariant] = usePersistentState(VARIANT_KEY, 2);
   // TEMPORARY: compares ways to go from the cart to the Delivery step and back.
@@ -116,13 +118,13 @@ function Storefront() {
   //   – the code is complete again: they load again. The same code keeps the chosen method and point;
   //     a different code keeps a home delivery but drops a pickup method with its point (it was near
   //     the old address), so the customer picks a point again;
-  //   – the customer leaves the field with an incomplete (or empty) code, or "Continue to checkout"
+  //   – the customer leaves the field with an incomplete (or empty) code, or "Checkout"
   //     with an incomplete code: back to the info box.
   // Postal code error: shown once the customer leaves the field with a code that's filled in but not valid –
   // incomplete, or one that doesn't exist (known when the answer comes, also if it comes after they left).
   // While they're in the field, the suggestions say "No matching postal codes" instead (and would cover it).
   // Once shown, it stays (also back in the field) until the code changes. An empty field gets it only
-  // from "Continue to checkout".
+  // from "Checkout".
   const complete = isCompletePostalCode(country, postalCode);
   const loadKey = complete ? `${country} ${postalCode}` : null;
   const [methodsState, setMethodsState] = useState('none');
@@ -218,7 +220,7 @@ function Storefront() {
   // From "Change", the point chosen before stays.
   const closeModal = () => setModal(null);
 
-  // "Continue to checkout" while the methods load: it waits for them (spinner, step locked – as Shopify
+  // "Checkout" while the methods load: it waits for them (spinner, step locked – as Shopify
   // checkout does), then goes on by itself – to checkout, or to the error if the code or method isn't valid.
   const [continuing, setContinuing] = useState(false);
   useEffect(() => {
@@ -383,7 +385,7 @@ function Storefront() {
         </div>
       </div>
 
-      {/* After "Continue to checkout": a stand-in for Shopify checkout – only the chosen shipping. */}
+      {/* After "Checkout": a stand-in for Shopify checkout – only the chosen shipping. */}
       <header className="store-header">
         <strong>{checkedOut ? 'Demo store checkout' : 'Demo store'}</strong>
         <button type="button" className="link-button" onClick={openCart}>
@@ -488,7 +490,7 @@ function Storefront() {
                   // checkout (or the cart page – out of the prototype, so to checkout too).
                   <CheckoutButtons
                     settings={settings}
-                    label={settings.checkoutButtonLabel.replaceAll(TOTAL_VARIABLE, formatMoney(subtotal, CURRENCY))}
+                    label={settings.cartButtonLabel.replaceAll(TOTAL_VARIABLE, formatMoney(subtotal, CURRENCY))}
                     onPrimary={delivery ? () => setStep('delivery') : checkout}
                     onSecondary={secondaryAction}
                   />

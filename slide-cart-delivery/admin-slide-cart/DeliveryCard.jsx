@@ -1,9 +1,9 @@
-import { Fragment } from 'react';
-import { Badge, Banner, BlockStack, Box, Button, Card, Divider, InlineStack, Link, Text, TextField } from '@shopify/polaris';
+import { Fragment, useState } from 'react';
+import { Badge, Banner, BlockStack, Box, Button, Card, Divider, InlineStack, Link, Modal, Text, TextField } from '@shopify/polaris';
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
-import { DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH } from '../settings.js';
+import { ACTIONS_VARIANT_KEY, DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH } from '../settings.js';
 
 // The sections of the card, top to bottom (Figma "37.1 Admin • Shipping Method", frame 1.1).
 // Each field: a text (with its max length), a font size or a color; helpText where the design has one.
@@ -17,7 +17,7 @@ const SECTIONS = [
       {
         key: 'postalCodeError',
         label: 'Error message',
-        helpText: 'Appears after pressing Continue to checkout if the postal code is empty.',
+        helpText: 'Appears after pressing the checkout button if the postal code is empty.',
       },
     ],
   },
@@ -29,7 +29,7 @@ const SECTIONS = [
       {
         key: 'shippingMethodError',
         label: 'Error message',
-        helpText: 'Appears after pressing Continue to checkout if no shipping method is selected.',
+        helpText: 'Appears after pressing the checkout button if no shipping method is selected.',
       },
     ],
   },
@@ -102,11 +102,45 @@ export function DeliveryCard({ settings, onChange }) {
   // A dismissed banner stays dismissed for this viewer (not a setting – it isn't saved with the page).
   const [bannerDismissed, setBannerDismissed] = usePersistentState('slide-cart-delivery:banner-dismissed', false);
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
+  // TEMPORARY: Button action variant (settings.js). "Separate buttons": the Delivery step's button is the
+  // checkout button, its label is in Checkout buttons – so no Primary button section here.
+  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
+  const separate = actionsVariant === 'separate';
+  const sections = separate ? SECTIONS.filter((section) => section.title !== 'Primary button') : SECTIONS;
+  // "Separate buttons": a primary button going to the cart page gets a warning before Delivery turns on.
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const turnOn = () => onChange({ ...settings, enabled: true });
+  const toggle = () => {
+    if (settings.enabled) onChange({ ...settings, enabled: false });
+    else if (separate && settings.primaryAction === 'cartPage') setConfirmOpen(true);
+    else turnOn();
+  };
 
   return (
     // Sections split by full-width dividers, so the card has no padding of its own.
     <Card padding="0">
-      {SECTIONS.map((section, index) => (
+      {/* APP BRIDGE: modal (ui-modal) */}
+      <Modal
+        open={confirmOpen}
+        onClose={() => setConfirmOpen(false)}
+        title="Turn on Delivery?"
+        primaryAction={{
+          content: 'Turn on',
+          onAction: () => {
+            turnOn();
+            setConfirmOpen(false);
+          },
+        }}
+        secondaryActions={[{ content: 'Cancel', onAction: () => setConfirmOpen(false) }]}
+      >
+        <Modal.Section>
+          <Text as="p">
+            Your primary checkout button goes to the cart page. With Delivery on, customers go from the cart to the
+            Delivery step and from there to checkout. Check the button labels in Checkout buttons.
+          </Text>
+        </Modal.Section>
+      </Modal>
+      {sections.map((section, index) => (
         <Fragment key={section.title}>
           {index > 0 && <Divider />}
           <Box padding="400">
@@ -120,7 +154,7 @@ export function DeliveryCard({ settings, onChange }) {
                       </Text>
                       {settings.enabled ? <Badge tone="success">On</Badge> : <Badge>Off</Badge>}
                     </InlineStack>
-                    <Button onClick={() => onChange({ ...settings, enabled: !settings.enabled })}>
+                    <Button onClick={toggle}>
                       {settings.enabled ? 'Turn off' : 'Turn on'}
                     </Button>
                   </InlineStack>

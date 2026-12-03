@@ -179,9 +179,9 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange, onFocus, 
 //                  2 methods, "shown" the methods. Without it: the methods once the postal code is complete
 //                  (all digits of the country's format), the info box until then.
 //   selectedId   – the chosen method, pickupPoint – the point chosen for it ({ name, address })
-//   continuing   – "Continue to checkout" waits for the methods: a spinner in the button, the step locked
+//   continuing   – "Checkout" waits for the methods: a spinner in the button, the step locked
 //   onSecondary  – the secondary checkout button, if the settings show it (CheckoutButtons)
-//   errors       – { postalCode, method } after "Continue to checkout"; errorKey changes with every press,
+//   errors       – { postalCode, method } after "Checkout"; errorKey changes with every press,
 //                  so the error scrolls into view again
 //   variant      – how a chosen method shows: 1 separate cards, all stay visible (Figma 1.4.1.x),
 //                  2 one grouped list that collapses to the chosen method (Figma 1.4.2.x)
@@ -247,7 +247,7 @@ export function DeliveryStep({
 
   const postalCodeField = useRef(null);
   const methodError = useRef(null);
-  // After "Continue to checkout", show the error (the cart body may be scrolled away from it).
+  // After "Checkout", show the error (the cart body may be scrolled away from it).
   // Only in the storefront drawer – the admin preview isn't scrollable, it would scroll the admin page.
   useEffect(() => {
     if (errorKey === undefined || !fullHeight) return;
