@@ -19,9 +19,12 @@ These have a temporary switch in the prototype until the team picks one:
   ("Single radio button", default), shown disabled ("All actions"), no Button action for the primary
   button at all ("No Button action") or two separate buttons ("Separate buttons", from the meeting with the dev
   team: the checkout button keeps its settings and shows on the Delivery step, the cart gets its own "Continue to
-  delivery" button with the same look, both labels in Checkout buttons, a modal when turning
-  Delivery on with the primary action "Go to cart page"); switch in the admin navigation (Checkout buttons and
-  Delivery pages).
+  delivery" button with the same look, both labels in Checkout buttons, a modal when turning Delivery on with
+  the primary action "Go to cart page"); switch in the admin navigation (Checkout buttons and Delivery pages).
+- [ ] **"Separate buttons": Delivery section and the buttons** – the Delivery step's buttons are set only in
+  Checkout buttons. Idea: a "Checkout buttons" part in Delivery with "Edit checkout buttons", opening Checkout
+  buttons with the preview on the Delivery step. (Mirroring the label in Delivery was tried and dropped: editable
+  while Delivery is off, and the secondary button would still be missing.)
 
 ## Prototype – states and behavior to add
 
