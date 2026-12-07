@@ -22,6 +22,7 @@
   --sf-color-input-border-active: #282a2c;
   --sf-color-input-border-focus: #282a2c; /* typing in a field – the accent (Design › Custom accent color) */
   --sf-color-option-selected: rgba(40, 42, 44, 0.4); /* border of a selected shipping method card */
+  --sf-border-half: 0.5px; /* TEMPORARY – added to a 1px border for 1.5px (selected shipping method card) */
   --sf-color-option-bg: #ffffff; /* shipping method cards – Delivery › Shipping option › Background color */
   --sf-color-stepper-hover: rgba(40, 42, 44, 0.05);
   --sf-color-stepper-active: rgba(40, 42, 44, 0.13);

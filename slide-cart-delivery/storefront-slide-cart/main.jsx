@@ -9,7 +9,15 @@ import spinnerIcon from '../../shared/storefront/images/spinner.svg';
 import { ACTIONS_VARIANT_KEY, CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { cornerStyle, designStyle } from '../design.js';
-import { ChosenShippingMethod, DeliveryStep, POINT_LAYOUT_KEY, RADIO_KEY, VARIANT_KEY } from '../DeliveryStep.jsx';
+import {
+  ChosenShippingMethod,
+  DeliveryStep,
+  POINT_LAYOUT_KEY,
+  RADIO_KEY,
+  ACCENT_BORDER_KEY,
+  SELECTED_BORDER_KEY,
+  VARIANT_KEY,
+} from '../DeliveryStep.jsx';
 import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode, isExistingPostalCode } from '../postalCode.js';
 import { PickupPointModal } from './PickupPointModal.jsx';
 import { StepTransition, TRANSITIONS } from './StepTransition.jsx';
@@ -71,6 +79,18 @@ const RADIOS = [
   { value: 'dot', label: 'Dot' },
 ];
 
+const ACCENT_BORDERS = [
+  { value: '40', label: '40%' },
+  { value: '60', label: '60%' },
+  { value: '80', label: '80%' },
+  { value: '100', label: '100%' },
+];
+
+const SELECTED_BORDERS = [
+  { value: '1', label: '1px' },
+  { value: '1.5', label: '1.5px' },
+];
+
 const POINT_LAYOUTS = [
   { value: 'inline', label: 'New' },
   { value: 'below', label: 'Old' },
@@ -97,6 +117,10 @@ function Storefront() {
   const [radio, setRadio] = usePersistentState(RADIO_KEY, 'check');
   // TEMPORARY: compares two ways a chosen pickup point shows in its method's card.
   const [pointLayout, setPointLayout] = usePersistentState(POINT_LAYOUT_KEY, 'inline');
+  // TEMPORARY: compares the border width of the selected shipping method card.
+  const [selectedBorder, setSelectedBorder] = usePersistentState(SELECTED_BORDER_KEY, '1');
+  // TEMPORARY: with Custom accent color on, the selected card's border is the accent at 40–100%.
+  const [accentBorder, setAccentBorder] = usePersistentState(ACCENT_BORDER_KEY, '100');
 
   const [cart, setCart] = useState(INITIAL_CART);
   const [isCartOpen, setCartOpen] = useState(true);
@@ -383,6 +407,43 @@ function Storefront() {
             ))}
           </div>
         </div>
+        <div className="prototype-bar__ctrl prototype-bar__desktop">
+          <span className="prototype-bar__label" id="prototype-selected-border">
+            Selected border
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-selected-border">
+            {SELECTED_BORDERS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={selectedBorder === value}
+                onClick={() => setSelectedBorder(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {/* Only with Design › Custom accent color on – without it the border is the text color at 40%. */}
+        {settings.customAccent && (
+          <div className="prototype-bar__ctrl prototype-bar__desktop">
+            <span className="prototype-bar__label" id="prototype-accent-border">
+              Accent border
+            </span>
+            <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-accent-border">
+              {ACCENT_BORDERS.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={accentBorder === value}
+                  onClick={() => setAccentBorder(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* After "Checkout": a stand-in for Shopify checkout – only the chosen shipping. */}
@@ -462,6 +523,8 @@ function Storefront() {
                 variant={variant}
                 radio={radio}
                 pointLayout={pointLayout}
+                selectedBorder={selectedBorder}
+                accentBorder={accentBorder}
                 onCountryChange={changeCountry}
                 onPostalCodeChange={changePostalCode}
                 onPostalCodeFocus={() => {

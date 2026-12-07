@@ -201,6 +201,13 @@ export const VARIANT_KEY = 'slide-cart-delivery:variant';
 // TEMPORARY: where the prototype keeps the layout (storefront prototype settings, also read
 // by the admin preview).
 export const POINT_LAYOUT_KEY = 'slide-cart-delivery:point-layout';
+// TEMPORARY: the border width of the selected shipping method card, '1' or '1.5' px (storefront prototype
+// settings, also read by the admin preview).
+export const SELECTED_BORDER_KEY = 'slide-cart-delivery:selected-border';
+// TEMPORARY: the selected shipping method card's border with Custom accent color on – the accent at '40', '60',
+// '80' or '100' percent (storefront prototype settings, also read by the admin preview). Without the accent it's
+// always the text color at 40%.
+export const ACCENT_BORDER_KEY = 'slide-cart-delivery:accent-border';
 
 export function DeliveryStep({
   settings,
@@ -217,6 +224,8 @@ export function DeliveryStep({
   variant = 2,
   radio = 'check',
   pointLayout = 'inline',
+  selectedBorder = '1',
+  accentBorder = '100',
   fullHeight = false,
   postalCodeSuggestions = false,
   methodsState,
@@ -262,6 +271,8 @@ export function DeliveryStep({
     'sf-Delivery',
     radio === 'check' && 'sf-Delivery--checkRadio',
     pointLayout === 'inline' && 'sf-Delivery--pointInline',
+    selectedBorder === '1.5' && 'sf-Delivery--thickSelected',
+    settings.customAccent && accentBorder !== '100' && `sf-Delivery--accentBorder${accentBorder}`,
     fullHeight && 'sf-SlideCart--fullHeight',
   ]
     .filter(Boolean)

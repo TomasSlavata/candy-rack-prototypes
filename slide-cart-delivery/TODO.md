@@ -15,6 +15,11 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **Layout** – a chosen pickup point in place of the method's name and description with "Change" under it,
   all rows with the radio at the top ("New", default, Figma CR – Slide Cart 21480:2017, 21484:1667), or its own
   row with the pin under the method ("Old") (storefront prototype settings, the admin preview follows it).
+- [ ] **Selected border** – the border of the selected shipping method card, 1px (default) or 1.5px (storefront
+  prototype settings, the admin preview follows it).
+- [ ] **Accent border** – with Custom accent color on, the selected shipping method card's border is the accent
+  at 40, 60, 80 or 100% (default); without it the text color at 40% (storefront prototype settings, shown only
+  with the accent on; the admin preview follows it).
 - [ ] **Button action variant** – Checkout buttons with Delivery on: unavailable actions hidden
   ("Single radio button", default), shown disabled ("All actions"), no Button action for the primary
   button at all ("No Button action") or two separate buttons ("Separate buttons", from the meeting with the dev

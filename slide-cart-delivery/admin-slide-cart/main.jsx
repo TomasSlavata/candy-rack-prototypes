@@ -46,7 +46,14 @@ import { useMediaQuery } from '../../shared/custom/useMediaQuery.js';
 import { useFeatureSettings } from '../../shared/usePersistentState.js';
 import appIcon from '../../shared/admin/candy-rack-icon.png';
 import { ACTIONS_VARIANTS, ACTIONS_VARIANT_KEY, CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
-import { DeliveryStep, POINT_LAYOUT_KEY, RADIO_KEY, VARIANT_KEY } from '../DeliveryStep.jsx';
+import {
+  ACCENT_BORDER_KEY,
+  DeliveryStep,
+  POINT_LAYOUT_KEY,
+  RADIO_KEY,
+  SELECTED_BORDER_KEY,
+  VARIANT_KEY,
+} from '../DeliveryStep.jsx';
 import { DeliveryCard } from './DeliveryCard.jsx';
 import { DesignCard } from './DesignCard.jsx';
 import { CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
@@ -252,6 +259,8 @@ function DeliveryPreview({ settings, header }) {
   const [variant] = usePersistentState(VARIANT_KEY, 2);
   const [radio] = usePersistentState(RADIO_KEY, 'check');
   const [pointLayout] = usePersistentState(POINT_LAYOUT_KEY, 'inline');
+  const [selectedBorder] = usePersistentState(SELECTED_BORDER_KEY, '1');
+  const [accentBorder] = usePersistentState(ACCENT_BORDER_KEY, '100');
 
   const changePostalCode = (value) => {
     setPostalCode(value);
@@ -295,6 +304,8 @@ function DeliveryPreview({ settings, header }) {
             variant={variant}
             radio={radio}
             pointLayout={pointLayout}
+            selectedBorder={selectedBorder}
+            accentBorder={accentBorder}
             onPostalCodeChange={changePostalCode}
             onSelectMethod={(id) => {
               setSelectedId(id);
