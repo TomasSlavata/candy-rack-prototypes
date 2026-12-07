@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { formatMoney } from '../shared/storefront/SlideCart.jsx';
+import { formatMoney, sizeStyle } from '../shared/storefront/SlideCart.jsx';
 import alertIcon from '../shared/storefront/images/alert.svg';
 import chevronDownIcon from '../shared/storefront/images/chevron-down.svg';
 import chevronLeftIcon from '../shared/storefront/images/chevron-left.svg';
@@ -373,8 +373,9 @@ export function DeliveryStep({
         </div>
         <div className="sf-Delivery__summary">
           <div className="sf-Delivery__lines">
-            <div className="sf-Delivery__line">
-              <span>Subtotal</span>
+            {/* Titles and sizes from the Total section (Subtotal title, Total title). */}
+            <div className="sf-Delivery__line" style={sizeStyle(settings.subtotalFontSize)}>
+              <span>{settings.subtotalTitle}</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
             <div className="sf-Delivery__line">
@@ -386,8 +387,8 @@ export function DeliveryStep({
               )}
             </div>
           </div>
-          <div className="sf-SlideCart__total">
-            <span>Estimated total</span>
+          <div className="sf-SlideCart__total" style={sizeStyle(settings.totalFontSize)}>
+            <span>{settings.totalTitle}</span>
             <span className={updating ? 'sf-Delivery__value--updating' : undefined}>{formatPrice(total)}</span>
           </div>
         </div>

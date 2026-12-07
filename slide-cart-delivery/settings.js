@@ -56,6 +56,18 @@ export const DEFAULT_SETTINGS = {
   footerDivider: true,
   customCss: '', // not applied in the prototype
 
+  // Total (slide cart section "Total", as in production slide-cart-settings?tab=total) – no longer turned on and
+  // off as a whole: each row can be shown or hidden. Subtotal and discounts and Savings show only with a discount.
+  showTotal: true,
+  totalTitle: 'Estimated total',
+  totalFontSize: 16,
+  showSubtotal: true,
+  subtotalTitle: 'Subtotal',
+  subtotalFontSize: 14,
+  showSavings: true,
+  savingsTitle: 'Savings',
+  savingsFontSize: 14,
+
   // Checkout buttons (slide cart section "Checkout buttons", as in production) – the buttons of the cart step;
   // their look also applies to the Delivery step's buttons.
   // Primary button. With Delivery on, the action is always "Go to Delivery step" (the others are disabled).
@@ -106,6 +118,9 @@ export const MAX_LENGTH = {
   buttonLabel: 30,
   checkoutButtonLabel: 30,
   deliveryButtonLabel: 30,
+  totalTitle: 30,
+  subtotalTitle: 30,
+  savingsTitle: 30,
   secondaryLabel: 30,
 };
 
@@ -152,6 +167,19 @@ export function withDefaultTexts(settings, actionsVariant) {
   if (separate) filled.buttonLabel = filled.checkoutButtonLabel;
   return filled;
 }
+
+// The Total settings for the cart step (SlideCart `totals`); orderDiscount – { code, amount } if the cart has one.
+export const cartTotals = (settings, orderDiscount) => ({
+  showTotal: settings.showTotal,
+  totalSize: settings.totalFontSize,
+  showSubtotal: settings.showSubtotal,
+  subtotalLabel: settings.subtotalTitle,
+  subtotalSize: settings.subtotalFontSize,
+  showSavings: settings.showSavings,
+  savingsLabel: settings.savingsTitle,
+  savingsSize: settings.savingsFontSize,
+  orderDiscount,
+});
 
 // Design sliders (the cart width range isn't in the design).
 export const CART_WIDTH = { min: 360, max: 600, step: 10 };

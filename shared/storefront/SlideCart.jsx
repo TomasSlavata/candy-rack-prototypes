@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import closeIcon from './images/close.svg';
 import deleteIcon from './images/delete.svg';
+import discountIcon from './images/discount.svg';
 import plusIcon from './images/plus.svg';
 import spinnerIcon from './images/spinner.svg';
 import './tokens.css';
@@ -13,6 +14,9 @@ const REMOVE_DELAY = 800;
 // Same for changing a quantity – no design for it, it works like removing (the old price waits greyed out).
 // Clicks within this time add up into one change, like a real cart that waits for the shopper to stop clicking.
 const QUANTITY_DELAY = 500;
+
+// A merchant's font size (Total section) for a row – its line height follows, as the design's 14/20 and 16/22.
+export const sizeStyle = (size) => (size ? { fontSize: `${size}px`, lineHeight: `${size + 6}px` } : undefined);
 
 // A 20px icon in the color of its button (CSS mask), so hover and disabled states can recolor it.
 function Icon({ source }) {
@@ -27,6 +31,11 @@ function Icon({ source }) {
 //   stickyTop    – `top` stays in place while the products scroll under it
 //   totalLabel   – "Subtotal" (default) or e.g. "Estimated total"
 //   showDiscount – the discount code row above the total (the Discounts section of the slide cart)
+//   totals       – the Total section of the slide cart, all optional:
+//                  { showTotal, totalSize, showSubtotal, subtotalLabel, subtotalSize, showSavings, savingsLabel,
+//                    savingsSize, orderDiscount: { code, amount } }. With an order discount the subtotal (before it)
+//                  and the code show above the total, and the savings (the discount) under them – each if shown.
+//                  Sizes in px (default: the design's sizes).
 //   note         – a line under the total, e.g. "Shipping is calculated in the next step"
 //   checkoutLabel, onCheckout – the footer button (default "Checkout", does nothing)
 //   actions      – the footer's buttons instead of that one (e.g. a feature's own checkout buttons)
@@ -45,6 +54,7 @@ export function SlideCart({
   stickyTop = false,
   totalLabel = 'Subtotal',
   showDiscount = false,
+  totals = {},
   note,
   checkoutLabel = 'Checkout',
   onCheckout,
@@ -90,6 +100,8 @@ export function SlideCart({
   };
 
   const updating = removingIds.length > 0 || Object.keys(pendingQuantities).length > 0;
+  const valueClass = updating ? 'sf-SlideCart__totalValue--updating' : undefined;
+  const orderDiscount = totals.orderDiscount;
   const className = `sf-SlideCart${fullHeight ? ' sf-SlideCart--fullHeight' : ''}`;
   const closeButton = (
     <button type="button" className="sf-SlideCart__iconButton" aria-label="Close cart" onClick={onClose}>
@@ -145,12 +157,33 @@ export function SlideCart({
             <Icon source={plusIcon} />
           </div>
         )}
-        <div className="sf-SlideCart__total">
-          <span>{totalLabel}</span>
-          <span className={updating ? 'sf-SlideCart__totalValue--updating' : undefined}>
-            {formatPrice(total)}
-          </span>
-        </div>
+        {orderDiscount && totals.showSubtotal !== false && (
+          <div className="sf-SlideCart__lines" style={sizeStyle(totals.subtotalSize)}>
+            <div className="sf-SlideCart__line">
+              <span>{totals.subtotalLabel ?? 'Subtotal'}</span>
+              <span className={valueClass}>{formatPrice(total)}</span>
+            </div>
+            <div className="sf-SlideCart__line">
+              <span className="sf-SlideCart__code">
+                <Icon source={discountIcon} />
+                {orderDiscount.code}
+              </span>
+              <span className={valueClass}>-{formatPrice(orderDiscount.amount)}</span>
+            </div>
+          </div>
+        )}
+        {orderDiscount && totals.showSavings !== false && (
+          <div className="sf-SlideCart__line sf-SlideCart__savings" style={sizeStyle(totals.savingsSize)}>
+            <span>{totals.savingsLabel ?? 'Savings'}</span>
+            <span className={valueClass}>{formatPrice(orderDiscount.amount)}</span>
+          </div>
+        )}
+        {totals.showTotal !== false && (
+          <div className="sf-SlideCart__total" style={sizeStyle(totals.totalSize)}>
+            <span>{totalLabel}</span>
+            <span className={valueClass}>{formatPrice(total - (orderDiscount?.amount ?? 0))}</span>
+          </div>
+        )}
         {note && <p className="sf-SlideCart__note">{note}</p>}
         {actions ?? (
           <button type="button" className="sf-PrimaryButton sf-SlideCart__checkout" onClick={onCheckout}>

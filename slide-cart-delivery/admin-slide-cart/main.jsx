@@ -45,7 +45,15 @@ import { AdminTopBar, SaveBar } from '../../shared/custom/SaveBar.jsx';
 import { useMediaQuery } from '../../shared/custom/useMediaQuery.js';
 import { useFeatureSettings } from '../../shared/usePersistentState.js';
 import appIcon from '../../shared/admin/candy-rack-icon.png';
-import { ACTIONS_VARIANTS, ACTIONS_VARIANT_KEY, CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
+import {
+  ACTIONS_VARIANTS,
+  ACTIONS_VARIANT_KEY,
+  CURRENCY,
+  DEFAULT_SETTINGS,
+  TOTAL_VARIABLE,
+  cartTotals,
+  withDefaultTexts,
+} from '../settings.js';
 import {
   ACCENT_BORDER_KEY,
   DeliveryStep,
@@ -56,6 +64,7 @@ import {
 } from '../DeliveryStep.jsx';
 import { DeliveryCard } from './DeliveryCard.jsx';
 import { DesignCard } from './DesignCard.jsx';
+import { TotalCard } from './TotalCard.jsx';
 import { CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
@@ -89,7 +98,7 @@ function StatusDot({ on }) {
   return <Box background={on ? 'bg-fill-success' : 'bg-fill-disabled'} borderRadius="100" width="8px" minHeight="8px" />;
 }
 
-// Slide cart sections (Figma "SC navigation"). Only Design, Checkout buttons and Delivery have a page in this
+// Slide cart sections (Figma "SC navigation"). Only Design, Total, Checkout buttons and Delivery have a page in this
 // prototype – the others do nothing. `page` is the open one, `onOpen(page)` opens another.
 function navigationSections(deliveryOn, page, onOpen) {
   const item = (content, icon, { on, badge, opens } = {}) => ({
@@ -122,7 +131,7 @@ function navigationSections(deliveryOn, page, onOpen) {
         item('Top bar', LayoutHeaderIcon),
         item('Cart items', CartIcon),
         item('Discounts', DiscountIcon, { on: true }),
-        item('Total', CashDollarIcon, { on: true }),
+        item('Total', CashDollarIcon, { opens: 'total' }),
         item('Checkout buttons', ButtonIcon, { opens: 'checkoutButtons' }),
       ],
     },
@@ -325,7 +334,7 @@ const PREVIEW_CART = [
   { id: 'zoom-fly', title: 'Nike Zoom Fly 5 Premium', variant: '44 / White', price: 100, quantity: 1, image: nikeZoomFly },
 ];
 
-function CartPreview({ settings, header }) {
+function CartPreview({ settings, header, orderDiscount = false }) {
   const { lgUp } = useBreakpoints();
   const total = PREVIEW_CART.reduce((sum, item) => sum + item.price * item.quantity, 0);
   return (
@@ -335,8 +344,9 @@ function CartPreview({ settings, header }) {
           <SlideCart
             items={PREVIEW_CART}
             currency={CURRENCY}
-            totalLabel="Estimated total"
+            totalLabel={settings.totalTitle}
             showDiscount
+            totals={cartTotals(settings, orderDiscount ? { code: 'ORDER10', amount: total * 0.1 } : undefined)}
             note={settings.enabled ? 'Shipping is calculated in the next step' : undefined}
             actions={
               <CheckoutButtons
@@ -352,7 +362,7 @@ function CartPreview({ settings, header }) {
 }
 
 function SlideCartSettings() {
-  // The open slide cart section: 'delivery', 'checkoutButtons' or 'design' (the others have no page here).
+  // The open slide cart section: 'delivery', 'total', 'checkoutButtons' or 'design' (the others have no page here).
   const [page, setPage] = useState('delivery');
   // The admin navigation's slot for the prototype settings (rendered by the Frame, outside this component).
   const [prototypeSlot, setPrototypeSlot] = useState(null);
@@ -370,6 +380,8 @@ function SlideCartSettings() {
   // focusing a label field (the step that shows that button).
   const twoSteps = page === 'checkoutButtons' && settings.enabled && actionsVariant === 'separate';
   const [previewStep, setPreviewStep] = useState('cart');
+  // Total: "Show order discount in preview" – the preview cart gets a 10% order discount (not a setting).
+  const [previewDiscount, setPreviewDiscount] = useState(false);
   const stepSwitch = twoSteps && (
     <Box padding="200">
       <InlineStack align="center">
@@ -438,12 +450,20 @@ function SlideCartSettings() {
                   <CheckoutButtonsCard settings={settings} onChange={setSettings} onPreviewStep={setPreviewStep} />
                 )}
                 {page === 'design' && <DesignCard settings={settings} onChange={setSettings} />}
+                {page === 'total' && (
+                  <TotalCard
+                    settings={settings}
+                    onChange={setSettings}
+                    previewDiscount={previewDiscount}
+                    onPreviewDiscountChange={setPreviewDiscount}
+                  />
+                )}
 
                 {/* Empty texts show their defaults, as in production. */}
                 {page === 'delivery' || (twoSteps && previewStep === 'delivery') ? (
                   <DeliveryPreview settings={preview} header={stepSwitch} />
                 ) : (
-                  <CartPreview settings={preview} header={stepSwitch} />
+                  <CartPreview settings={preview} header={stepSwitch} orderDiscount={page === 'total' && previewDiscount} />
                 )}
               </InlineGrid>
             </Box>

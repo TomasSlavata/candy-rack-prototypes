@@ -124,6 +124,13 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 
 ## Admin
 
+- [ ] **Total in the Delivery step** – the step uses the Total section's Subtotal title, Total title and their font
+  sizes; "Show total" and "Show subtotal and discounts" apply to the cart step only (the step always shows the
+  subtotal, shipping and total). Should they hide rows in the Delivery step too? Savings and order discounts
+  aren't in the Delivery step yet.
+- [ ] **Discount code icon** – the tag icon next to an order discount code in the cart is drawn for the
+  prototype; take it from Figma.
+
 - [ ] **Texts not in the settings** – "Searching…", "No matching postal codes" (and the fixed text of the
   no-methods state, if built). Should merchants be able to change them?
 - [ ] **Page actions** – production has Preview, More actions and Deactivate; the prototype has

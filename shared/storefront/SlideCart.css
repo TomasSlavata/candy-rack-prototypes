@@ -342,6 +342,33 @@
   font-weight: var(--sf-font-weight-semibold);
 }
 
+/* Subtotal and the order discount code above the total, the savings under them (Total section). */
+.sf-SlideCart__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-0-5);
+}
+
+.sf-SlideCart__line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sf-space-4);
+}
+
+.sf-SlideCart__code {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+}
+
+.sf-SlideCart__code .sf-Icon {
+  color: var(--sf-color-icon);
+}
+
+.sf-SlideCart__savings {
+  font-weight: var(--sf-font-weight-semibold);
+}
+
 /* While a product is being removed, the total waits for its new value. */
 .sf-SlideCart__totalValue--updating {
   color: var(--sf-color-text-disabled);

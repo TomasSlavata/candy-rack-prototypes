@@ -6,7 +6,7 @@ import herschelBackpack from '../../shared/storefront/images/herschel-backpack.p
 import acgCanwellGlacier from '../../shared/storefront/images/acg-canwell-glacier.webp';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import spinnerIcon from '../../shared/storefront/images/spinner.svg';
-import { ACTIONS_VARIANT_KEY, CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, withDefaultTexts } from '../settings.js';
+import { ACTIONS_VARIANT_KEY, CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, cartTotals, withDefaultTexts } from '../settings.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { cornerStyle, designStyle } from '../design.js';
 import {
@@ -545,7 +545,8 @@ function Storefront() {
                 fullHeight
                 items={cart}
                 currency={CURRENCY}
-                totalLabel="Estimated total"
+                totalLabel={settings.totalTitle}
+                totals={cartTotals(settings)}
                 showDiscount
                 note={delivery ? 'Shipping is calculated in the next step' : undefined}
                 actions={
