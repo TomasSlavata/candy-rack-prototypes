@@ -243,14 +243,14 @@
   border-color: var(--sf-color-option-selected);
 }
 
-/* Variant 1: each card is one method – hovering a card that isn't selected gives it the selected border
-   (never stronger than selected), with the radio inside darkening (only on devices that hover). */
+/* Variant 1: each card is one method – hovering a card that isn't selected gives it a darker border, with the
+   radio inside darkening (only on devices that hover). A selected card and a checked radio keep their look. */
 .sf-OptionCard--choice {
   transition: border-color var(--sf-duration-state) var(--sf-easing-state);
 }
 
 @media (hover: hover) {
-  .sf-OptionCard--choice:hover {
+  .sf-OptionCard--choice:not(.sf-OptionCard--selected):hover {
     border-color: var(--sf-color-input-border);
   }
 }
@@ -289,7 +289,7 @@
 }
 
 @media (hover: hover) {
-  .sf-OptionRow:hover .sf-Radio {
+  .sf-OptionRow:hover .sf-Radio:not(.sf-Radio--checked) {
     border-color: var(--sf-color-input-border-active);
   }
 }
