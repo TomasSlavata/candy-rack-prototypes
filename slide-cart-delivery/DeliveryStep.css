@@ -48,7 +48,7 @@
   padding: 0 var(--sf-space-4);
   border: var(--sf-space-px) solid var(--sf-color-input-border);
   border-radius: var(--sf-corner-input);
-  background: var(--sf-color-bg);
+  background: var(--sf-color-input-bg);
   color: var(--sf-color-text);
   font: inherit;
   outline: none;
@@ -77,7 +77,8 @@
   padding: 0 calc(var(--sf-space-4) - var(--sf-space-px));
   border-width: var(--sf-space-0-5);
   border-color: var(--sf-color-critical);
-  background: var(--sf-color-critical-bg);
+  /* The error tint over the input's own background (it may be a custom color). */
+  background: linear-gradient(var(--sf-color-critical-bg), var(--sf-color-critical-bg)), var(--sf-color-input-bg);
 }
 
 /* Postal code suggestions: a list under the field, over the content below it.
@@ -103,7 +104,8 @@
   padding: var(--sf-space-1) 0;
   border: var(--sf-space-px) solid var(--sf-color-option-border);
   border-radius: var(--sf-corner-card);
-  background: var(--sf-color-bg);
+  /* The inputs' background (Design › Inputs) over the cart's – it lies over content, so never see-through. */
+  background: linear-gradient(var(--sf-color-input-bg), var(--sf-color-input-bg)), var(--sf-color-bg);
   box-shadow: var(--sf-shadow-popover);
   list-style: none;
 }
@@ -282,7 +284,7 @@
   height: var(--sf-icon-size);
   border: var(--sf-space-px) solid var(--sf-color-input-border);
   border-radius: var(--sf-radius-pill);
-  background: var(--sf-color-bg);
+  background: var(--sf-color-input-bg);
   transition: border-color var(--sf-duration-state) var(--sf-easing-state);
 }
 
@@ -293,8 +295,8 @@
 }
 
 .sf-Radio--checked {
-  border-color: var(--sf-color-primary);
-  background: var(--sf-color-primary);
+  border-color: var(--sf-color-radio);
+  background: var(--sf-color-radio);
 }
 
 .sf-Radio--checked::after {
@@ -305,7 +307,7 @@
   height: var(--sf-space-2);
   margin: auto;
   border-radius: var(--sf-radius-pill);
-  background: var(--sf-color-on-primary);
+  background: var(--sf-color-radio-icon);
 }
 
 /* TEMPORARY – radio "check" (prototype setting): checked shows a white checkmark instead of the dot

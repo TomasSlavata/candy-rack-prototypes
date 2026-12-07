@@ -252,7 +252,7 @@
   padding: var(--sf-space-px);
   border: var(--sf-space-px) solid var(--sf-color-input-border);
   border-radius: var(--sf-corner-input);
-  background: var(--sf-color-bg);
+  background: var(--sf-color-input-bg);
 }
 
 /* Typing the quantity (Active): a 2px dark border – the padding gives up 1px, so the size stays. */

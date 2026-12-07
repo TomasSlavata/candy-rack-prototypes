@@ -38,6 +38,15 @@ export const DEFAULT_SETTINGS = {
   backgroundColor: 'FFFFFF',
   textColor: '282A2C',
   errorColor: 'BE1414',
+  // Design › Inputs: text inputs, selects, the quantity stepper, the postal code suggestions and an unchecked radio
+  // button – no fill of their own, so whatever is behind shows ('transparent', as production today), or their own
+  // color ('custom'). The rest of the components it applies to: TODO.md.
+  inputBackground: 'transparent',
+  inputBackgroundColor: 'FFFFFF',
+  // Design › Checkbox and radio button: a checked one's background and its checkmark (the dot in the "Dot"
+  // radio variant). Also for the Terms and conditions checkbox (not in the prototype).
+  radioColor: '282A2C',
+  radioIconColor: 'FFFFFF',
   cornerRadius: 60, // %, in steps of 20 (Figma "10.0 Corner Radius"); 60 is the look of the Delivery designs
   footerBackground: 'FFFFFF',
   footerDivider: true,

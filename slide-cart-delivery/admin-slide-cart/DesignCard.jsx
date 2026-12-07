@@ -1,4 +1,4 @@
-import { BlockStack, Box, Card, Checkbox, Divider, Link, Text, TextField } from '@shopify/polaris';
+import { BlockStack, Box, Card, Checkbox, ChoiceList, Divider, Link, Text, TextField } from '@shopify/polaris';
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { CART_WIDTH, CORNER_RADIUS } from '../settings.js';
@@ -32,6 +32,42 @@ export function DesignCard({ settings, onChange }) {
             unit="%"
             onChange={set('cornerRadius')}
           />
+        </BlockStack>
+      </Box>
+      <Divider />
+      <Box padding="400">
+        <BlockStack gap="400">
+          {/* Inputs, selects, the quantity stepper, unchecked checkboxes and radio buttons (see TODO.md). */}
+          <Text as="h3" variant="bodyMd" fontWeight="medium">
+            Inputs
+          </Text>
+          <ChoiceList
+            title="Background color"
+            choices={[
+              { label: 'Transparent', value: 'transparent' },
+              { label: 'Custom', value: 'custom' },
+            ]}
+            selected={[settings.inputBackground]}
+            onChange={([value]) => set('inputBackground')(value)}
+          />
+          {settings.inputBackground === 'custom' && (
+            <ColorField
+              label="Custom background color"
+              value={settings.inputBackgroundColor}
+              onChange={set('inputBackgroundColor')}
+            />
+          )}
+        </BlockStack>
+      </Box>
+      <Divider />
+      <Box padding="400">
+        <BlockStack gap="400">
+          {/* Checked checkboxes (e.g. Terms and conditions) and radio buttons (Delivery step). */}
+          <Text as="h3" variant="bodyMd" fontWeight="medium">
+            Checkbox and radio button
+          </Text>
+          <ColorField label="Background color" value={settings.radioColor} onChange={set('radioColor')} />
+          <ColorField label="Checkmark color" value={settings.radioIconColor} onChange={set('radioIconColor')} />
         </BlockStack>
       </Box>
       <Divider />

@@ -17,6 +17,7 @@
   --sf-color-icon-hover: #282a2c; /* also active */
   --sf-color-icon-disabled: rgba(40, 42, 44, 0.2);
   --sf-color-border: rgba(40, 42, 44, 0.13);
+  --sf-color-input-bg: transparent; /* inputs, selects, quantity stepper, unchecked radio – Design › Inputs */
   --sf-color-input-border: rgba(40, 42, 44, 0.4);
   --sf-color-input-border-active: #282a2c;
   --sf-color-stepper-hover: rgba(40, 42, 44, 0.05);
@@ -25,6 +26,9 @@
   --sf-color-primary-hover: #4a4e52; /* also active */
   --sf-color-primary-disabled: rgba(74, 78, 82, 0.3);
   --sf-color-on-primary: #ffffff;
+  /* A checked radio button and its icon (checkmark or dot) – the slide cart Design settings set them. */
+  --sf-color-radio: var(--sf-color-primary);
+  --sf-color-radio-icon: var(--sf-color-on-primary);
   --sf-color-overlay: rgba(0, 0, 0, 0.4);
   --sf-color-option-border: rgba(40, 42, 44, 0.2); /* a choice card that isn't selected (shipping methods) – not in Figma yet */
   --sf-color-bg-subtle: rgba(40, 42, 44, 0.05); /* info box, "Select different shipping method" – not in Figma yet */

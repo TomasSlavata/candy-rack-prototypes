@@ -38,6 +38,17 @@ These have a temporary switch in the prototype until the team picks one:
 
 ## Questions for the dev / product team
 
+- [ ] **Design › Inputs › Background color** – where it applies (Transparent: no fill, whatever is behind shows;
+  Custom: the color). In the prototype: quantity stepper, Country, Postal code, the postal code suggestions
+  (over the cart background when Transparent, as they lie over content) and an unchecked radio button. Not in
+  the prototype, to apply in production too:
+  - discount code input (footer) – today the Footer background color
+  - variant selects (free gift, Cart block and Line item offers) – today hard-coded white
+  - unchecked Terms and conditions checkbox – today hard-coded white
+
+  Not for: shipping method cards, info and error boxes, "Select different shipping method", buttons, offer cards
+  and other surfaces with their own Background color.
+
 - [ ] **Postal code data** – which service gives the suggestions and checks that a code exists; what happens
   with codes the service doesn't know (the prototype treats them as invalid); overlap with browser autofill.
 - [ ] **United States** – ZIP code and state (no sample data, no state field in the prototype).
@@ -71,6 +82,14 @@ them like the nearest existing one (`slide-cart-delivery/design.js`):
 | `--sf-color-option-border` | border of a shipping method card that isn't selected | Text color 20% | `Border/Secondary` |
 | `--sf-color-bg-subtle` | info box, "Select different shipping method" | Text color 5% | `Bg/Thumbnail` |
 | `--sf-color-skeleton` | loading skeleton bars | Text color 10% | `Bg/Tag` |
+
+### New Design settings – no Figma variables yet
+
+| Setting | Prototype token | Default |
+|---|---|---|
+| Inputs › Background color (Transparent / Custom) | `--sf-color-input-bg` | transparent; custom `#FFFFFF` |
+| Checkbox and radio button › Background color | `--sf-color-radio` | `#282A2C` |
+| Checkbox and radio button › Checkmark color | `--sf-color-radio-icon` | `#FFFFFF` |
 
 ### Other values not in Figma yet
 

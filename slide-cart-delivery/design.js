@@ -34,7 +34,15 @@ const withOpacity = (hex, percent) => {
 // Colors from the Design settings, as Figma's variables derive them (Semantic tokens → Primitive tokens).
 // Set on the cart itself: tokens.css computes its colors once for the page, so the derived ones are
 // recomputed here from the merchant's colors.
-function designColors({ backgroundColor: bg, textColor: text, errorColor: error }) {
+function designColors({
+  backgroundColor: bg,
+  textColor: text,
+  errorColor: error,
+  radioColor,
+  radioIconColor,
+  inputBackground,
+  inputBackgroundColor,
+}) {
   return {
     '--sf-color-bg': `#${bg}`, // Bg/Surface-Default = Background/100
     '--sf-color-text': `#${text}`, // Text/Default = Text/100
@@ -50,6 +58,10 @@ function designColors({ backgroundColor: bg, textColor: text, errorColor: error 
     '--sf-color-stepper-active': withOpacity(text, 13), // Stepper/Active
     '--sf-color-critical': `#${error}`, // Text/Critical, Input/Border-Error = Error Message/100
     '--sf-color-critical-bg': withOpacity(error, 5), // Input/Bg-Error = Error Message/5
+    // New settings for the Delivery step – no variables in Figma yet.
+    '--sf-color-radio': `#${radioColor}`,
+    '--sf-color-input-bg': inputBackground === 'custom' ? `#${inputBackgroundColor}` : 'transparent',
+    '--sf-color-radio-icon': `#${radioIconColor}`,
     // TEMPORARY – no variable in Figma yet (new Delivery designs, drafts): derived like their nearest
     // variables until Figma has them (see slide-cart-delivery/TODO.md).
     '--sf-color-option-border': withOpacity(text, 20), // as Border/Secondary
