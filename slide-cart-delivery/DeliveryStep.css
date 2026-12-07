@@ -59,14 +59,14 @@
 .sf-Select select:focus {
   padding: 0 calc(var(--sf-space-4) - var(--sf-space-px));
   border-width: var(--sf-space-0-5);
-  border-color: var(--sf-color-input-border-active);
+  border-color: var(--sf-color-input-border-focus);
 }
 
-/* Hover (Figma "Select" and "Text Input", State=Hover): darker 1px border. Not on a field with an error,
-   and only on devices that hover. */
+/* Hover (Figma "Select" and "Text Input", State=Hover): darker 1px border. Not on a field with an error or one
+   being typed in (its focus border wins), and only on devices that hover. */
 @media (hover: hover) {
-  .sf-TextInput:not(.sf-TextInput--error):hover,
-  .sf-Select select:hover {
+  .sf-TextInput:not(.sf-TextInput--error, :focus):hover,
+  .sf-Select select:not(:focus):hover {
     border-color: var(--sf-color-input-border-active);
   }
 }
@@ -240,7 +240,7 @@
 }
 
 .sf-OptionCard--selected {
-  border-color: var(--sf-color-input-border);
+  border-color: var(--sf-color-option-selected);
 }
 
 /* Variant 1: each card is one method – hovering a card that isn't selected gives it the selected border

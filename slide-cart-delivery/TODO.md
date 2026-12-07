@@ -38,8 +38,9 @@ These have a temporary switch in the prototype until the team picks one:
 
 ## Questions for the dev / product team
 
-- [ ] **Design › Inputs › Background color** – where it applies (Transparent: no fill, whatever is behind shows;
-  Custom: the color). In the prototype: quantity stepper, Country, Postal code, the postal code suggestions
+- [ ] **Design › Inputs › Custom background color** – where it applies (off: no fill, whatever is behind shows;
+  on: the color). On (white) by default – existing merchants with a non-white cart or footer background would get
+  white fields after release; keep it off for them (as production today)? In the prototype: quantity stepper, Country, Postal code, the postal code suggestions
   (over the cart background when Transparent, as they lie over content) and an unchecked radio button. Not in
   the prototype, to apply in production too:
   - discount code input (footer) – today the Footer background color
@@ -87,9 +88,9 @@ them like the nearest existing one (`slide-cart-delivery/design.js`):
 
 | Setting | Prototype token | Default |
 |---|---|---|
-| Inputs › Background color (Transparent / Custom) | `--sf-color-input-bg` | transparent; custom `#FFFFFF` |
-| Checkbox and radio button › Background color | `--sf-color-radio` | `#282A2C` |
-| Checkbox and radio button › Checkmark color | `--sf-color-radio-icon` | `#FFFFFF` |
+| Inputs › Custom background color | `--sf-color-input-bg` | on (default): `#FFFFFF`; off: transparent |
+| Custom accent color | `--sf-color-radio`, `--sf-color-input-border-focus`, `--sf-color-option-selected` | off: Text color (a selected card: Text color 40%); on: `#282A2C` |
+| Checkmark color | `--sf-color-radio-icon` | `#FFFFFF` |
 
 ### Other values not in Figma yet
 

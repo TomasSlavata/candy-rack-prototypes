@@ -259,7 +259,7 @@
 .sf-QuantityStepper:has(.sf-QuantityStepper__value:focus) {
   padding: 0;
   border-width: var(--sf-space-0-5);
-  border-color: var(--sf-color-input-border-active);
+  border-color: var(--sf-color-input-border-focus);
 }
 
 .sf-QuantityStepper__button,

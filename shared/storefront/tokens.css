@@ -20,6 +20,8 @@
   --sf-color-input-bg: transparent; /* inputs, selects, quantity stepper, unchecked radio – Design › Inputs */
   --sf-color-input-border: rgba(40, 42, 44, 0.4);
   --sf-color-input-border-active: #282a2c;
+  --sf-color-input-border-focus: #282a2c; /* typing in a field – the accent (Design › Custom accent color) */
+  --sf-color-option-selected: rgba(40, 42, 44, 0.4); /* border of a selected shipping method card */
   --sf-color-stepper-hover: rgba(40, 42, 44, 0.05);
   --sf-color-stepper-active: rgba(40, 42, 44, 0.13);
   --sf-color-primary: #282a2c;
