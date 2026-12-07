@@ -21,6 +21,7 @@ export const DEFAULT_SETTINGS = {
   bannerText: 'Enter your postal code to see available shipping methods and pickup points.',
   bannerFontSize: 14,
   // Shipping option
+  optionBackground: 'FFFFFF', // the shipping method cards
   methodNameFontSize: 14,
   descriptionFontSize: 14,
   // Change link

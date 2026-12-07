@@ -43,6 +43,7 @@ const SECTIONS = [
   {
     title: 'Shipping option',
     fields: [
+      { key: 'optionBackground', label: 'Background color', type: 'color' },
       { key: 'methodNameFontSize', label: 'Method name font size', type: 'fontSize' },
       { key: 'descriptionFontSize', label: 'Description and price font size', type: 'fontSize' },
     ],

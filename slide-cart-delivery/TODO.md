@@ -91,6 +91,7 @@ them like the nearest existing one (`slide-cart-delivery/design.js`):
 | Inputs › Custom background color | `--sf-color-input-bg` | on (default): `#FFFFFF`; off: transparent |
 | Custom accent color | `--sf-color-radio`, `--sf-color-input-border-focus`, `--sf-color-option-selected` | off: Text color (a selected card: Text color 40%); on: `#282A2C` |
 | Checkmark color | `--sf-color-radio-icon` | `#FFFFFF` |
+| Delivery › Shipping option › Background color | `--sf-color-option-bg` | `#FFFFFF` |
 
 ### Other values not in Figma yet
 

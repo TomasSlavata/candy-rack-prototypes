@@ -236,7 +236,7 @@
   overflow: hidden;
   border: var(--sf-space-px) solid var(--sf-color-option-border);
   border-radius: var(--sf-corner-card);
-  background: var(--sf-color-bg);
+  background: var(--sf-color-option-bg);
 }
 
 .sf-OptionCard--selected {

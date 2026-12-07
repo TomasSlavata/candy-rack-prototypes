@@ -85,6 +85,8 @@ export function designStyle(settings) {
     ...cornerStyle(settings),
     ...designColors(settings),
     '--design-footer-bg': `#${settings.footerBackground}`,
+    // Delivery › Shipping option › Background color.
+    '--sf-color-option-bg': `#${settings.optionBackground}`,
     '--design-footer-divider': settings.footerDivider ? 'var(--sf-color-border)' : 'transparent',
   };
 }
