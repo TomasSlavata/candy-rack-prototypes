@@ -19,11 +19,12 @@ const QUANTITY_DELAY = 500;
 // How long applying a discount code takes – stands in for the request to Shopify (Figma "3.4 Loading").
 const APPLY_DELAY = 800;
 
-// Sample discount codes of the prototypes (Figma "2.8 Storefront – Discounts"): a product discount (10% off each
-// product, shown on the product), an order discount (10% off the order, shown above the total) and free shipping
-// (checked here, confirmed at checkout – it changes no price in the cart).
+// Sample discount codes of the prototypes (Figma "2.8 Storefront – Discounts"): a product discount (10% off the
+// Nike Zoom Fly 5 Premium only, shown on that product), an order discount (10% off the order, shown above the total)
+// and free shipping (no price in the cart changes; the Delivery step's shipping methods are free).
+//   productIds – the products a product discount applies to (item ids)
 export const DISCOUNT_CODES = {
-  P10: { type: 'product', percent: 10 },
+  P10: { type: 'product', percent: 10, productIds: ['zoom-fly'] },
   O10: { type: 'order', percent: 10 },
   FREE: { type: 'shipping' },
 };
@@ -37,7 +38,7 @@ export const DISCOUNT_CODES = {
 export function priceCart(items, codes = []) {
   const productCode = codes.find((code) => DISCOUNT_CODES[code]?.type === 'product');
   const lines = items.map((item) => {
-    if (!productCode) return item;
+    if (!productCode || !DISCOUNT_CODES[productCode].productIds.includes(item.id)) return item;
     const amount = (item.price * item.quantity * DISCOUNT_CODES[productCode].percent) / 100;
     return { ...item, discountedPrice: item.price * item.quantity - amount, productDiscount: { code: productCode, amount } };
   });

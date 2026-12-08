@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { DiscountSection, formatMoney, sizeStyle } from '../shared/storefront/SlideCart.jsx';
+import { DISCOUNT_CODES, DiscountSection, formatMoney, sizeStyle } from '../shared/storefront/SlideCart.jsx';
 import alertIcon from '../shared/storefront/images/alert.svg';
 import chevronDownIcon from '../shared/storefront/images/chevron-down.svg';
 import chevronLeftIcon from '../shared/storefront/images/chevron-left.svg';
@@ -247,7 +247,10 @@ export function DeliveryStep({
   const formatPrice = (amount) => formatMoney(amount, currency);
   const shownState = methodsState ?? (isCompletePostalCode(country, postalCode) ? 'shown' : 'none');
   const showMethods = shownState === 'shown';
-  const selected = methods.find((method) => method.id === selectedId);
+  // A free shipping code (Discount section) makes every method free: its price struck through and "Free".
+  const freeShipping = discounts?.codes.some((code) => DISCOUNT_CODES[code]?.type === 'shipping');
+  const shownMethods = freeShipping ? methods.map((method) => ({ ...method, price: 0, originalPrice: method.price })) : methods;
+  const selected = shownMethods.find((method) => method.id === selectedId);
   // A pickup method counts as chosen only with its point.
   const kept = selected && (!selected.pickupPoints || pickupPoint) ? selected : null;
   // While the methods load for a new code, a kept choice waits in the footer: its old price and the total
@@ -354,7 +357,7 @@ export function DeliveryStep({
             ) : (
               <Methods
                 settings={settings}
-                methods={methods}
+                methods={shownMethods}
                 selectedId={selectedId}
                 pickupPoint={pickupPoint}
                 variant={variant}
@@ -391,7 +394,9 @@ export function DeliveryStep({
             <div className="sf-Delivery__line">
               <span>{settings.shippingTitle}</span>
               {chosen ? (
-                <span className={updating ? 'sf-Delivery__value--updating' : undefined}>{formatPrice(chosen.price)}</span>
+                <span className={updating ? 'sf-Delivery__value--updating' : undefined}>
+                  <ShippingPrice method={chosen} formatPrice={formatPrice} />
+                </span>
               ) : (
                 <span className="sf-Delivery__muted">{settings.shippingValue}</span>
               )}
@@ -550,6 +555,17 @@ export function ChosenShippingMethod({ currency, method, pickupPoint }) {
 
 // One shipping method: radio, name, description and price; a chosen pickup method shows its point under it
 // (pointLayout 'below') or in place of its name and description (pointLayout 'inline').
+// A shipping method's price; with free shipping the price before it struck through and "Free".
+function ShippingPrice({ method, formatPrice }) {
+  if (method.originalPrice === undefined) return formatPrice(method.price);
+  return (
+    <span className="sf-ShippingPrice">
+      <s className="sf-ShippingPrice__before">{formatPrice(method.originalPrice)}</s>
+      <span>Free</span>
+    </span>
+  );
+}
+
 function MethodRow({ method, checked, pickupPoint, pointLayout, settings, formatPrice, onSelect, onChangePickupPoint }) {
   const textId = useId();
   if (pickupPoint && pointLayout === 'inline') {
@@ -576,7 +592,9 @@ function MethodRow({ method, checked, pickupPoint, pointLayout, settings, format
             {settings.changeLinkLabel}
           </button>
         </span>
-        <span className="sf-OptionRow__price">{formatPrice(method.price)}</span>
+        <span className="sf-OptionRow__price">
+          <ShippingPrice method={method} formatPrice={formatPrice} />
+        </span>
       </div>
     );
   }
@@ -588,7 +606,9 @@ function MethodRow({ method, checked, pickupPoint, pointLayout, settings, format
           <span className="sf-OptionRow__name">{method.title}</span>
           {method.description && <span className="sf-OptionRow__description">{method.description}</span>}
         </span>
-        <span className="sf-OptionRow__price">{formatPrice(method.price)}</span>
+        <span className="sf-OptionRow__price">
+          <ShippingPrice method={method} formatPrice={formatPrice} />
+        </span>
       </button>
       {pickupPoint && (
         <>

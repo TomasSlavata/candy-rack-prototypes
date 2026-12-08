@@ -531,6 +531,15 @@
   gap: var(--sf-space-10);
 }
 
+.sf-ShippingPrice {
+  display: inline-flex;
+  gap: var(--sf-space-1);
+}
+
+.sf-ShippingPrice__before {
+  color: var(--sf-color-text-muted);
+}
+
 .sf-Delivery__muted {
   color: var(--sf-color-text-muted);
 }
