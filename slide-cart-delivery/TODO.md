@@ -124,15 +124,20 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 
 ## Admin
 
-- [ ] **Total in the Delivery step** – the step follows the Total section (Show total, Show subtotal and
-  discounts, titles and font sizes); the Shipping row always shows. The Discount section works there too (the
-  same codes as on the cart step), but the Subtotal row shows the cart after its discounts – no order discount
-  codes or savings rows yet. How should they show there?
-- [ ] **Free shipping code in the Delivery step** – FREE makes every shipping method free: the price struck through
-  and "Free" (cards and the Shipping row) – no design yet. Should a free shipping code apply to some methods only
-  (e.g. not pickup points, or up to a rate)? "Free" isn't a setting yet. The checkout stand-in after Checkout still
-  shows the full shipping price.
-
+- [ ] **Discounts in the Delivery step** – tested in Shopify checkout (P10 + O10 + FREE). Done: the free shipping
+  code shows under Shipping once a method is chosen; a method card shows the struck price above "FREE",
+  the summary the struck price and "FREE" side by side (Figma 2.3 Footer), the checkout stand-in after Checkout
+  the struck price above "FREE". To decide
+  (proposals):
+  - order discounts in the summary – prototype setting "Order discounts" (TEMPORARY, `SUBTOTAL_MODE_KEY`):
+    "Code rows" (A) – Subtotal after product discounts, as on the cart step, with a row for each order code under it
+    (Figma 2.3 Footer); "In subtotal" (C) – Subtotal after all discounts, no code rows. Pick one, then remove the
+    other and the switch. Both follow Show subtotal and discounts;
+  - done: a Savings row (product + order + free shipping on the chosen method) above Estimated total, as in the
+    cart, following Show savings – check with the team;
+  - the "FREE" text as a setting (agreed, to be added – where and its label to decide);
+  - a method that's already free keeps the code, shows "FREE" without a struck price (Shopify removes a free shipping
+    code for free in-store pickup). Dev team: does a free shipping code apply to pickup points, any rate limit?
 - [ ] **Texts not in the settings** – "Searching…", "No matching postal codes" (and the fixed text of the
   no-methods state, if built). Should merchants be able to change them?
 - [ ] **Page actions** – production has Preview, More actions and Deactivate; the prototype has

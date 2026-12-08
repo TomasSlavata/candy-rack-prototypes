@@ -533,7 +533,13 @@
 
 .sf-ShippingPrice {
   display: inline-flex;
-  gap: var(--sf-space-1);
+  gap: var(--sf-space-1-5);
+}
+
+.sf-ShippingPrice--stacked {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
 }
 
 .sf-ShippingPrice__before {
@@ -594,4 +600,9 @@
   flex-shrink: 0;
   font-weight: var(--sf-font-weight-semibold);
   white-space: nowrap;
+}
+
+/* The struck price before "FREE" stays regular, as Shopify checkout. */
+.sf-ChosenMethod__price .sf-ShippingPrice__before {
+  font-weight: var(--sf-font-weight-regular);
 }

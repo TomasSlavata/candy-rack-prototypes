@@ -16,6 +16,7 @@ import {
   RADIO_KEY,
   ACCENT_BORDER_KEY,
   SELECTED_BORDER_KEY,
+  SUBTOTAL_MODE_KEY,
   VARIANT_KEY,
 } from '../DeliveryStep.jsx';
 import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode, isExistingPostalCode } from '../postalCode.js';
@@ -86,6 +87,12 @@ const ACCENT_BORDERS = [
   { value: '100', label: '100%' },
 ];
 
+// TEMPORARY: A – a row for each order code under Subtotal, C – Subtotal after all discounts (DeliveryStep).
+const SUBTOTAL_MODES = [
+  { value: 'rows', label: 'Code rows' },
+  { value: 'included', label: 'In subtotal' },
+];
+
 const SELECTED_BORDERS = [
   { value: '1', label: '1px' },
   { value: '1.5', label: '1.5px' },
@@ -121,6 +128,8 @@ function Storefront() {
   const [selectedBorder, setSelectedBorder] = usePersistentState(SELECTED_BORDER_KEY, '1');
   // TEMPORARY: with Custom accent color on, the selected card's border is the accent at 40–100%.
   const [accentBorder, setAccentBorder] = usePersistentState(ACCENT_BORDER_KEY, '100');
+  // TEMPORARY: compares how the Delivery summary shows order discounts.
+  const [subtotalMode, setSubtotalMode] = usePersistentState(SUBTOTAL_MODE_KEY, 'rows');
 
   const [cart, setCart] = useState(INITIAL_CART);
   const [isCartOpen, setCartOpen] = useState(true);
@@ -188,10 +197,11 @@ function Storefront() {
 
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   // Applied discount codes (DISCOUNT_CODES), the same on the cart step and the Delivery step; the Delivery step
-  // gets the cart after them.
+  // gets the cart priced with them.
   const [discountCodes, setDiscountCodes] = useState([]);
   const discounts = { codes: discountCodes, onChange: setDiscountCodes };
-  const subtotal = priceCart(cart, discountCodes).total;
+  const pricing = priceCart(cart, discountCodes);
+  const subtotal = pricing.total;
   const selected = METHODS.find((method) => method.id === selectedId);
   const pickupPoint = selected?.pickupPoints && pickupPoints[selected.id];
 
@@ -430,6 +440,18 @@ function Storefront() {
           </div>
         </div>
         <div className="prototype-bar__ctrl prototype-bar__desktop">
+          <span className="prototype-bar__label" id="prototype-order-discounts">
+            Order discounts
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-order-discounts">
+            {SUBTOTAL_MODES.map(({ value, label }) => (
+              <button key={value} type="button" aria-pressed={subtotalMode === value} onClick={() => setSubtotalMode(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="prototype-bar__ctrl prototype-bar__desktop">
           <span className="prototype-bar__label" id="prototype-selected-border">
             Selected border
           </span>
@@ -482,7 +504,12 @@ function Storefront() {
             {delivery && selected && (
               <section className="store-checkout__section">
                 <h2 className="store-checkout__heading">Shipping method</h2>
-                <ChosenShippingMethod currency={CURRENCY} method={selected} pickupPoint={pickupPoint} />
+                <ChosenShippingMethod
+                  currency={CURRENCY}
+                  method={selected}
+                  pickupPoint={pickupPoint}
+                  discountCodes={discountCodes}
+                />
               </section>
             )}
             <button type="button" className="secondary-button" onClick={openCart}>
@@ -533,7 +560,8 @@ function Storefront() {
                 methodsState={methodsState}
                 settings={settings}
                 currency={CURRENCY}
-                subtotal={subtotal}
+                pricing={pricing}
+                subtotalMode={subtotalMode}
                 discounts={discounts}
                 countries={COUNTRIES}
                 country={country}

@@ -21,25 +21,13 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
   const fontSize = (key) => <FontSizeField label="Font size" value={settings[key]} {...FONT_SIZE} onChange={set(key)} />;
 
   return (
-    // Sections split by full-width dividers, as in production.
+    // Sections split by full-width dividers, as in production; in the order of the rows in the slide cart.
     <Card padding="0">
       <Box padding="400">
         <BlockStack gap="400">
           <Text as="h2" variant="headingSm">
             Total
           </Text>
-          <Checkbox label="Show total" checked={settings.showTotal} onChange={set('showTotal')} />
-          {settings.showTotal && (
-            <>
-              {title('totalTitle', 'Total title')}
-              {fontSize('totalFontSize')}
-            </>
-          )}
-        </BlockStack>
-      </Box>
-      <Divider />
-      <Box padding="400">
-        <BlockStack gap="400">
           <Text as="h3" variant="bodyMd" fontWeight="medium">
             Subtotal and discounts
           </Text>
@@ -63,6 +51,21 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
             <>
               {title('savingsTitle', 'Savings title')}
               {fontSize('savingsFontSize')}
+            </>
+          )}
+        </BlockStack>
+      </Box>
+      <Divider />
+      <Box padding="400">
+        <BlockStack gap="400">
+          <Text as="h3" variant="bodyMd" fontWeight="medium">
+            Total
+          </Text>
+          <Checkbox label="Show total" checked={settings.showTotal} onChange={set('showTotal')} />
+          {settings.showTotal && (
+            <>
+              {title('totalTitle', 'Total title')}
+              {fontSize('totalFontSize')}
             </>
           )}
         </BlockStack>

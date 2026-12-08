@@ -4,6 +4,7 @@ import alertIcon from '../shared/storefront/images/alert.svg';
 import chevronDownIcon from '../shared/storefront/images/chevron-down.svg';
 import chevronLeftIcon from '../shared/storefront/images/chevron-left.svg';
 import closeIcon from '../shared/storefront/images/close.svg';
+import discountIcon from '../shared/storefront/images/discount.svg';
 import infoIcon from '../shared/storefront/images/info.svg';
 import plusIcon from '../shared/storefront/images/plus.svg';
 import spinnerIcon from '../shared/storefront/images/spinner.svg';
@@ -181,8 +182,12 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange, onFocus, 
 //   selectedId   – the chosen method, pickupPoint – the point chosen for it ({ name, address })
 //   continuing   – "Checkout" waits for the methods: a spinner in the button, the step locked
 //   onSecondary  – the secondary checkout button, if the settings show it (CheckoutButtons)
-//   discounts    – { codes, onChange } – the Discount section works (applied codes shared with the cart step);
-//                  `subtotal` is then the cart after its discounts
+//   pricing      – the cart priced with its codes (priceCart in SlideCart.jsx): subtotal, order discounts,
+//                  savings and the total the shipping adds to
+//   discounts    – { codes, onChange } – the Discount section works (applied codes shared with the cart step)
+//   subtotalMode – TEMPORARY, how the summary shows order discounts, until the team picks one:
+//                  'rows' (A) – Subtotal after product discounts (as on the cart step) with a row for each order
+//                  code under it (Figma 2.3 Footer); 'included' (C) – Subtotal after all discounts, no code rows
 //   errors       – { postalCode, method } after "Checkout"; errorKey changes with every press,
 //                  so the error scrolls into view again
 //   variant      – how a chosen method shows: 1 separate cards, all stay visible (Figma 1.4.1.x),
@@ -210,11 +215,15 @@ export const SELECTED_BORDER_KEY = 'slide-cart-delivery:selected-border';
 // '80' or '100' percent (storefront prototype settings, also read by the admin preview). Without the accent it's
 // always the text color at 40%.
 export const ACCENT_BORDER_KEY = 'slide-cart-delivery:accent-border';
+// TEMPORARY: how the Delivery summary shows order discounts, 'rows' or 'included' (storefront prototype settings,
+// also read by the admin preview).
+export const SUBTOTAL_MODE_KEY = 'slide-cart-delivery:subtotal-mode';
 
 export function DeliveryStep({
   settings,
   currency,
-  subtotal,
+  pricing,
+  subtotalMode = 'rows',
   countries,
   country,
   postalCode,
@@ -247,8 +256,8 @@ export function DeliveryStep({
   const formatPrice = (amount) => formatMoney(amount, currency);
   const shownState = methodsState ?? (isCompletePostalCode(country, postalCode) ? 'shown' : 'none');
   const showMethods = shownState === 'shown';
-  // A free shipping code (Discount section) makes every method free: its price struck through and "Free".
-  const freeShipping = discounts?.codes.some((code) => DISCOUNT_CODES[code]?.type === 'shipping');
+  // A free shipping code (Discount section) makes every method free: its price struck through and "FREE".
+  const freeShipping = discounts?.codes.find((code) => DISCOUNT_CODES[code]?.type === 'shipping');
   const shownMethods = freeShipping ? methods.map((method) => ({ ...method, price: 0, originalPrice: method.price })) : methods;
   const selected = shownMethods.find((method) => method.id === selectedId);
   // A pickup method counts as chosen only with its point.
@@ -257,7 +266,11 @@ export function DeliveryStep({
   // stay, greyed out, until the new ones are there (as the cart's total while a quantity changes).
   const updating = shownState === 'loading' && kept !== null;
   const chosen = showMethods || updating ? kept : null;
-  const total = subtotal + (chosen?.price ?? 0);
+  const total = pricing.total + (chosen?.price ?? 0);
+  // Savings: the cart's discounts (product and order) and free shipping on the chosen method.
+  const savings = pricing.savings + (chosen?.originalPrice ? chosen.originalPrice - chosen.price : 0);
+  const orderRows = subtotalMode === 'rows' ? pricing.orderDiscounts : [];
+  const subtotal = subtotalMode === 'rows' ? pricing.subtotal : pricing.total;
   const buttonLabel = settings.buttonLabel.replaceAll(TOTAL_VARIABLE, formatPrice(total));
 
   const postalCodeField = useRef(null);
@@ -382,15 +395,28 @@ export function DeliveryStep({
             <Icon source={plusIcon} />
           </div>
         )}
+        {/* Subtotal (with its order code rows), Shipping (with its code row), Savings and Total, 8px apart;
+            2px inside a group (Figma 2.3 Footer). */}
         <div className="sf-Delivery__summary">
-          <div className="sf-Delivery__lines">
-            {/* The Total section: Subtotal and Total rows shown or hidden, their titles and sizes. */}
-            {settings.showSubtotal !== false && (
-              <div className="sf-Delivery__line" style={sizeStyle(settings.subtotalFontSize)}>
+          {/* The Total section: Subtotal, Savings and Total rows shown or hidden, their titles and sizes. */}
+          {settings.showSubtotal !== false && (
+            <div className="sf-Delivery__lines" style={sizeStyle(settings.subtotalFontSize)}>
+              <div className="sf-Delivery__line">
                 <span>{settings.subtotalTitle}</span>
                 <span>{formatPrice(subtotal)}</span>
               </div>
-            )}
+              {orderRows.map((discount) => (
+                <div key={discount.code} className="sf-Delivery__line">
+                  <span className="sf-SlideCart__code">
+                    <Icon source={discountIcon} />
+                    {discount.code}
+                  </span>
+                  <span>−{formatPrice(discount.amount)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+          <div className="sf-Delivery__lines">
             <div className="sf-Delivery__line">
               <span>{settings.shippingTitle}</span>
               {chosen ? (
@@ -401,7 +427,22 @@ export function DeliveryStep({
                 <span className="sf-Delivery__muted">{settings.shippingValue}</span>
               )}
             </div>
+            {/* The free shipping code under Shipping once a method is chosen (as Shopify checkout). */}
+            {chosen && freeShipping && (
+              <div className="sf-Delivery__line">
+                <span className="sf-SlideCart__code">
+                  <Icon source={discountIcon} />
+                  {freeShipping}
+                </span>
+              </div>
+            )}
           </div>
+          {savings > 0 && settings.showSavings !== false && (
+            <div className="sf-Delivery__line sf-SlideCart__savings" style={sizeStyle(settings.savingsFontSize)}>
+              <span>{settings.savingsTitle}</span>
+              <span className={updating ? 'sf-Delivery__value--updating' : undefined}>{formatPrice(savings)}</span>
+            </div>
+          )}
           {settings.showTotal !== false && (
             <div className="sf-SlideCart__total" style={sizeStyle(settings.totalFontSize)}>
               <span>{settings.totalTitle}</span>
@@ -467,11 +508,11 @@ function MethodError({ boxRef, text }) {
 
 // The shipping methods, as variant 1 or 2 (see DeliveryStep).
 function Methods({ settings, methods, selectedId, pickupPoint, variant, pointLayout, error, formatPrice, onSelect, onChangePickupPoint }) {
-  // Variant 2: with a method chosen, the list collapses to it; "Select different shipping method" clears
-  // the choice, which opens the whole list again with nothing selected.
+  // Variant 2: with a method chosen, the list collapses to it; "Select different shipping method" – or a click
+  // on the chosen method itself – clears the choice, which opens the whole list again with nothing selected.
   const select = (id) => onSelect?.(id);
 
-  const row = (method) => (
+  const row = (method, onClick = () => select(method.id)) => (
     <MethodRow
       key={method.id}
       method={method}
@@ -480,7 +521,7 @@ function Methods({ settings, methods, selectedId, pickupPoint, variant, pointLay
       pointLayout={pointLayout}
       settings={settings}
       formatPrice={formatPrice}
-      onSelect={() => select(method.id)}
+      onSelect={onClick}
       onChangePickupPoint={onChangePickupPoint}
     />
   );
@@ -504,7 +545,7 @@ function Methods({ settings, methods, selectedId, pickupPoint, variant, pointLay
       <div className="sf-Delivery__list" role="radiogroup" aria-label={settings.shippingMethodTitle}>
         {error}
         <div>
-          <div className="sf-OptionCard sf-OptionCard--selected sf-OptionCard--raised">{row(selected)}</div>
+          <div className="sf-OptionCard sf-OptionCard--selected sf-OptionCard--raised">{row(selected, () => select(null))}</div>
           <button type="button" className="sf-SelectDifferent" onClick={() => select(null)}>
             <span>Select different shipping method</span>
             <Icon source={chevronDownIcon} />
@@ -540,13 +581,19 @@ function Divider() {
 // The chosen shipping as Shopify checkout shows it under "Shipping method" – for the demo store's checkout
 // page: one row with the pickup point's name (or the method's name) and the price, in the box of a chosen
 // method on the Delivery step. Not interactive.
-export function ChosenShippingMethod({ currency, method, pickupPoint }) {
+export function ChosenShippingMethod({ currency, method, pickupPoint, discountCodes = [] }) {
+  const formatPrice = (amount) => formatMoney(amount, currency);
+  // A free shipping code: the price struck through above "FREE", as in the Delivery step and Shopify checkout.
+  const free = discountCodes.some((code) => DISCOUNT_CODES[code]?.type === 'shipping');
+  const shown = free ? { ...method, price: 0, originalPrice: method.price } : method;
   return (
     <div className="sf-Delivery sf-ChosenMethod">
       <div className="sf-OptionCard sf-OptionCard--selected">
         <div className="sf-OptionRow">
           <span className="sf-ChosenMethod__name">{pickupPoint ? pickupPoint.name : method.title}</span>
-          <span className="sf-ChosenMethod__price">{formatMoney(method.price, currency)}</span>
+          <span className="sf-ChosenMethod__price">
+            <ShippingPrice method={shown} formatPrice={formatPrice} stacked />
+          </span>
         </div>
       </div>
     </div>
@@ -555,13 +602,14 @@ export function ChosenShippingMethod({ currency, method, pickupPoint }) {
 
 // One shipping method: radio, name, description and price; a chosen pickup method shows its point under it
 // (pointLayout 'below') or in place of its name and description (pointLayout 'inline').
-// A shipping method's price; with free shipping the price before it struck through and "Free".
-function ShippingPrice({ method, formatPrice }) {
+// A shipping method's price; with free shipping the price before it struck through and "FREE" – in a method card
+// one above the other (`stacked`, as Shopify checkout), in the summary side by side.
+function ShippingPrice({ method, formatPrice, stacked = false }) {
   if (method.originalPrice === undefined) return formatPrice(method.price);
   return (
-    <span className="sf-ShippingPrice">
+    <span className={`sf-ShippingPrice${stacked ? ' sf-ShippingPrice--stacked' : ''}`}>
       <s className="sf-ShippingPrice__before">{formatPrice(method.originalPrice)}</s>
-      <span>Free</span>
+      <span>FREE</span>
     </span>
   );
 }
@@ -593,7 +641,7 @@ function MethodRow({ method, checked, pickupPoint, pointLayout, settings, format
           </button>
         </span>
         <span className="sf-OptionRow__price">
-          <ShippingPrice method={method} formatPrice={formatPrice} />
+          <ShippingPrice method={method} formatPrice={formatPrice} stacked />
         </span>
       </div>
     );
@@ -607,7 +655,7 @@ function MethodRow({ method, checked, pickupPoint, pointLayout, settings, format
           {method.description && <span className="sf-OptionRow__description">{method.description}</span>}
         </span>
         <span className="sf-OptionRow__price">
-          <ShippingPrice method={method} formatPrice={formatPrice} />
+          <ShippingPrice method={method} formatPrice={formatPrice} stacked />
         </span>
       </button>
       {pickupPoint && (

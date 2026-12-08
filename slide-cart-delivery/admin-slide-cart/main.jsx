@@ -60,6 +60,7 @@ import {
   POINT_LAYOUT_KEY,
   RADIO_KEY,
   SELECTED_BORDER_KEY,
+  SUBTOTAL_MODE_KEY,
   VARIANT_KEY,
 } from '../DeliveryStep.jsx';
 import { DeliveryCard } from './DeliveryCard.jsx';
@@ -270,6 +271,7 @@ function DeliveryPreview({ settings, header, discounts }) {
   const [pointLayout] = usePersistentState(POINT_LAYOUT_KEY, 'inline');
   const [selectedBorder] = usePersistentState(SELECTED_BORDER_KEY, '1');
   const [accentBorder] = usePersistentState(ACCENT_BORDER_KEY, '100');
+  const [subtotalMode] = usePersistentState(SUBTOTAL_MODE_KEY, 'rows');
 
   const changePostalCode = (value) => {
     setPostalCode(value);
@@ -300,7 +302,8 @@ function DeliveryPreview({ settings, header, discounts }) {
           <DeliveryStep
             settings={settings}
             currency={CURRENCY}
-            subtotal={priceCart(PREVIEW_CART, discounts.codes).total}
+            pricing={priceCart(PREVIEW_CART, discounts.codes)}
+            subtotalMode={subtotalMode}
             discounts={discounts}
             countries={PREVIEW_COUNTRIES}
             country={PREVIEW_COUNTRIES[0]}
