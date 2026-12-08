@@ -148,7 +148,7 @@ function navigationSections(deliveryOn, page, onOpen) {
       items: [
         item('Announcement bar', MegaphoneIcon, { on: false }),
         item('Rewards bar', RewardIcon, { on: false }),
-        item('Custom text', InfoIcon, { on: false }),
+        item('Custom text', InfoIcon, { on: true }),
         item('Terms and conditions', CheckboxIcon, { on: false }),
         item('Delivery', DeliveryIcon, { on: deliveryOn, opens: 'delivery', badge: <Badge tone="info">New</Badge> }),
         item('Custom block (body)', LayoutBlockIcon, { on: false }),

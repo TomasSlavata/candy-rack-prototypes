@@ -342,7 +342,18 @@
   font-weight: var(--sf-font-weight-semibold);
 }
 
-/* Subtotal and the order discount code above the total, the savings under them (Total section). */
+/* Subtotal and the order discount code above the total, the savings under them (Total section) – Figma "Subtotal &
+   Discounts Section": 8px between the rows. */
+.sf-SlideCart__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
+.sf-SlideCart__summary:empty {
+  display: none;
+}
+
 .sf-SlideCart__lines {
   display: flex;
   flex-direction: column;

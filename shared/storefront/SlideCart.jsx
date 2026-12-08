@@ -157,31 +157,36 @@ export function SlideCart({
             <Icon source={plusIcon} />
           </div>
         )}
-        {orderDiscount && totals.showSubtotal !== false && (
-          <div className="sf-SlideCart__lines" style={sizeStyle(totals.subtotalSize)}>
-            <div className="sf-SlideCart__line">
-              <span>{totals.subtotalLabel ?? 'Subtotal'}</span>
-              <span className={valueClass}>{formatPrice(total)}</span>
-            </div>
-            <div className="sf-SlideCart__line">
-              <span className="sf-SlideCart__code">
-                <Icon source={discountIcon} />
-                {orderDiscount.code}
-              </span>
-              <span className={valueClass}>-{formatPrice(orderDiscount.amount)}</span>
-            </div>
-          </div>
-        )}
-        {orderDiscount && totals.showSavings !== false && (
-          <div className="sf-SlideCart__line sf-SlideCart__savings" style={sizeStyle(totals.savingsSize)}>
-            <span>{totals.savingsLabel ?? 'Savings'}</span>
-            <span className={valueClass}>{formatPrice(orderDiscount.amount)}</span>
-          </div>
-        )}
-        {totals.showTotal !== false && (
-          <div className="sf-SlideCart__total" style={sizeStyle(totals.totalSize)}>
-            <span>{totalLabel}</span>
-            <span className={valueClass}>{formatPrice(total - (orderDiscount?.amount ?? 0))}</span>
+        {/* Figma "Subtotal & Discounts Section": 8px between its rows, 2px inside the subtotal and codes. */}
+        {(orderDiscount || totals.showTotal !== false) && (
+          <div className="sf-SlideCart__summary">
+            {orderDiscount && totals.showSubtotal !== false && (
+              <div className="sf-SlideCart__lines" style={sizeStyle(totals.subtotalSize)}>
+                <div className="sf-SlideCart__line">
+                  <span>{totals.subtotalLabel ?? 'Subtotal'}</span>
+                  <span className={valueClass}>{formatPrice(total)}</span>
+                </div>
+                <div className="sf-SlideCart__line">
+                  <span className="sf-SlideCart__code">
+                    <Icon source={discountIcon} />
+                    {orderDiscount.code}
+                  </span>
+                  <span className={valueClass}>−{formatPrice(orderDiscount.amount)}</span>
+                </div>
+              </div>
+            )}
+            {orderDiscount && totals.showSavings !== false && (
+              <div className="sf-SlideCart__line sf-SlideCart__savings" style={sizeStyle(totals.savingsSize)}>
+                <span>{totals.savingsLabel ?? 'Savings'}</span>
+                <span className={valueClass}>{formatPrice(orderDiscount.amount)}</span>
+              </div>
+            )}
+            {totals.showTotal !== false && (
+              <div className="sf-SlideCart__total" style={sizeStyle(totals.totalSize)}>
+                <span>{totalLabel}</span>
+                <span className={valueClass}>{formatPrice(total - (orderDiscount?.amount ?? 0))}</span>
+              </div>
+            )}
           </div>
         )}
         {note && <p className="sf-SlideCart__note">{note}</p>}

@@ -373,11 +373,13 @@ export function DeliveryStep({
         </div>
         <div className="sf-Delivery__summary">
           <div className="sf-Delivery__lines">
-            {/* Titles and sizes from the Total section (Subtotal title, Total title). */}
-            <div className="sf-Delivery__line" style={sizeStyle(settings.subtotalFontSize)}>
-              <span>{settings.subtotalTitle}</span>
-              <span>{formatPrice(subtotal)}</span>
-            </div>
+            {/* The Total section: Subtotal and Total rows shown or hidden, their titles and sizes. */}
+            {settings.showSubtotal !== false && (
+              <div className="sf-Delivery__line" style={sizeStyle(settings.subtotalFontSize)}>
+                <span>{settings.subtotalTitle}</span>
+                <span>{formatPrice(subtotal)}</span>
+              </div>
+            )}
             <div className="sf-Delivery__line">
               <span>{settings.shippingTitle}</span>
               {chosen ? (
@@ -387,10 +389,12 @@ export function DeliveryStep({
               )}
             </div>
           </div>
-          <div className="sf-SlideCart__total" style={sizeStyle(settings.totalFontSize)}>
-            <span>{settings.totalTitle}</span>
-            <span className={updating ? 'sf-Delivery__value--updating' : undefined}>{formatPrice(total)}</span>
-          </div>
+          {settings.showTotal !== false && (
+            <div className="sf-SlideCart__total" style={sizeStyle(settings.totalFontSize)}>
+              <span>{settings.totalTitle}</span>
+              <span className={updating ? 'sf-Delivery__value--updating' : undefined}>{formatPrice(total)}</span>
+            </div>
+          )}
         </div>
         <CheckoutButtons
           settings={settings}
