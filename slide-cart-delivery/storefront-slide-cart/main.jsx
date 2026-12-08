@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { renderStorefront } from '../../shared/storefront/StorefrontShell.jsx';
-import { SlideCart, formatMoney } from '../../shared/storefront/SlideCart.jsx';
+import { SlideCart, formatMoney, priceCart } from '../../shared/storefront/SlideCart.jsx';
 import { usePersistentState, useFeatureSettings } from '../../shared/usePersistentState.js';
 import herschelBackpack from '../../shared/storefront/images/herschel-backpack.png';
 import acgCanwellGlacier from '../../shared/storefront/images/acg-canwell-glacier.webp';
@@ -187,7 +187,11 @@ function Storefront() {
   }, [loadKey]);
 
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  // Applied discount codes (DISCOUNT_CODES), the same on the cart step and the Delivery step; the Delivery step
+  // gets the cart after them.
+  const [discountCodes, setDiscountCodes] = useState([]);
+  const discounts = { codes: discountCodes, onChange: setDiscountCodes };
+  const subtotal = priceCart(cart, discountCodes).total;
   const selected = METHODS.find((method) => method.id === selectedId);
   const pickupPoint = selected?.pickupPoints && pickupPoints[selected.id];
 
@@ -361,6 +365,24 @@ function Storefront() {
             ))}
           </dl>
         </div>
+        {/* The sample discount codes (DISCOUNT_CODES) – any other code is invalid. Desktop only. */}
+        <div className="prototype-bar__ctrl prototype-bar__desktop prototype-bar__hint">
+          <span className="prototype-bar__label">Discount codes</span>
+          <dl className="prototype-bar__codes">
+            <div>
+              <dt>Product</dt>
+              <dd>P10</dd>
+            </div>
+            <div>
+              <dt>Order</dt>
+              <dd>O10</dd>
+            </div>
+            <div>
+              <dt>Shipping</dt>
+              <dd>FREE</dd>
+            </div>
+          </dl>
+        </div>
         <div className="prototype-bar__ctrl">
           <span className="prototype-bar__label" id="prototype-variant">
             Variant
@@ -512,6 +534,7 @@ function Storefront() {
                 settings={settings}
                 currency={CURRENCY}
                 subtotal={subtotal}
+                discounts={discounts}
                 countries={COUNTRIES}
                 country={country}
                 postalCode={postalCode}
@@ -547,6 +570,7 @@ function Storefront() {
                 currency={CURRENCY}
                 totalLabel={settings.totalTitle}
                 totals={cartTotals(settings)}
+                discounts={discounts}
                 showDiscount
                 note={delivery ? 'Shipping is calculated in the next step' : undefined}
                 actions={

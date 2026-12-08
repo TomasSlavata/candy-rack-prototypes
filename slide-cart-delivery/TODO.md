@@ -125,8 +125,9 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 ## Admin
 
 - [ ] **Total in the Delivery step** – the step follows the Total section (Show total, Show subtotal and
-  discounts, titles and font sizes); the Shipping row always shows. Order discounts and savings aren't in the
-  Delivery step yet – how should they show there?
+  discounts, titles and font sizes); the Shipping row always shows. The Discount section works there too (the
+  same codes as on the cart step), but the Subtotal row shows the cart after its discounts – no order discount
+  codes or savings rows yet. How should they show there? And does Free shipping change the shipping price?
 
 - [ ] **Texts not in the settings** – "Searching…", "No matching postal codes" (and the fixed text of the
   no-methods state, if built). Should merchants be able to change them?

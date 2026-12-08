@@ -168,8 +168,8 @@ export function withDefaultTexts(settings, actionsVariant) {
   return filled;
 }
 
-// The Total settings for the cart step (SlideCart `totals`); orderDiscount – { code, amount } if the cart has one.
-export const cartTotals = (settings, orderDiscount) => ({
+// The Total settings for the cart step (SlideCart `totals`).
+export const cartTotals = (settings) => ({
   showTotal: settings.showTotal,
   totalSize: settings.totalFontSize,
   showSubtotal: settings.showSubtotal,
@@ -178,7 +178,6 @@ export const cartTotals = (settings, orderDiscount) => ({
   showSavings: settings.showSavings,
   savingsLabel: settings.savingsTitle,
   savingsSize: settings.savingsFontSize,
-  orderDiscount,
 });
 
 // Design sliders (the cart width range isn't in the design).

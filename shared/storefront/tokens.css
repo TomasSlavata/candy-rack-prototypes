@@ -23,6 +23,7 @@
   --sf-color-input-border-focus: #282a2c; /* typing in a field – the accent (Design › Custom accent color) */
   --sf-color-option-selected: rgba(40, 42, 44, 0.4); /* border of a selected shipping method card */
   --sf-border-half: 0.5px; /* TEMPORARY – added to a 1px border for 1.5px (selected shipping method card) */
+  --sf-color-bg-tag: rgba(40, 42, 44, 0.1); /* Bg/Tag – discount code tags */
   --sf-color-option-bg: #ffffff; /* shipping method cards – Delivery › Shipping option › Background color */
   --sf-color-stepper-hover: rgba(40, 42, 44, 0.05);
   --sf-color-stepper-active: rgba(40, 42, 44, 0.13);
@@ -62,6 +63,7 @@
   --sf-space-1: 4px;
   --sf-space-1-5: 6px;
   --sf-space-2: 8px;
+  --sf-space-2-5: 10px;
   --sf-space-3: 12px;
   --sf-space-3-5: 14px;
   --sf-space-4: 16px;

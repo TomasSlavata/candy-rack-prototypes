@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import cancelIcon from './images/cancel.svg';
 import closeIcon from './images/close.svg';
 import deleteIcon from './images/delete.svg';
 import discountIcon from './images/discount.svg';
@@ -15,6 +16,41 @@ const REMOVE_DELAY = 800;
 // Clicks within this time add up into one change, like a real cart that waits for the shopper to stop clicking.
 const QUANTITY_DELAY = 500;
 
+// How long applying a discount code takes – stands in for the request to Shopify (Figma "3.4 Loading").
+const APPLY_DELAY = 800;
+
+// Sample discount codes of the prototypes (Figma "2.8 Storefront – Discounts"): a product discount (10% off each
+// product, shown on the product), an order discount (10% off the order, shown above the total) and free shipping
+// (checked here, confirmed at checkout – it changes no price in the cart).
+export const DISCOUNT_CODES = {
+  P10: { type: 'product', percent: 10 },
+  O10: { type: 'order', percent: 10 },
+  FREE: { type: 'shipping' },
+};
+
+// The cart's prices with the applied discount codes:
+//   lines          – the items, each with `discountedPrice` and `productDiscount` ({ code, amount }) if it has one
+//   subtotal       – after the product discounts (Figma: the subtotal above the order discount codes)
+//   orderDiscounts – [{ code, amount }], amount off the subtotal
+//   savings        – everything the discounts take off
+//   total          – what's left
+export function priceCart(items, codes = []) {
+  const productCode = codes.find((code) => DISCOUNT_CODES[code]?.type === 'product');
+  const lines = items.map((item) => {
+    if (!productCode) return item;
+    const amount = (item.price * item.quantity * DISCOUNT_CODES[productCode].percent) / 100;
+    return { ...item, discountedPrice: item.price * item.quantity - amount, productDiscount: { code: productCode, amount } };
+  });
+  const before = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const subtotal = lines.reduce((sum, line) => sum + (line.discountedPrice ?? line.price * line.quantity), 0);
+  const orderDiscounts = codes
+    .filter((code) => DISCOUNT_CODES[code]?.type === 'order')
+    .map((code) => ({ code, amount: (subtotal * DISCOUNT_CODES[code].percent) / 100 }));
+  const total = subtotal - orderDiscounts.reduce((sum, discount) => sum + discount.amount, 0);
+  const cents = (amount) => Math.round(amount * 100) / 100;
+  return { lines, subtotal: cents(subtotal), orderDiscounts, savings: cents(before - total), total: cents(total) };
+}
+
 // A merchant's font size (Total section) for a row – its line height follows, as the design's 14/20 and 16/22.
 export const sizeStyle = (size) => (size ? { fontSize: `${size}px`, lineHeight: `${size + 6}px` } : undefined);
 
@@ -30,12 +66,13 @@ function Icon({ source }) {
 //   top          – shown at the top of the cart body, above the products (e.g. a rewards bar)
 //   stickyTop    – `top` stays in place while the products scroll under it
 //   totalLabel   – "Subtotal" (default) or e.g. "Estimated total"
-//   showDiscount – the discount code row above the total (the Discounts section of the slide cart)
+//   showDiscount – the discount code row above the total (the Discounts section of the slide cart), static
+//   discounts    – { codes, onChange } makes it work (DiscountSection): codes applied (DISCOUNT_CODES), the
+//                  prices follow (priceCart) – product discounts on the products, order discounts above the total
 //   totals       – the Total section of the slide cart, all optional:
 //                  { showTotal, totalSize, showSubtotal, subtotalLabel, subtotalSize, showSavings, savingsLabel,
-//                    savingsSize, orderDiscount: { code, amount } }. With an order discount the subtotal (before it)
-//                  and the code show above the total, and the savings (the discount) under them – each if shown.
-//                  Sizes in px (default: the design's sizes).
+//                    savingsSize }. With an order discount the subtotal and the codes show above the total, with any
+//                  discount the savings under them – each if shown. Sizes in px (default: the design's sizes).
 //   note         – a line under the total, e.g. "Shipping is calculated in the next step"
 //   checkoutLabel, onCheckout – the footer button (default "Checkout", does nothing)
 //   actions      – the footer's buttons instead of that one (e.g. a feature's own checkout buttons)
@@ -54,6 +91,7 @@ export function SlideCart({
   stickyTop = false,
   totalLabel = 'Subtotal',
   showDiscount = false,
+  discounts,
   totals = {},
   note,
   checkoutLabel = 'Checkout',
@@ -65,7 +103,7 @@ export function SlideCart({
   onClose,
 }) {
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
-  const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const pricing = priceCart(items, discounts?.codes);
   const formatPrice = (amount) => formatMoney(amount, currency);
   const [removingIds, setRemovingIds] = useState([]);
   // Quantities chosen but not applied yet, by product id, and their timers.
@@ -101,7 +139,7 @@ export function SlideCart({
 
   const updating = removingIds.length > 0 || Object.keys(pendingQuantities).length > 0;
   const valueClass = updating ? 'sf-SlideCart__totalValue--updating' : undefined;
-  const orderDiscount = totals.orderDiscount;
+  const { orderDiscounts } = pricing;
   const className = `sf-SlideCart${fullHeight ? ' sf-SlideCart--fullHeight' : ''}`;
   const closeButton = (
     <button type="button" className="sf-SlideCart__iconButton" aria-label="Close cart" onClick={onClose}>
@@ -134,7 +172,7 @@ export function SlideCart({
         {top && <div className={stickyTop ? 'sf-SlideCart__top sf-SlideCart__top--sticky' : 'sf-SlideCart__top'}>{top}</div>}
 
         <div className="sf-SlideCart__products">
-          {items.map((item, index) => (
+          {pricing.lines.map((item, index) => (
             <div key={item.id} className="sf-SlideCart__product">
               {index > 0 && <hr className="sf-SlideCart__divider" />}
               <ProductCard
@@ -151,40 +189,46 @@ export function SlideCart({
       </div>
 
       <footer className="sf-SlideCart__footer">
-        {showDiscount && (
-          <div className="sf-SlideCart__discount">
-            <span>Discount</span>
-            <Icon source={plusIcon} />
-          </div>
+        {discounts ? (
+          <DiscountSection codes={discounts.codes} onChange={discounts.onChange} />
+        ) : (
+          showDiscount && (
+            <div className="sf-SlideCart__discount">
+              <span>Discount</span>
+              <Icon source={plusIcon} />
+            </div>
+          )
         )}
         {/* Figma "Subtotal & Discounts Section": 8px between its rows, 2px inside the subtotal and codes. */}
-        {(orderDiscount || totals.showTotal !== false) && (
+        {(orderDiscounts.length > 0 || pricing.savings > 0 || totals.showTotal !== false) && (
           <div className="sf-SlideCart__summary">
-            {orderDiscount && totals.showSubtotal !== false && (
+            {orderDiscounts.length > 0 && totals.showSubtotal !== false && (
               <div className="sf-SlideCart__lines" style={sizeStyle(totals.subtotalSize)}>
                 <div className="sf-SlideCart__line">
                   <span>{totals.subtotalLabel ?? 'Subtotal'}</span>
-                  <span className={valueClass}>{formatPrice(total)}</span>
+                  <span className={valueClass}>{formatPrice(pricing.subtotal)}</span>
                 </div>
-                <div className="sf-SlideCart__line">
-                  <span className="sf-SlideCart__code">
-                    <Icon source={discountIcon} />
-                    {orderDiscount.code}
-                  </span>
-                  <span className={valueClass}>−{formatPrice(orderDiscount.amount)}</span>
-                </div>
+                {orderDiscounts.map((discount) => (
+                  <div key={discount.code} className="sf-SlideCart__line">
+                    <span className="sf-SlideCart__code">
+                      <Icon source={discountIcon} />
+                      {discount.code}
+                    </span>
+                    <span className={valueClass}>−{formatPrice(discount.amount)}</span>
+                  </div>
+                ))}
               </div>
             )}
-            {orderDiscount && totals.showSavings !== false && (
+            {pricing.savings > 0 && totals.showSavings !== false && (
               <div className="sf-SlideCart__line sf-SlideCart__savings" style={sizeStyle(totals.savingsSize)}>
                 <span>{totals.savingsLabel ?? 'Savings'}</span>
-                <span className={valueClass}>{formatPrice(orderDiscount.amount)}</span>
+                <span className={valueClass}>{formatPrice(pricing.savings)}</span>
               </div>
             )}
             {totals.showTotal !== false && (
               <div className="sf-SlideCart__total" style={sizeStyle(totals.totalSize)}>
                 <span>{totalLabel}</span>
-                <span className={valueClass}>{formatPrice(total - (orderDiscount?.amount ?? 0))}</span>
+                <span className={valueClass}>{formatPrice(pricing.total)}</span>
               </div>
             )}
           </div>
@@ -210,6 +254,14 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityC
           <div className="sf-ProductCard__name">
             <p className="sf-ProductCard__title">{item.title}</p>
             <p className="sf-ProductCard__variant">{item.variant}</p>
+            {/* A product discount code with its amount (Figma "3.5 Product Discount"). */}
+            {item.productDiscount && (
+              <p className="sf-ProductCard__discount">
+                <Icon source={discountIcon} />
+                <span>{item.productDiscount.code}</span>
+                <span>(−{formatPrice(item.productDiscount.amount)})</span>
+              </p>
+            )}
           </div>
           {removing ? (
             // Icon button "Loading" state – stays at full opacity while the rest of the card fades.
@@ -225,10 +277,117 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityC
         <div className="sf-ProductCard__bottom">
           <QuantityStepper quantity={pendingQuantity ?? item.quantity} label={item.title} onChange={onQuantityChange} />
           <p className={`sf-ProductCard__price${updating ? ' sf-ProductCard__price--updating' : ''}`}>
-            {formatPrice(item.price * item.quantity)}
+            {item.discountedPrice !== undefined && (
+              <s className="sf-ProductCard__compareAt">{formatPrice(item.price * item.quantity)}</s>
+            )}
+            <span>{formatPrice(item.discountedPrice ?? item.price * item.quantity)}</span>
           </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+// Discount section of the cart footer (Figma "2.8 Storefront – Discounts"): an accordion – collapsed by default –
+// with a discount code field, Apply and a tag for each applied code (× removes it). Apply waits APPLY_DELAY with a
+// spinner; an unknown or already applied code shows an error under the field until it's edited.
+//   codes    – the applied codes (DISCOUNT_CODES)
+//   onChange – the new list of codes
+export function DiscountSection({ codes = [], onChange }) {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState('');
+  const [applying, setApplying] = useState(false);
+  const [error, setError] = useState(false);
+  const timer = useRef();
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const inputId = useId();
+
+  const apply = () => {
+    const code = value.trim().toUpperCase();
+    if (!code || applying) return;
+    setApplying(true);
+    timer.current = setTimeout(() => {
+      setApplying(false);
+      if (DISCOUNT_CODES[code] && !codes.includes(code)) {
+        onChange([...codes, code]);
+        setValue('');
+      } else {
+        setError(true);
+      }
+    }, APPLY_DELAY);
+  };
+
+  return (
+    <div className="sf-DiscountSection">
+      <button type="button" className="sf-DiscountSection__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>Discount</span>
+        {open ? <span className="sf-DiscountSection__minus" aria-hidden="true" /> : <Icon source={plusIcon} />}
+      </button>
+      {open && (
+        <>
+          <form
+            className="sf-DiscountSection__form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              apply();
+            }}
+          >
+            <div className="sf-DiscountSection__field">
+              <input
+                id={inputId}
+                className={`sf-TextInput${error ? ' sf-TextInput--error' : ''}`}
+                placeholder="Discount code"
+                aria-label="Discount code"
+                aria-invalid={error}
+                aria-describedby={error ? `${inputId}-error` : undefined}
+                value={value}
+                autoComplete="off"
+                onChange={(event) => {
+                  setValue(event.target.value);
+                  setError(false);
+                }}
+              />
+              {error && (
+                <p id={`${inputId}-error`} className="sf-Field__error">
+                  Enter a valid discount code
+                </p>
+              )}
+            </div>
+            <button
+              type="submit"
+              className={`sf-PrimaryButton sf-DiscountSection__apply${applying ? ' sf-DiscountSection__apply--loading' : ''}`}
+              aria-busy={applying}
+            >
+              <span className="sf-DiscountSection__applyLabel">Apply</span>
+              {applying && (
+                <span className="sf-DiscountSection__spinner">
+                  <Icon source={spinnerIcon} />
+                </span>
+              )}
+            </button>
+          </form>
+          {codes.length > 0 && (
+            <ul className="sf-DiscountSection__tags">
+              {codes.map((code) => (
+                <li key={code} className="sf-DiscountTag">
+                  <span className="sf-DiscountTag__code">
+                    <Icon source={discountIcon} />
+                    {code}
+                  </span>
+                  <button
+                    type="button"
+                    className="sf-DiscountTag__remove"
+                    aria-label={`Remove ${code}`}
+                    onClick={() => onChange(codes.filter((applied) => applied !== code))}
+                  >
+                    <Icon source={cancelIcon} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
     </div>
   );
 }

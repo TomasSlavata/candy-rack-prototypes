@@ -69,7 +69,7 @@ import { CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { designStyle } from '../design.js';
-import { SlideCart, formatMoney } from '../../shared/storefront/SlideCart.jsx';
+import { SlideCart, formatMoney, priceCart } from '../../shared/storefront/SlideCart.jsx';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 
 // Page layout from Figma "4.0 Responsive Layout" (same as the rewards bar prototype):
@@ -83,7 +83,6 @@ const APP_MAX_WIDTH = '1404px';
 
 // Sample data of the preview (Figma 37.1): a US address with two methods, the pickup point is picked
 // without the pickup point app.
-const PREVIEW_SUBTOTAL = 100;
 const PREVIEW_COUNTRIES = ['United States'];
 const PREVIEW_POSTAL_CODE = '12345';
 // Names and prices only: descriptions come from the merchant's shipping settings and not every method has one.
@@ -258,7 +257,8 @@ function PreviewFrame({ header, children }) {
 // Interactive preview of the Delivery step with the edited settings (before they're saved) – the same
 // component the storefront shows. Starts in Figma state 1.3.1; edits to the settings keep its state.
 // Back, Change, close and "Checkout" after a valid choice do nothing.
-function DeliveryPreview({ settings, header }) {
+// discounts – { codes, onChange }: the applied discount codes, shared with the cart preview.
+function DeliveryPreview({ settings, header, discounts }) {
   const { lgUp } = useBreakpoints();
   const [postalCode, setPostalCode] = useState(PREVIEW_POSTAL_CODE);
   const [selectedId, setSelectedId] = useState(null);
@@ -300,7 +300,8 @@ function DeliveryPreview({ settings, header }) {
           <DeliveryStep
             settings={settings}
             currency={CURRENCY}
-            subtotal={PREVIEW_SUBTOTAL}
+            subtotal={priceCart(PREVIEW_CART, discounts.codes).total}
+            discounts={discounts}
             countries={PREVIEW_COUNTRIES}
             country={PREVIEW_COUNTRIES[0]}
             postalCode={postalCode}
@@ -334,9 +335,10 @@ const PREVIEW_CART = [
   { id: 'zoom-fly', title: 'Nike Zoom Fly 5 Premium', variant: '44 / White', price: 100, quantity: 1, image: nikeZoomFly },
 ];
 
-function CartPreview({ settings, header, orderDiscount = false }) {
+// discounts – { codes, onChange }: the applied discount codes, shared with the Delivery step preview.
+function CartPreview({ settings, header, discounts }) {
   const { lgUp } = useBreakpoints();
-  const total = PREVIEW_CART.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const total = priceCart(PREVIEW_CART, discounts.codes).total;
   return (
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
       <PreviewFrame header={header}>
@@ -346,7 +348,8 @@ function CartPreview({ settings, header, orderDiscount = false }) {
             currency={CURRENCY}
             totalLabel={settings.totalTitle}
             showDiscount
-            totals={cartTotals(settings, orderDiscount ? { code: 'ORDER10', amount: total * 0.1 } : undefined)}
+            totals={cartTotals(settings)}
+            discounts={discounts}
             note={settings.enabled ? 'Shipping is calculated in the next step' : undefined}
             actions={
               <CheckoutButtons
@@ -380,8 +383,13 @@ function SlideCartSettings() {
   // focusing a label field (the step that shows that button).
   const twoSteps = page === 'checkoutButtons' && settings.enabled && actionsVariant === 'separate';
   const [previewStep, setPreviewStep] = useState('cart');
-  // Total: "Show order discount in preview" – the preview cart gets a 10% order discount (not a setting).
-  const [previewDiscount, setPreviewDiscount] = useState(false);
+  // Discount codes applied in the previews (not a setting). Total's "Show order discount in preview" adds or
+  // removes the O10 order discount.
+  const [previewCodes, setPreviewCodes] = useState([]);
+  const previewDiscounts = { codes: previewCodes, onChange: setPreviewCodes };
+  const previewDiscount = previewCodes.includes('O10');
+  const setPreviewDiscount = (on) =>
+    setPreviewCodes((codes) => (on ? [...codes.filter((code) => code !== 'O10'), 'O10'] : codes.filter((code) => code !== 'O10')));
   const stepSwitch = twoSteps && (
     <Box padding="200">
       <InlineStack align="center">
@@ -461,9 +469,9 @@ function SlideCartSettings() {
 
                 {/* Empty texts show their defaults, as in production. */}
                 {page === 'delivery' || (twoSteps && previewStep === 'delivery') ? (
-                  <DeliveryPreview settings={preview} header={stepSwitch} />
+                  <DeliveryPreview settings={preview} header={stepSwitch} discounts={previewDiscounts} />
                 ) : (
-                  <CartPreview settings={preview} header={stepSwitch} orderDiscount={page === 'total' && previewDiscount} />
+                  <CartPreview settings={preview} header={stepSwitch} discounts={previewDiscounts} />
                 )}
               </InlineGrid>
             </Box>

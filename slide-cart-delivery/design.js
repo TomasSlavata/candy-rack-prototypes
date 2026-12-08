@@ -71,6 +71,7 @@ function designColors({
     '--sf-color-option-selected': customAccent ? accent : withOpacity(text, 40), // as Input/Border-Default
     '--sf-color-bg-subtle': withOpacity(text, 5), // as Bg/Thumbnail
     '--sf-color-skeleton': withOpacity(text, 10), // as Bg/Tag
+    '--sf-color-bg-tag': withOpacity(text, 10), // Bg/Tag
   };
 }
 

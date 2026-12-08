@@ -212,6 +212,25 @@
   white-space: nowrap;
 }
 
+/* A product discount: the code and amount under the variant, the price before it struck through above the price. */
+.sf-ProductCard__discount {
+  color: var(--sf-color-text-muted);
+}
+
+.sf-ProductCard__discount .sf-Icon {
+  color: var(--sf-color-icon);
+}
+
+.sf-ProductCard__price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.sf-ProductCard__compareAt {
+  color: var(--sf-color-text-muted);
+}
+
 /* While its new quantity is being applied, the old price waits greyed out (like the total). */
 .sf-ProductCard__price--updating {
   color: var(--sf-color-text-disabled);
@@ -311,6 +330,190 @@
   font: inherit;
   text-align: center;
   outline: none;
+}
+
+.sf-Field__error {
+  color: var(--sf-color-critical);
+}
+
+/* Text input (Figma "Text Input") – Delivery step fields, discount code. */
+.sf-TextInput {
+  width: 100%;
+  height: var(--sf-input-height);
+  padding: 0 var(--sf-space-4);
+  border: var(--sf-space-px) solid var(--sf-color-input-border);
+  border-radius: var(--sf-corner-input);
+  background: var(--sf-color-input-bg);
+  color: var(--sf-color-text);
+  font: inherit;
+  outline: none;
+}
+
+.sf-TextInput::placeholder {
+  color: var(--sf-color-text-muted);
+}
+
+/* Typing (Active): a 2px border, the padding gives up 1px so the text doesn't move (like the stepper). */
+.sf-TextInput:focus {
+  padding: 0 calc(var(--sf-space-4) - var(--sf-space-px));
+  border-width: var(--sf-space-0-5);
+  border-color: var(--sf-color-input-border-focus);
+}
+
+/* Hover: darker 1px border. Not on a field with an error or one being typed in, only on devices that hover. */
+@media (hover: hover) {
+  .sf-TextInput:not(.sf-TextInput--error, :focus):hover {
+    border-color: var(--sf-color-input-border-active);
+  }
+}
+
+/* Error: 2px red border, light red fill over the input's own background (it may be a custom color). */
+.sf-TextInput--error,
+.sf-TextInput--error:focus {
+  padding: 0 calc(var(--sf-space-4) - var(--sf-space-px));
+  border-width: var(--sf-space-0-5);
+  border-color: var(--sf-color-critical);
+  background: linear-gradient(var(--sf-color-critical-bg), var(--sf-color-critical-bg)), var(--sf-color-input-bg);
+}
+
+/* ——— Discount section (Figma "2.8 Storefront – Discounts") ——— */
+
+.sf-DiscountSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-3);
+}
+
+.sf-DiscountSection__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-4);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--sf-color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sf-DiscountSection__toggle .sf-Icon {
+  color: var(--sf-color-icon);
+}
+
+/* Figma "Minus": a 10 × 1.5px bar in a 20px icon. */
+.sf-DiscountSection__minus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sf-icon-size);
+  height: var(--sf-icon-size);
+}
+
+.sf-DiscountSection__minus::before {
+  content: '';
+  width: calc(var(--sf-icon-size) / 2);
+  height: 1.5px;
+  border-radius: var(--sf-space-px);
+  background: var(--sf-color-icon);
+}
+
+.sf-DiscountSection__form {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sf-space-2);
+}
+
+.sf-DiscountSection__field {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sf-space-1);
+  min-width: 0;
+}
+
+/* Apply (Figma "Button", medium): 40px high, 14px semibold. Loading: disabled color, a spinner over the
+   hidden label so the width stays. Over the large primary button's rules (.sf-SlideCart .sf-PrimaryButton). */
+.sf-SlideCart .sf-PrimaryButton.sf-DiscountSection__apply {
+  position: relative;
+  flex-shrink: 0;
+  height: var(--sf-input-height);
+  padding: 0 var(--sf-space-5);
+  font-size: var(--sf-font-size-md);
+  line-height: var(--sf-line-height-md);
+}
+
+.sf-SlideCart .sf-PrimaryButton.sf-DiscountSection__apply--loading,
+.sf-SlideCart .sf-PrimaryButton.sf-DiscountSection__apply--loading:hover {
+  background: var(--sf-color-primary-disabled);
+  cursor: default;
+}
+
+.sf-DiscountSection__apply--loading .sf-DiscountSection__applyLabel {
+  visibility: hidden;
+}
+
+.sf-DiscountSection__spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sf-DiscountSection__spinner .sf-Icon {
+  animation: sf-spin var(--sf-duration-spin) linear infinite;
+}
+
+.sf-DiscountSection__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sf-space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Tag (Figma "Tag"): the code with its icon and a remove button. */
+.sf-DiscountTag {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-1);
+  max-width: 100%;
+  padding: var(--sf-space-1-5) var(--sf-space-2) var(--sf-space-1-5) var(--sf-space-2-5);
+  border-radius: var(--sf-corner-tag);
+  background: var(--sf-color-bg-tag);
+}
+
+.sf-DiscountTag__code,
+.sf-ProductCard__discount,
+.sf-SlideCart__code {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-0-5);
+  min-width: 0;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.sf-DiscountTag__code .sf-Icon {
+  color: var(--sf-color-icon);
+}
+
+.sf-DiscountTag__remove {
+  display: flex;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--sf-color-icon);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .sf-DiscountTag__remove:hover {
+    color: var(--sf-color-icon-hover);
+  }
 }
 
 /* ——— Footer ——— */

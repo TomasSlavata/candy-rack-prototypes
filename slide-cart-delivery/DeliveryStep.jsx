@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { formatMoney, sizeStyle } from '../shared/storefront/SlideCart.jsx';
+import { DiscountSection, formatMoney, sizeStyle } from '../shared/storefront/SlideCart.jsx';
 import alertIcon from '../shared/storefront/images/alert.svg';
 import chevronDownIcon from '../shared/storefront/images/chevron-down.svg';
 import chevronLeftIcon from '../shared/storefront/images/chevron-left.svg';
@@ -181,6 +181,8 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange, onFocus, 
 //   selectedId   – the chosen method, pickupPoint – the point chosen for it ({ name, address })
 //   continuing   – "Checkout" waits for the methods: a spinner in the button, the step locked
 //   onSecondary  – the secondary checkout button, if the settings show it (CheckoutButtons)
+//   discounts    – { codes, onChange } – the Discount section works (applied codes shared with the cart step);
+//                  `subtotal` is then the cart after its discounts
 //   errors       – { postalCode, method } after "Checkout"; errorKey changes with every press,
 //                  so the error scrolls into view again
 //   variant      – how a chosen method shows: 1 separate cards, all stay visible (Figma 1.4.1.x),
@@ -240,6 +242,7 @@ export function DeliveryStep({
   onClose,
   onContinue,
   onSecondary,
+  discounts,
 }) {
   const formatPrice = (amount) => formatMoney(amount, currency);
   const shownState = methodsState ?? (isCompletePostalCode(country, postalCode) ? 'shown' : 'none');
@@ -367,10 +370,15 @@ export function DeliveryStep({
       </div>
 
       <footer className="sf-SlideCart__footer">
-        <div className="sf-SlideCart__discount">
-          <span>Discount</span>
-          <Icon source={plusIcon} />
-        </div>
+        {/* The cart's Discount section – the same applied codes as on the cart step. */}
+        {discounts ? (
+          <DiscountSection codes={discounts.codes} onChange={discounts.onChange} />
+        ) : (
+          <div className="sf-SlideCart__discount">
+            <span>Discount</span>
+            <Icon source={plusIcon} />
+          </div>
+        )}
         <div className="sf-Delivery__summary">
           <div className="sf-Delivery__lines">
             {/* The Total section: Subtotal and Total rows shown or hidden, their titles and sizes. */}
