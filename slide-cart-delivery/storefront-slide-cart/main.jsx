@@ -6,7 +6,15 @@ import herschelBackpack from '../../shared/storefront/images/herschel-backpack.p
 import acgCanwellGlacier from '../../shared/storefront/images/acg-canwell-glacier.webp';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import spinnerIcon from '../../shared/storefront/images/spinner.svg';
-import { ACTIONS_VARIANT_KEY, CURRENCY, DEFAULT_SETTINGS, TOTAL_VARIABLE, cartTotals, withDefaultTexts } from '../settings.js';
+import {
+  ACTIONS_VARIANT_DEFAULT,
+  ACTIONS_VARIANT_KEY,
+  CURRENCY,
+  DEFAULT_SETTINGS,
+  TOTAL_VARIABLE,
+  cartTotals,
+  withDefaultTexts,
+} from '../settings.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { cornerStyle, designStyle } from '../design.js';
 import {
@@ -114,7 +122,7 @@ function Storefront() {
   const [savedSettings] = useFeatureSettings(DEFAULT_SETTINGS);
   // Empty texts show their defaults, as in production.
   // TEMPORARY: the Button action variant picked in the admin prototype settings (labels, secondary button).
-  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
+  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
   const settings = withDefaultTexts(savedSettings, actionsVariant);
   // TEMPORARY: compares the two ways a chosen method can show, until the team picks one.
   const [variant, setVariant] = usePersistentState(VARIANT_KEY, 2);

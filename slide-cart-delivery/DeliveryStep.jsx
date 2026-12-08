@@ -421,7 +421,7 @@ export function DeliveryStep({
               <span>{settings.shippingTitle}</span>
               {chosen ? (
                 <span className={updating ? 'sf-Delivery__value--updating' : undefined}>
-                  <ShippingPrice method={chosen} formatPrice={formatPrice} />
+                  <ShippingPrice method={chosen} formatPrice={formatPrice} freeLabel={settings.freeShippingValue} />
                 </span>
               ) : (
                 <span className="sf-Delivery__muted">{settings.shippingValue}</span>
@@ -602,14 +602,15 @@ export function ChosenShippingMethod({ currency, method, pickupPoint, discountCo
 
 // One shipping method: radio, name, description and price; a chosen pickup method shows its point under it
 // (pointLayout 'below') or in place of its name and description (pointLayout 'inline').
-// A shipping method's price; with free shipping the price before it struck through and "FREE" – in a method card
-// one above the other (`stacked`, as Shopify checkout), in the summary side by side.
-function ShippingPrice({ method, formatPrice, stacked = false }) {
+// A shipping method's price; with free shipping the price before it struck through and `freeLabel` (Delivery ›
+// Total › Free shipping value; Shopify's "FREE" in the checkout stand-in) – in a method card one above the other
+// (`stacked`, as Shopify checkout), in the summary side by side.
+function ShippingPrice({ method, formatPrice, stacked = false, freeLabel = 'FREE' }) {
   if (method.originalPrice === undefined) return formatPrice(method.price);
   return (
     <span className={`sf-ShippingPrice${stacked ? ' sf-ShippingPrice--stacked' : ''}`}>
       <s className="sf-ShippingPrice__before">{formatPrice(method.originalPrice)}</s>
-      <span>FREE</span>
+      <span>{freeLabel}</span>
     </span>
   );
 }
@@ -641,7 +642,7 @@ function MethodRow({ method, checked, pickupPoint, pointLayout, settings, format
           </button>
         </span>
         <span className="sf-OptionRow__price">
-          <ShippingPrice method={method} formatPrice={formatPrice} stacked />
+          <ShippingPrice method={method} formatPrice={formatPrice} stacked freeLabel={settings.freeShippingValue} />
         </span>
       </div>
     );
@@ -655,7 +656,7 @@ function MethodRow({ method, checked, pickupPoint, pointLayout, settings, format
           {method.description && <span className="sf-OptionRow__description">{method.description}</span>}
         </span>
         <span className="sf-OptionRow__price">
-          <ShippingPrice method={method} formatPrice={formatPrice} stacked />
+          <ShippingPrice method={method} formatPrice={formatPrice} stacked freeLabel={settings.freeShippingValue} />
         </span>
       </button>
       {pickupPoint && (

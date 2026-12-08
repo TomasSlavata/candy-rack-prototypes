@@ -31,6 +31,8 @@ export const DEFAULT_SETTINGS = {
   // Total
   shippingTitle: 'Shipping',
   shippingValue: 'Not selected',
+  // In place of a shipping price that a free shipping code takes off (method cards and the summary)
+  freeShippingValue: 'FREE',
   // Primary button of the Delivery step (its look comes from Checkout buttons)
   buttonLabel: 'Checkout',
 
@@ -115,6 +117,7 @@ export const MAX_LENGTH = {
   changeLinkLabel: 30,
   shippingTitle: 30,
   shippingValue: 30,
+  freeShippingValue: 20,
   buttonLabel: 30,
   checkoutButtonLabel: 30,
   deliveryButtonLabel: 30,
@@ -134,11 +137,25 @@ export const MAX_LENGTH = {
 //                   Delivery on shows on the Delivery step; the cart step gets its own "Continue to delivery"
 //                   button. Both labels are in Checkout buttons, both share the primary button's look.
 export const ACTIONS_VARIANT_KEY = 'slide-cart-delivery:actions-variant';
+// The variant a new tester of the prototype starts with – first in the list.
+export const ACTIONS_VARIANT_DEFAULT = 'separate';
 export const ACTIONS_VARIANTS = [
+  { label: 'Separate buttons', value: 'separate' },
   { label: 'Single radio button', value: 'radio' },
   { label: 'All actions', value: 'allDisabled' },
   { label: 'No Button action', value: 'noAction' },
-  { label: 'Separate buttons', value: 'separate' },
+];
+
+// TEMPORARY – not part of the design: where the admin keeps the Shipping row's texts (Shipping title, Shipping
+// value, Free shipping value), picked in the admin navigation, until the team picks one:
+//   delivery – A: Delivery › Total section
+//   total    – B: the Total page, a Shipping block between Subtotal and discounts and Savings (the rows' order)
+export const SHIPPING_SETTINGS_KEY = 'slide-cart-delivery:shipping-settings';
+// The variant a new tester of the prototype starts with – first in the list.
+export const SHIPPING_SETTINGS_DEFAULT = 'total';
+export const SHIPPING_SETTINGS_VARIANTS = [
+  { label: 'In Total', value: 'total' },
+  { label: 'In Delivery', value: 'delivery' },
 ];
 
 // The checkout button label default. In the first three variants it's the cart step's button and follows

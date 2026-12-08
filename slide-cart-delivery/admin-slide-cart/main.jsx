@@ -47,7 +47,11 @@ import { useFeatureSettings } from '../../shared/usePersistentState.js';
 import appIcon from '../../shared/admin/candy-rack-icon.png';
 import {
   ACTIONS_VARIANTS,
+  ACTIONS_VARIANT_DEFAULT,
   ACTIONS_VARIANT_KEY,
+  SHIPPING_SETTINGS_DEFAULT,
+  SHIPPING_SETTINGS_KEY,
+  SHIPPING_SETTINGS_VARIANTS,
   CURRENCY,
   DEFAULT_SETTINGS,
   TOTAL_VARIABLE,
@@ -380,11 +384,16 @@ function SlideCartSettings() {
   const isDirty = JSON.stringify(settings) !== JSON.stringify(saved);
   const [toast, setToast] = useState(null);
   // TEMPORARY: Button action variant (settings.js), picked in the admin navigation.
-  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
+  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
   const preview = withDefaultTexts(settings, actionsVariant);
   // "Separate buttons" with Delivery on: Checkout buttons previews both steps – picked above the preview, or by
   // focusing a label field (the step that shows that button).
-  const twoSteps = page === 'checkoutButtons' && settings.enabled && actionsVariant === 'separate';
+  // TEMPORARY: Shipping settings variant "In Total" (settings.js): Total previews both steps too – the Delivery step
+  // for the Shipping block, picked above the preview or by focusing a field.
+  const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
+  const twoSteps =
+    (page === 'checkoutButtons' && settings.enabled && actionsVariant === 'separate') ||
+    (page === 'total' && settings.enabled && shippingSettings === 'total');
   const [previewStep, setPreviewStep] = useState('cart');
   // Discount codes applied in the previews (not a setting). Total's "Show order discount in preview" adds or
   // removes the O10 order discount.
@@ -423,7 +432,7 @@ function SlideCartSettings() {
   return (
     <>
       {prototypeSlot &&
-        (page === 'checkoutButtons' || page === 'delivery') &&
+        (page === 'checkoutButtons' || page === 'delivery' || page === 'total') &&
         createPortal(<PrototypeSettings />, prototypeSlot)}
 
       <SaveBar open={isDirty} onSave={saveSettings} onDiscard={() => setSettings(saved)} />
@@ -467,6 +476,7 @@ function SlideCartSettings() {
                     onChange={setSettings}
                     previewDiscount={previewDiscount}
                     onPreviewDiscountChange={setPreviewDiscount}
+                    onPreviewStep={setPreviewStep}
                   />
                 )}
 
@@ -490,15 +500,25 @@ function SlideCartSettings() {
 
 // TEMPORARY – not part of the design: prototype settings in the (otherwise empty) admin navigation, to compare
 // variants. Not shown below 768px, where Polaris hides the navigation.
-// Shown on the Checkout buttons and Delivery pages (where it changes something; Delivery: its Primary button
-// section and turning it on in "Separate buttons") – SlideCartSettings renders it into the navigation's slot.
+// Shown on the Checkout buttons, Delivery and Total pages (where it changes something; Delivery: its Primary button
+// section, turning it on in "Separate buttons" and its Total section; Total: the Shipping block) –
+// SlideCartSettings renders it into the navigation's slot.
 const PROTOTYPE_SLOT_ID = 'prototype-navigation';
 
 function PrototypeSettings() {
-  const [actionsVariant, setActionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
+  const [actionsVariant, setActionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
+  const [shippingSettings, setShippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
   return (
     <Box padding="400">
-      <Select label="Button action variant" options={ACTIONS_VARIANTS} value={actionsVariant} onChange={setActionsVariant} />
+      <BlockStack gap="400">
+        <Select label="Button action variant" options={ACTIONS_VARIANTS} value={actionsVariant} onChange={setActionsVariant} />
+        <Select
+          label="Shipping settings"
+          options={SHIPPING_SETTINGS_VARIANTS}
+          value={shippingSettings}
+          onChange={setShippingSettings}
+        />
+      </BlockStack>
     </Box>
   );
 }

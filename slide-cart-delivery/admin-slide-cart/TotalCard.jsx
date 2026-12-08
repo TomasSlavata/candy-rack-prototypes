@@ -1,12 +1,20 @@
 import { BlockStack, Box, Card, Checkbox, Divider, Text, TextField } from '@shopify/polaris';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
-import { DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH } from '../settings.js';
+import { usePersistentState } from '../../shared/usePersistentState.js';
+import { DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH, SHIPPING_SETTINGS_DEFAULT, SHIPPING_SETTINGS_KEY } from '../settings.js';
+import { Field, SHIPPING_FIELDS } from './DeliveryCard.jsx';
 
 // Total section of the slide cart settings (as in production slide-cart-settings?tab=total), changed: the section
 // is no longer turned on and off as a whole – the total can be shown or hidden like the subtotal and the savings.
 //   previewDiscount, onPreviewDiscountChange – "Show order discount in preview" (not a setting, as in production)
-export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscountChange }) {
+//   onPreviewStep('cart' | 'delivery') – a field got focus: the preview shows the step with its row (Shipping:
+//   the Delivery step, the others: the cart step)
+export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscountChange, onPreviewStep = () => {} }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
+  // TEMPORARY: Shipping settings variant "In Total" (settings.js) – the Shipping row's texts are here, with Delivery on.
+  const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
+  const showShipping = shippingSettings === 'total' && settings.enabled;
+  const showCart = () => onPreviewStep('cart');
   const title = (key, label) => (
     <TextField
       label={label}
@@ -16,6 +24,7 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
       placeholder={DEFAULT_SETTINGS[key]}
       autoComplete="off"
       onChange={set(key)}
+      onFocus={showCart}
     />
   );
   const fontSize = (key) => <FontSizeField label="Font size" value={settings[key]} {...FONT_SIZE} onChange={set(key)} />;
@@ -41,6 +50,32 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
         </BlockStack>
       </Box>
       <Divider />
+      {showShipping && (
+        <>
+          <Box padding="400">
+            <BlockStack gap="400">
+              <BlockStack gap="100">
+                <Text as="h3" variant="bodyMd" fontWeight="medium">
+                  Shipping
+                </Text>
+                <Text as="p" tone="subdued">
+                  Shown in the Delivery step.
+                </Text>
+              </BlockStack>
+              {SHIPPING_FIELDS.map((field) => (
+                <Field
+                  key={field.key}
+                  field={field}
+                  value={settings[field.key]}
+                  onChange={set(field.key)}
+                  onFocus={() => onPreviewStep('delivery')}
+                />
+              ))}
+            </BlockStack>
+          </Box>
+          <Divider />
+        </>
+      )}
       <Box padding="400">
         <BlockStack gap="400">
           <Text as="h3" variant="bodyMd" fontWeight="medium">

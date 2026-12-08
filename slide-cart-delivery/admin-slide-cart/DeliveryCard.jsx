@@ -3,7 +3,22 @@ import { Badge, Banner, BlockStack, Box, Button, Card, Divider, InlineStack, Lin
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
-import { ACTIONS_VARIANT_KEY, DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH } from '../settings.js';
+import {
+  ACTIONS_VARIANT_DEFAULT,
+  ACTIONS_VARIANT_KEY,
+  DEFAULT_SETTINGS,
+  FONT_SIZE,
+  MAX_LENGTH,
+  SHIPPING_SETTINGS_DEFAULT,
+  SHIPPING_SETTINGS_KEY,
+} from '../settings.js';
+
+// The Shipping row of the Delivery step's summary – in Delivery › Total or on the Total page (TEMPORARY variant).
+export const SHIPPING_FIELDS = [
+  { key: 'shippingTitle', label: 'Shipping title' },
+  { key: 'shippingValue', label: 'Shipping value', helpText: 'Shown until customers select a shipping method.' },
+  { key: 'freeShippingValue', label: 'Free shipping value', helpText: 'Shown when a discount code makes shipping free.' },
+];
 
 // The sections of the card, top to bottom (Figma "37.1 Admin • Shipping Method", frame 1.1).
 // Each field: a text (with its max length), a font size or a color; helpText where the design has one.
@@ -56,13 +71,8 @@ const SECTIONS = [
       { key: 'changeLinkColor', label: 'Text link color', type: 'color' },
     ],
   },
-  {
-    title: 'Total',
-    fields: [
-      { key: 'shippingTitle', label: 'Shipping title' },
-      { key: 'shippingValue', label: 'Shipping value', helpText: 'Shown until customers select a shipping method.' },
-    ],
-  },
+  // TEMPORARY: only with the Shipping settings variant "In Delivery" (settings.js) – otherwise on the Total page.
+  { title: 'Total', fields: SHIPPING_FIELDS },
   {
     title: 'Primary button',
     fields: [
@@ -76,7 +86,7 @@ const SECTIONS = [
   },
 ];
 
-function Field({ field, value, onChange }) {
+export function Field({ field, value, onChange, onFocus }) {
   if (field.type === 'fontSize') {
     return <FontSizeField label={field.label} value={value} {...FONT_SIZE} onChange={onChange} />;
   }
@@ -94,6 +104,7 @@ function Field({ field, value, onChange }) {
       helpText={field.helpText}
       autoComplete="off"
       onChange={onChange}
+      onFocus={onFocus}
     />
   );
 }
@@ -105,9 +116,14 @@ export function DeliveryCard({ settings, onChange }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
   // TEMPORARY: Button action variant (settings.js). "Separate buttons": the Delivery step's button is the
   // checkout button, its label is in Checkout buttons – so no Primary button section here.
-  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
+  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
   const separate = actionsVariant === 'separate';
-  const sections = separate ? SECTIONS.filter((section) => section.title !== 'Primary button') : SECTIONS;
+  // TEMPORARY: Shipping settings variant (settings.js) – "In Total" moves the Total section to the Total page.
+  const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
+  const sections = SECTIONS.filter(
+    (section) =>
+      !(separate && section.title === 'Primary button') && !(shippingSettings === 'total' && section.title === 'Total'),
+  );
   // "Separate buttons": a button going to the cart page gets a warning before Delivery turns on.
   const [confirmOpen, setConfirmOpen] = useState(false);
   // A shown secondary button going to the cart page counts too: with Delivery on it acts as "Stay on page".

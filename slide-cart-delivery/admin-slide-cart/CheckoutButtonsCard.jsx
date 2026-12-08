@@ -15,6 +15,7 @@ import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import {
+  ACTIONS_VARIANT_DEFAULT,
   ACTIONS_VARIANT_KEY,
   BORDER_WIDTH,
   DEFAULT_SETTINGS,
@@ -76,7 +77,7 @@ export function CheckoutButtonsCard({ settings, onChange, onPreviewStep = () => 
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
   const delivery = settings.enabled;
 
-  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, 'radio');
+  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
   const allActions = actionsVariant === 'allDisabled';
   const separate = delivery && actionsVariant === 'separate';
   const showCart = () => onPreviewStep('cart');

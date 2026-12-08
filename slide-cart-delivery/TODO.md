@@ -21,11 +21,11 @@ These have a temporary switch in the prototype until the team picks one:
   at 40, 60, 80 or 100% (default); without it the text color at 40% (storefront prototype settings, shown only
   with the accent on; the admin preview follows it).
 - [ ] **Button action variant** – Checkout buttons with Delivery on: unavailable actions hidden
-  ("Single radio button", default), shown disabled ("All actions"), no Button action for the primary
-  button at all ("No Button action") or two separate buttons ("Separate buttons", from the meeting with the dev
+  ("Single radio button"), shown disabled ("All actions"), no Button action for the primary
+  button at all ("No Button action") or two separate buttons ("Separate buttons", default for new testers, `ACTIONS_VARIANT_DEFAULT`; from the meeting with the dev
   team: the checkout button keeps its settings and shows on the Delivery step, the cart gets its own "Continue to
   delivery" button with the same look, both labels in Checkout buttons, a modal when turning Delivery on with
-  "Go to cart page" as the primary or secondary action); switch in the admin navigation (Checkout buttons and Delivery pages).
+  "Go to cart page" as the primary or secondary action); switch in the admin navigation (Checkout buttons, Delivery and Total pages).
 - [ ] **"Separate buttons": Delivery section and the buttons** – the Delivery step's buttons are set only in
   Checkout buttons. Idea: a "Checkout buttons" part in Delivery with "Edit checkout buttons", opening Checkout
   buttons with the preview on the Delivery step. (Mirroring the label in Delivery was tried and dropped: editable
@@ -124,6 +124,11 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 
 ## Admin
 
+- [ ] **Where the Shipping row's texts live** – prototype setting "Shipping settings" in the admin navigation
+  (TEMPORARY, `SHIPPING_SETTINGS_KEY`): "In Delivery" (A) – Delivery › Total section; "In Total" (B) – the Total
+  page, a Shipping block between Subtotal and discounts and Savings ("Shown in the Delivery step.", only with Delivery
+  on; its fields switch the preview to the Delivery step). Default for new testers: "In Total"
+  (`SHIPPING_SETTINGS_DEFAULT`). Pick one, then remove the other and the switch.
 - [ ] **Discounts in the Delivery step** – tested in Shopify checkout (P10 + O10 + FREE). Done: the free shipping
   code shows under Shipping once a method is chosen; a method card shows the struck price above "FREE",
   the summary the struck price and "FREE" side by side (Figma 2.3 Footer), the checkout stand-in after Checkout
@@ -135,7 +140,7 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
     other and the switch. Both follow Show subtotal and discounts;
   - done: a Savings row (product + order + free shipping on the chosen method) above Estimated total, as in the
     cart, following Show savings – check with the team;
-  - the "FREE" text as a setting (agreed, to be added – where and its label to decide);
+  - done: the "FREE" text as a setting – Delivery › Total › Free shipping value (default "FREE");
   - a method that's already free keeps the code, shows "FREE" without a struck price (Shopify removes a free shipping
     code for free in-store pickup). Dev team: does a free shipping code apply to pickup points, any rate limit?
 - [ ] **Texts not in the settings** – "Searching…", "No matching postal codes" (and the fixed text of the
