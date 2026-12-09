@@ -167,6 +167,8 @@ export const SHIPPING_SETTINGS_VARIANTS = [
 //   button  – 5: a button (secondary) with an eye icon and its label at the bottom of Subtotal and discounts
 //   tertiary – 6: the same as a tertiary button (no border)
 //   boxTertiary – 7: the tertiary button in the grey box of variant 4
+//   boxTop – 8: the grey box of variant 4 at the top, under the Totals heading (the discount shows Savings too)
+//   boxTopTertiary – 9: the grey box of variant 7 at the top, under the Totals heading
 export const PREVIEW_CONTROL_KEY = 'slide-cart-delivery:preview-control';
 // The variant a new tester of the prototype starts with – first in the list.
 export const PREVIEW_CONTROL_DEFAULT = 'band';
@@ -178,6 +180,8 @@ export const PREVIEW_CONTROL_VARIANTS = [
   { label: 'Button in Subtotal', value: 'button' },
   { label: 'Tertiary button in Subtotal', value: 'tertiary' },
   { label: 'Tertiary button in box', value: 'boxTertiary' },
+  { label: 'Box at the top', value: 'boxTop' },
+  { label: 'Tertiary button in box at the top', value: 'boxTopTertiary' },
 ];
 
 // The checkout button label default. In the first three variants it's the cart step's button and follows

@@ -53,6 +53,23 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
       </Button>
     </InlineStack>
   );
+  // The grey box (inside the section's padding) with the checkbox or the tertiary button.
+  const previewCheckboxBox = (
+    <Box padding="300" background="bg-surface-secondary" borderRadius="200">
+      <Checkbox label="Show order discount in preview" checked={previewDiscount} onChange={onPreviewDiscountChange} />
+    </Box>
+  );
+  const previewButtonBox = (
+    <Box padding="200" background="bg-surface-secondary" borderRadius="200">
+      {previewButton}
+    </Box>
+  );
+  const previewTop = previewControl === 'boxTop' || previewControl === 'boxTopTertiary';
+  const totalsHeading = (
+    <Text as="h2" variant="headingSm">
+      Totals
+    </Text>
+  );
   const subtotalHeading = (
     <Text as="h3" variant="bodyMd" fontWeight="medium">
       Subtotal and discounts
@@ -75,11 +92,22 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
   return (
     // Sections split by full-width dividers, as in production; in the order of the rows in the slide cart.
     <Card padding="0">
+      {/* At the top: the order discount also shows Savings, not just Subtotal and discounts – so the box sits
+          under the heading, split from Subtotal and discounts by a divider like the other sections. */}
+      {previewTop && (
+        <>
+          <Box padding="400">
+            <BlockStack gap="400">
+              {totalsHeading}
+              {previewControl === 'boxTop' ? previewCheckboxBox : previewButtonBox}
+            </BlockStack>
+          </Box>
+          <Divider />
+        </>
+      )}
       <Box padding="400">
         <BlockStack gap="400">
-          <Text as="h2" variant="headingSm">
-            Totals
-          </Text>
+          {!previewTop && totalsHeading}
           {previewControl === 'icon' ? (
             // An eye shows the order discount in the preview; while it's shown, a crossed-out eye hides it.
             <InlineStack align="space-between" blockAlign="center">
@@ -104,21 +132,9 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
               {fontSize('subtotalFontSize')}
             </>
           )}
-          {previewControl === 'box' && (
-            <Box padding="300" background="bg-surface-secondary" borderRadius="200">
-              <Checkbox
-                label="Show order discount in preview"
-                checked={previewDiscount}
-                onChange={onPreviewDiscountChange}
-              />
-            </Box>
-          )}
+          {previewControl === 'box' && previewCheckboxBox}
           {(previewControl === 'button' || previewControl === 'tertiary') && previewButton}
-          {previewControl === 'boxTertiary' && (
-            <Box padding="200" background="bg-surface-secondary" borderRadius="200">
-              {previewButton}
-            </Box>
-          )}
+          {previewControl === 'boxTertiary' && previewButtonBox}
         </BlockStack>
       </Box>
       {previewControl === 'section' && previewBand}

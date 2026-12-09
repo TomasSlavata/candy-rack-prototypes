@@ -153,7 +153,9 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
   - "Button in Subtotal" (5) – a button (secondary) with the eye icon and its label (Show / Hide order discount in preview)
     at the bottom of Subtotal and discounts;
   - "Tertiary button in Subtotal" (6) – the same as a tertiary button (no border);
-  - "Tertiary button in box" (7) – the tertiary button in the grey box of variant 4.
+  - "Tertiary button in box" (7) – the tertiary button in the grey box of variant 4;
+  - "Box at the top" (8) and "Tertiary button in box at the top" (9) – the grey boxes of 4 and 7 under the Totals
+    heading: the order discount shows Savings too, not just Subtotal and discounts.
   Pick one, then remove the others and the switch. Later maybe "Show free shipping in preview" for Shipping › Free
   shipping value. The winning variant then goes to every slide cart section with a preview option: Line item ("Show
   line item offers in preview", `tab=lineItemOffers`) and Cart block ("Show embedded block offers in preview",
