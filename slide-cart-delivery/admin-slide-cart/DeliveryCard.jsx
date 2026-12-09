@@ -41,17 +41,20 @@ const SECTIONS = [
     fields: [
       { key: 'shippingMethodTitle', label: 'Title' },
       { key: 'shippingMethodTitleSize', label: 'Font size', type: 'fontSize' },
-      {
-        key: 'shippingMethodError',
-        label: 'Error message',
-        helpText: 'Appears after pressing the checkout button if no shipping method is selected.',
-      },
     ],
   },
+  // Changed from Figma "Banner": both boxes above the methods – the info box and the error box (no method
+  // selected) – with one font size. A field's own error (Postal code) stays with the field.
   {
-    title: 'Banner',
+    title: 'Banners',
     fields: [
-      { key: 'bannerText', label: 'Text', multiline: true, helpText: 'Shown until customers enter a postal code.' },
+      { key: 'bannerText', label: 'Info text', multiline: true, helpText: 'Shown until customers enter a postal code.' },
+      {
+        key: 'shippingMethodError',
+        label: 'Error text',
+        multiline: true,
+        helpText: 'Appears after pressing the checkout button if no shipping method is selected.',
+      },
       { key: 'bannerFontSize', label: 'Font size', type: 'fontSize' },
     ],
   },

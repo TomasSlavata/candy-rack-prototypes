@@ -131,6 +131,10 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 
 ## Admin
 
+- [ ] **Delivery › Banners (changed from Figma "Banner")** – the section holds both boxes above the methods: Info text
+  (was Text), Error text (was Shipping method › Error message) and one Font size for both boxes (the error box had a
+  fixed 14px). Shipping method keeps Title and Font size; Postal code › Error message stays with its field. Update
+  Figma "37.1 Admin • Shipping Method".
 - [ ] **Totals (renamed from "Total")** – the slide cart section is "Totals" in the prototype (navigation and card
   heading; the block for the Estimated total row stays "Total"). Production and its URL (`tab=total`) say "Total" –
   tell the dev team.

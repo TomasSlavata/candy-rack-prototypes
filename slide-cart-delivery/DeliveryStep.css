@@ -176,7 +176,7 @@
   gap: var(--sf-space-2);
 }
 
-/* Info box (before a postal code) and error box (no method chosen). */
+/* Info box (before a postal code) and error box (no method chosen) – both follow Delivery › Banners › Font size. */
 .sf-InfoBox,
 .sf-ErrorBox {
   display: flex;
@@ -184,12 +184,12 @@
   gap: var(--sf-space-3);
   padding: var(--sf-space-3-5) var(--sf-space-4);
   border-radius: var(--sf-corner-card);
+  font-size: var(--delivery-banner-size);
+  line-height: calc(var(--delivery-banner-size) + var(--sf-space-1-5));
 }
 
 .sf-InfoBox {
   background: var(--sf-color-bg-subtle);
-  font-size: var(--delivery-banner-size);
-  line-height: calc(var(--delivery-banner-size) + var(--sf-space-1-5));
 }
 
 .sf-InfoBox .sf-Icon {
@@ -204,7 +204,8 @@
 }
 
 /* The icon stays centered on the first text line when the banner font size grows. */
-.sf-InfoBox .sf-Icon {
+.sf-InfoBox .sf-Icon,
+.sf-ErrorBox .sf-Icon {
   margin-top: max(0px, calc((var(--delivery-banner-size) + var(--sf-space-1-5) - var(--sf-icon-size)) / 2));
 }
 

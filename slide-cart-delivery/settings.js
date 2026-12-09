@@ -112,7 +112,7 @@ export const MAX_LENGTH = {
   postalCodeLabel: 30,
   postalCodeError: 80,
   shippingMethodTitle: 30,
-  shippingMethodError: 80,
+  shippingMethodError: 200,
   bannerText: 200,
   changeLinkLabel: 30,
   shippingTitle: 30,
