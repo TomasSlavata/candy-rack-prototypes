@@ -49,6 +49,9 @@ import {
   ACTIONS_VARIANTS,
   ACTIONS_VARIANT_DEFAULT,
   ACTIONS_VARIANT_KEY,
+  PREVIEW_CONTROL_DEFAULT,
+  PREVIEW_CONTROL_KEY,
+  PREVIEW_CONTROL_VARIANTS,
   SHIPPING_SETTINGS_DEFAULT,
   SHIPPING_SETTINGS_KEY,
   SHIPPING_SETTINGS_VARIANTS,
@@ -505,6 +508,7 @@ const PROTOTYPE_SLOT_ID = 'prototype-navigation';
 function PrototypeSettings() {
   const [actionsVariant, setActionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
   const [shippingSettings, setShippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
+  const [previewControl, setPreviewControl] = usePersistentState(PREVIEW_CONTROL_KEY, PREVIEW_CONTROL_DEFAULT);
   return (
     <Box padding="400">
       <BlockStack gap="400">
@@ -515,6 +519,7 @@ function PrototypeSettings() {
           value={shippingSettings}
           onChange={setShippingSettings}
         />
+        <Select label="Preview" options={PREVIEW_CONTROL_VARIANTS} value={previewControl} onChange={setPreviewControl} />
       </BlockStack>
     </Box>
   );

@@ -158,6 +158,28 @@ export const SHIPPING_SETTINGS_VARIANTS = [
   { label: 'In Delivery', value: 'delivery' },
 ];
 
+// TEMPORARY – not part of the design: where Totals has "Show order discount in preview", picked in the admin
+// navigation, until the team picks one:
+//   band    – 1: a grey Preview band at the bottom of the card (as in production)
+//   section – 2: a grey Preview band right in the Subtotal and discounts section
+//   icon    – 3: an icon button on the right of the Subtotal and discounts heading, with a tooltip
+//   box     – 4: the checkbox in a grey box (inside the section's padding) at the bottom of Subtotal and discounts
+//   button  – 5: a button (secondary) with an eye icon and its label at the bottom of Subtotal and discounts
+//   tertiary – 6: the same as a tertiary button (no border)
+//   boxTertiary – 7: the tertiary button in the grey box of variant 4
+export const PREVIEW_CONTROL_KEY = 'slide-cart-delivery:preview-control';
+// The variant a new tester of the prototype starts with – first in the list.
+export const PREVIEW_CONTROL_DEFAULT = 'band';
+export const PREVIEW_CONTROL_VARIANTS = [
+  { label: 'Band at the bottom', value: 'band' },
+  { label: 'Band in Subtotal', value: 'section' },
+  { label: 'Icon button', value: 'icon' },
+  { label: 'Box in Subtotal', value: 'box' },
+  { label: 'Button in Subtotal', value: 'button' },
+  { label: 'Tertiary button in Subtotal', value: 'tertiary' },
+  { label: 'Tertiary button in box', value: 'boxTertiary' },
+];
+
 // The checkout button label default. In the first three variants it's the cart step's button and follows
 // Delivery while the merchant hasn't written their own (not edited, or cleared): "Checkout", or "Continue to
 // delivery" with Delivery on. Proposal for the dev team: merchants whose default "Checkout" is already saved

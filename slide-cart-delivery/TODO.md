@@ -139,6 +139,21 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
   page, a Shipping block between Subtotal and discounts and Savings (only with Delivery
   on; its fields switch the preview to the Delivery step). Default for new testers: "In Totals"
   (`SHIPPING_SETTINGS_DEFAULT`). Pick one, then remove the other and the switch.
+- [ ] **Where "Show order discount in preview" is** – prototype setting "Preview" in the admin navigation
+  (TEMPORARY, `PREVIEW_CONTROL_KEY`), on the Totals page:
+  - "Band at the bottom" (1, default, as in production) – the grey Preview band at the bottom of the card;
+  - "Band in Subtotal" (2) – the grey band right in Subtotal and discounts;
+  - "Icon button" (3) – on the right of the Subtotal and discounts heading: ViewIcon with tooltip "Show order discount
+    in preview", once on HideIcon with "Hide order discount in preview" (tooltip `width="wide"`);
+  - "Box in Subtotal" (4) – the checkbox in a grey box with rounded corners at the bottom of Subtotal and discounts;
+  - "Button in Subtotal" (5) – a button (secondary) with the eye icon and its label (Show / Hide order discount in preview)
+    at the bottom of Subtotal and discounts;
+  - "Tertiary button in Subtotal" (6) – the same as a tertiary button (no border);
+  - "Tertiary button in box" (7) – the tertiary button in the grey box of variant 4.
+  Pick one, then remove the others and the switch. Later maybe "Show free shipping in preview" for Shipping › Free
+  shipping value. The winning variant then goes to every slide cart section with a preview option: Line item ("Show
+  line item offers in preview", `tab=lineItemOffers`) and Cart block ("Show embedded block offers in preview",
+  `tab=embeddedBlockOffers`), which have it in production too, and Free gift (`tab=freeGifts`), which gets a new one.
 - [x] **Discounts in the admin previews** – as in production (candyrack repo, SlideCartSettings › DiscountInput and
   FooterSubtotalSection): Apply always shows the error, no code is checked; "Show order discount in preview" adds
   the fixed ORDER10 (−1.50, not a percentage) as a tag and a row under Subtotal; the tag's remove does nothing.
