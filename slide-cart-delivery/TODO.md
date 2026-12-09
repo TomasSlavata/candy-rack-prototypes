@@ -65,9 +65,6 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **Postal code data** – which service gives the suggestions and checks that a code exists; what happens
   with codes the service doesn't know (the prototype treats them as invalid); overlap with browser autofill.
 - [ ] **United States** – ZIP code and state (no sample data, no state field in the prototype).
-- [ ] **`{{total}}` variable** – one variable for both buttons (the estimated total: cart without shipping,
-  Delivery step with it), replacing `{{subtotal}}`. What does `{{subtotal}}` return today (before or after
-  discounts)? Keep `{{subtotal}}` working as an alias for merchants who use it.
 - [ ] **Cart button label default** – while not changed it follows Delivery ("Checkout" / "Continue to
   delivery"). Should a saved "Checkout" of existing merchants count as not changed?
 - [ ] **Accessibility of errors** – link each error to its field (`aria-describedby`, `aria-invalid`) and
