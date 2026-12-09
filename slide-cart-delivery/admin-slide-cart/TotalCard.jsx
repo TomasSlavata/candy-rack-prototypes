@@ -4,14 +4,16 @@ import { usePersistentState } from '../../shared/usePersistentState.js';
 import { DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH, SHIPPING_SETTINGS_DEFAULT, SHIPPING_SETTINGS_KEY } from '../settings.js';
 import { Field, SHIPPING_FIELDS } from './DeliveryCard.jsx';
 
-// Total section of the slide cart settings (as in production slide-cart-settings?tab=total), changed: the section
-// is no longer turned on and off as a whole – the total can be shown or hidden like the subtotal and the savings.
-//   previewDiscount, onPreviewDiscountChange – "Show order discount in preview" (not a setting, as in production)
+// Totals section of the slide cart settings ("Total" in production, slide-cart-settings?tab=total), changed: renamed
+// "Totals" (it holds several rows); the section is no longer turned on and off as a whole – the total can be shown
+// or hidden like the subtotal and the savings.
+//   previewDiscount, onPreviewDiscountChange – "Show order discount in preview" (not a setting, as in production):
+//   the previews get the fixed ORDER10 order discount
 //   onPreviewStep('cart' | 'delivery') – a field got focus: the preview shows the step with its row (Shipping:
 //   the Delivery step, the others: the cart step)
 export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscountChange, onPreviewStep = () => {} }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
-  // TEMPORARY: Total variant "In Total" (settings.js) – the Shipping row's texts are here, with Delivery on.
+  // TEMPORARY: Totals variant "In Totals" (settings.js) – the Shipping row's texts are here, with Delivery on.
   const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
   const showShipping = shippingSettings === 'total' && settings.enabled;
   const showCart = () => onPreviewStep('cart');
@@ -35,7 +37,7 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
       <Box padding="400">
         <BlockStack gap="400">
           <Text as="h2" variant="headingSm">
-            Total
+            Totals
           </Text>
           <Text as="h3" variant="bodyMd" fontWeight="medium">
             Subtotal and discounts
@@ -54,14 +56,9 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
         <>
           <Box padding="400">
             <BlockStack gap="400">
-              <BlockStack gap="100">
-                <Text as="h3" variant="bodyMd" fontWeight="medium">
-                  Shipping
-                </Text>
-                <Text as="p" tone="subdued">
-                  Shown in the Delivery step.
-                </Text>
-              </BlockStack>
+              <Text as="h3" variant="bodyMd" fontWeight="medium">
+                Shipping
+              </Text>
               {SHIPPING_FIELDS.map((field) => (
                 <Field
                   key={field.key}

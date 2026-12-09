@@ -388,7 +388,7 @@ export function DeliveryStep({
       <footer className="sf-SlideCart__footer">
         {/* The cart's Discount section – the same applied codes as on the cart step. */}
         {discounts ? (
-          <DiscountSection codes={discounts.codes} onChange={discounts.onChange} />
+          <DiscountSection codes={discounts.codes} onChange={discounts.onChange} preview={discounts.preview} />
         ) : (
           <div className="sf-SlideCart__discount">
             <span>Discount</span>

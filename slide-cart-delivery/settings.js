@@ -58,7 +58,7 @@ export const DEFAULT_SETTINGS = {
   footerDivider: true,
   customCss: '', // not applied in the prototype
 
-  // Total (slide cart section "Total", as in production slide-cart-settings?tab=total) – no longer turned on and
+  // Totals (slide cart section "Total" in production, slide-cart-settings?tab=total; renamed "Totals") – no longer turned on and
   // off as a whole: each row can be shown or hidden. Subtotal and discounts and Savings show only with a discount.
   showTotal: true,
   totalTitle: 'Estimated total',
@@ -149,12 +149,12 @@ export const ACTIONS_VARIANTS = [
 // TEMPORARY – not part of the design: where the admin keeps the Shipping row's texts (Shipping title, Shipping
 // value, Free shipping value), picked in the admin navigation, until the team picks one:
 //   delivery – A: Delivery › Total section
-//   total    – B: the Total page, a Shipping block between Subtotal and discounts and Savings (the rows' order)
+//   total    – B: the Totals page, a Shipping block between Subtotal and discounts and Savings (the rows' order)
 export const SHIPPING_SETTINGS_KEY = 'slide-cart-delivery:shipping-settings';
 // The variant a new tester of the prototype starts with – first in the list.
 export const SHIPPING_SETTINGS_DEFAULT = 'total';
 export const SHIPPING_SETTINGS_VARIANTS = [
-  { label: 'In Total', value: 'total' },
+  { label: 'In Totals', value: 'total' },
   { label: 'In Delivery', value: 'delivery' },
 ];
 

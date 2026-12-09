@@ -25,7 +25,7 @@ These have a temporary switch in the prototype until the team picks one:
   button at all ("No Button action") or two separate buttons ("Separate buttons", default for new testers, `ACTIONS_VARIANT_DEFAULT`; from the meeting with the dev
   team: the checkout button keeps its settings and shows on the Delivery step, the cart gets its own "Continue to
   delivery" button with the same look, both labels in Checkout buttons, a modal when turning Delivery on with
-  "Go to cart page" as the primary or secondary action); switch in the admin navigation (Checkout buttons, Delivery and Total pages).
+  "Go to cart page" as the primary or secondary action); switch in the admin navigation (Checkout buttons, Delivery and Totals pages).
 - [ ] **"Separate buttons": primary button label names** – with Delivery on, "Button label" becomes "Checkout button
   label" and "Cart button label" shows above it. Can confuse: the known field changes its name and place; "Cart
   button" reads like "Go to cart page"; the secondary button keeps "Button label". Proposals: A (recommended) – keep
@@ -131,11 +131,18 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 
 ## Admin
 
-- [ ] **Where the Shipping row's texts live** – prototype setting "Total" in the admin navigation
-  (TEMPORARY, `SHIPPING_SETTINGS_KEY`): "In Delivery" (A) – Delivery › Total section; "In Total" (B) – the Total
-  page, a Shipping block between Subtotal and discounts and Savings ("Shown in the Delivery step.", only with Delivery
-  on; its fields switch the preview to the Delivery step). Default for new testers: "In Total"
+- [ ] **Totals (renamed from "Total")** – the slide cart section is "Totals" in the prototype (navigation and card
+  heading; the block for the Estimated total row stays "Total"). Production and its URL (`tab=total`) say "Total" –
+  tell the dev team.
+- [ ] **Where the Shipping row's texts live** – prototype setting "Totals" in the admin navigation
+  (TEMPORARY, `SHIPPING_SETTINGS_KEY`): "In Delivery" (A) – Delivery › Total section; "In Totals" (B) – the Totals
+  page, a Shipping block between Subtotal and discounts and Savings (only with Delivery
+  on; its fields switch the preview to the Delivery step). Default for new testers: "In Totals"
   (`SHIPPING_SETTINGS_DEFAULT`). Pick one, then remove the other and the switch.
+- [x] **Discounts in the admin previews** – as in production (candyrack repo, SlideCartSettings › DiscountInput and
+  FooterSubtotalSection): Apply always shows the error, no code is checked; "Show order discount in preview" adds
+  the fixed ORDER10 (−1.50, not a percentage) as a tag and a row under Subtotal; the tag's remove does nothing.
+  The storefront keeps the working sample codes P10, O10 and FREE.
 - [ ] **Discounts in the Delivery step** – tested in Shopify checkout (P10 + O10 + FREE). Done: the free shipping
   code shows under Shipping once a method is chosen; a method card shows the struck price above "FREE",
   the summary the struck price and "FREE" side by side (Figma 2.3 Footer), the checkout stand-in after Checkout

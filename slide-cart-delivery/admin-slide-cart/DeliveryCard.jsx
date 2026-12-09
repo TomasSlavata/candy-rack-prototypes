@@ -13,7 +13,7 @@ import {
   SHIPPING_SETTINGS_KEY,
 } from '../settings.js';
 
-// The Shipping row of the Delivery step's summary – in Delivery › Total or on the Total page (TEMPORARY variant).
+// The Shipping row of the Delivery step's summary – in Delivery › Total or on the Totals page (TEMPORARY variant).
 export const SHIPPING_FIELDS = [
   { key: 'shippingTitle', label: 'Shipping title' },
   { key: 'shippingValue', label: 'Shipping value', helpText: 'Shown until customers select a shipping method.' },
@@ -71,7 +71,7 @@ const SECTIONS = [
       { key: 'changeLinkColor', label: 'Text link color', type: 'color' },
     ],
   },
-  // TEMPORARY: only with the Total variant "In Delivery" (settings.js) – otherwise on the Total page.
+  // TEMPORARY: only with the Totals variant "In Delivery" (settings.js) – otherwise on the Totals page.
   { title: 'Total', fields: SHIPPING_FIELDS },
   {
     title: 'Primary button',
@@ -118,7 +118,7 @@ export function DeliveryCard({ settings, onChange }) {
   // checkout button, its label is in Checkout buttons – so no Primary button section here.
   const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
   const separate = actionsVariant === 'separate';
-  // TEMPORARY: Total variant (settings.js) – "In Total" moves the Total section to the Total page.
+  // TEMPORARY: Totals variant (settings.js) – "In Totals" moves the Total section to the Totals page.
   const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
   const sections = SECTIONS.filter(
     (section) =>

@@ -29,6 +29,11 @@ export const DISCOUNT_CODES = {
   FREE: { type: 'shipping' },
 };
 
+// The admin previews' only code, as in production: "Show order discount in preview" adds ORDER10 with a fixed
+// amount off (not a percentage). It can't be applied in the Discount section – there every code is invalid.
+export const PREVIEW_DISCOUNT_CODE = 'ORDER10';
+const PREVIEW_DISCOUNT_AMOUNT = 1.5;
+
 // The cart's prices with the applied discount codes:
 //   lines          – the items, each with `discountedPrice` and `productDiscount` ({ code, amount }) if it has one
 //   subtotal       – after the product discounts (Figma: the subtotal above the order discount codes)
@@ -46,7 +51,8 @@ export function priceCart(items, codes = []) {
   const subtotal = lines.reduce((sum, line) => sum + (line.discountedPrice ?? line.price * line.quantity), 0);
   const orderDiscounts = codes
     .filter((code) => DISCOUNT_CODES[code]?.type === 'order')
-    .map((code) => ({ code, amount: (subtotal * DISCOUNT_CODES[code].percent) / 100 }));
+    .map((code) => ({ code, amount: (subtotal * DISCOUNT_CODES[code].percent) / 100 }))
+    .concat(codes.includes(PREVIEW_DISCOUNT_CODE) ? [{ code: PREVIEW_DISCOUNT_CODE, amount: PREVIEW_DISCOUNT_AMOUNT }] : []);
   const total = subtotal - orderDiscounts.reduce((sum, discount) => sum + discount.amount, 0);
   const cents = (amount) => Math.round(amount * 100) / 100;
   return { lines, subtotal: cents(subtotal), orderDiscounts, savings: cents(before - total), total: cents(total) };
@@ -68,8 +74,9 @@ function Icon({ source }) {
 //   stickyTop    – `top` stays in place while the products scroll under it
 //   totalLabel   – "Subtotal" (default) or e.g. "Estimated total"
 //   showDiscount – the discount code row above the total (the Discounts section of the slide cart), static
-//   discounts    – { codes, onChange } makes it work (DiscountSection): codes applied (DISCOUNT_CODES), the
-//                  prices follow (priceCart) – product discounts on the products, order discounts above the total
+//   discounts    – { codes, onChange, preview } makes it work (DiscountSection): codes applied (DISCOUNT_CODES), the
+//                  prices follow (priceCart) – product discounts on the products, order discounts above the total;
+//                  `preview` – the admin preview (no code can be applied, PREVIEW_DISCOUNT_CODE only)
 //   totals       – the Total section of the slide cart, all optional:
 //                  { showTotal, totalSize, showSubtotal, subtotalLabel, subtotalSize, showSavings, savingsLabel,
 //                    savingsSize }. With an order discount the subtotal and the codes show above the total, with any
@@ -191,7 +198,7 @@ export function SlideCart({
 
       <footer className="sf-SlideCart__footer">
         {discounts ? (
-          <DiscountSection codes={discounts.codes} onChange={discounts.onChange} />
+          <DiscountSection codes={discounts.codes} onChange={discounts.onChange} preview={discounts.preview} />
         ) : (
           showDiscount && (
             <div className="sf-SlideCart__discount">
@@ -294,7 +301,10 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityC
 // spinner; an unknown or already applied code shows an error under the field until it's edited.
 //   codes    – the applied codes (DISCOUNT_CODES)
 //   onChange – the new list of codes
-export function DiscountSection({ codes = [], onChange }) {
+// The Discount section: the accordion, the code field with Apply and the applied codes as tags.
+//   preview – the admin preview, as in production: Apply shows the error right away (no code is checked or
+//             applied) and a tag's remove button does nothing
+export function DiscountSection({ codes = [], onChange, preview = false }) {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState('');
   const [applying, setApplying] = useState(false);
@@ -305,6 +315,10 @@ export function DiscountSection({ codes = [], onChange }) {
 
   const apply = () => {
     const code = value.trim().toUpperCase();
+    if (preview) {
+      setError(true);
+      return;
+    }
     if (!code || applying) return;
     setApplying(true);
     timer.current = setTimeout(() => {
@@ -379,7 +393,7 @@ export function DiscountSection({ codes = [], onChange }) {
                     type="button"
                     className="sf-DiscountTag__remove"
                     aria-label={`Remove ${code}`}
-                    onClick={() => onChange(codes.filter((applied) => applied !== code))}
+                    onClick={preview ? undefined : () => onChange(codes.filter((applied) => applied !== code))}
                   >
                     <Icon source={cancelIcon} />
                   </button>

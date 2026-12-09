@@ -74,7 +74,7 @@ import { CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { designStyle } from '../design.js';
-import { SlideCart, formatMoney, priceCart } from '../../shared/storefront/SlideCart.jsx';
+import { PREVIEW_DISCOUNT_CODE, SlideCart, formatMoney, priceCart } from '../../shared/storefront/SlideCart.jsx';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 
 // Page layout from Figma "4.0 Responsive Layout" (same as the rewards bar prototype):
@@ -135,7 +135,7 @@ function navigationSections(deliveryOn, page, onOpen) {
         item('Top bar', LayoutHeaderIcon),
         item('Cart items', CartIcon),
         item('Discounts', DiscountIcon, { on: true }),
-        item('Total', CashDollarIcon, { opens: 'total' }),
+        item('Totals', CashDollarIcon, { opens: 'total' }),
         item('Checkout buttons', ButtonIcon, { opens: 'checkoutButtons' }),
       ],
     },
@@ -388,20 +388,17 @@ function SlideCartSettings() {
   const preview = withDefaultTexts(settings, actionsVariant);
   // "Separate buttons" with Delivery on: Checkout buttons previews both steps – picked above the preview, or by
   // focusing a label field (the step that shows that button).
-  // TEMPORARY: Total variant "In Total" (settings.js): Total previews both steps too – the Delivery step
+  // TEMPORARY: Totals variant "In Totals" (settings.js): Totals previews both steps too – the Delivery step
   // for the Shipping block, picked above the preview or by focusing a field.
   const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
   const twoSteps =
     (page === 'checkoutButtons' && settings.enabled && actionsVariant === 'separate') ||
     (page === 'total' && settings.enabled && shippingSettings === 'total');
   const [previewStep, setPreviewStep] = useState('cart');
-  // Discount codes applied in the previews (not a setting). Total's "Show order discount in preview" adds or
-  // removes the O10 order discount.
-  const [previewCodes, setPreviewCodes] = useState([]);
-  const previewDiscounts = { codes: previewCodes, onChange: setPreviewCodes };
-  const previewDiscount = previewCodes.includes('O10');
-  const setPreviewDiscount = (on) =>
-    setPreviewCodes((codes) => (on ? [...codes.filter((code) => code !== 'O10'), 'O10'] : codes.filter((code) => code !== 'O10')));
+  // The previews' Discount section, as in production: no code can be applied (Apply shows the error), only
+  // Totals' "Show order discount in preview" (not a setting) adds the fixed ORDER10 order discount.
+  const [previewDiscount, setPreviewDiscount] = useState(false);
+  const previewDiscounts = { codes: previewDiscount ? [PREVIEW_DISCOUNT_CODE] : [], onChange: () => {}, preview: true };
   const stepSwitch = twoSteps && (
     <Box padding="200">
       <InlineStack align="center">
@@ -500,8 +497,8 @@ function SlideCartSettings() {
 
 // TEMPORARY – not part of the design: prototype settings in the (otherwise empty) admin navigation, to compare
 // variants. Not shown below 768px, where Polaris hides the navigation.
-// Shown on the Checkout buttons, Delivery and Total pages (where it changes something; Delivery: its Primary button
-// section, turning it on in "Separate buttons" and its Total section; Total: the Shipping block) –
+// Shown on the Checkout buttons, Delivery and Totals pages (where it changes something; Delivery: its Primary button
+// section, turning it on in "Separate buttons" and its Total section; Totals: the Shipping block) –
 // SlideCartSettings renders it into the navigation's slot.
 const PROTOTYPE_SLOT_ID = 'prototype-navigation';
 
@@ -513,7 +510,7 @@ function PrototypeSettings() {
       <BlockStack gap="400">
         <Select label="Checkout buttons" options={ACTIONS_VARIANTS} value={actionsVariant} onChange={setActionsVariant} />
         <Select
-          label="Total"
+          label="Totals"
           options={SHIPPING_SETTINGS_VARIANTS}
           value={shippingSettings}
           onChange={setShippingSettings}
