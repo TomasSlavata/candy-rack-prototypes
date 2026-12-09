@@ -17,28 +17,45 @@
   --sf-color-icon-hover: #282a2c; /* also active */
   --sf-color-icon-disabled: rgba(40, 42, 44, 0.2);
   --sf-color-border: rgba(40, 42, 44, 0.13);
+  --sf-color-input-bg: transparent; /* inputs, selects, quantity stepper, unchecked radio – Design › Inputs */
   --sf-color-input-border: rgba(40, 42, 44, 0.4);
   --sf-color-input-border-active: #282a2c;
+  --sf-color-input-border-focus: #282a2c; /* typing in a field – the accent (Design › Custom accent color) */
+  --sf-color-option-selected: rgba(40, 42, 44, 0.4); /* border of a selected shipping method card */
+  --sf-border-half: 0.5px; /* TEMPORARY – added to a 1px border for 1.5px (selected shipping method card) */
+  --sf-color-bg-tag: rgba(40, 42, 44, 0.1); /* Bg/Tag – discount code tags */
+  --sf-color-option-bg: #ffffff; /* shipping method cards – Delivery › Shipping option › Background color */
   --sf-color-stepper-hover: rgba(40, 42, 44, 0.05);
   --sf-color-stepper-active: rgba(40, 42, 44, 0.13);
   --sf-color-primary: #282a2c;
   --sf-color-primary-hover: #4a4e52; /* also active */
   --sf-color-primary-disabled: rgba(74, 78, 82, 0.3);
   --sf-color-on-primary: #ffffff;
+  /* A checked radio button and its icon (checkmark or dot) – the slide cart Design settings set them. */
+  --sf-color-radio: var(--sf-color-primary);
+  --sf-color-radio-icon: var(--sf-color-on-primary);
   --sf-color-overlay: rgba(0, 0, 0, 0.4);
-  --sf-color-option-border: rgba(40, 42, 44, 0.2); /* a choice card that isn't selected (shipping methods) */
-  --sf-color-bg-subtle: rgba(40, 42, 44, 0.05); /* info box, "Select different shipping method" */
+  --sf-color-option-border: rgba(40, 42, 44, 0.2); /* a choice card that isn't selected (shipping methods) – not in Figma yet */
+  --sf-color-bg-subtle: rgba(40, 42, 44, 0.05); /* info box, "Select different shipping method" – not in Figma yet */
   --sf-color-critical: #be1414; /* error text, icon and input border */
   --sf-color-critical-bg: rgba(190, 20, 20, 0.05); /* error box, input with an error */
   --sf-color-skeleton: rgba(40, 42, 44, 0.1); /* placeholder bars while content loads – not in Figma yet */
+  /* Colors "not in Figma yet": see slide-cart-delivery/TODO.md. */
 
   /* Corner radius */
   --sf-radius: 8px; /* thumbnails */
   --sf-radius-pill: 99999px; /* buttons, text inputs, badges, dividers, progress bars */
-  /* Rounded corner style (Figma "CR – Slide Cart – UXD-187", Delivery step) */
-  --sf-radius-control: 12px; /* buttons, text inputs, selects */
-  --sf-radius-card: 16px; /* choice cards, info and error boxes */
-  --sf-radius-none: 0; /* square corner style */
+  /* Corner radius by kind of element (Figma "10.0 Corner Radius") – the slide cart's Corner radius setting
+     (Design) sets them; these are its 100% (the default look). A feature can set them on the cart. */
+  --sf-corner-thumbnail: 8px;
+  --sf-corner-card: 16px;
+  --sf-corner-input: 99999px; /* text inputs, selects, quantity stepper */
+  --sf-corner-button: 99999px;
+  --sf-corner-icon-button: 99999px;
+  --sf-corner-badge: 99999px;
+  --sf-corner-tag: 99999px;
+  --sf-corner-checkbox: 4px;
+  --sf-corner-progress: 99999px; /* progress bars, loading skeletons */
 
   /* Spacing */
   --sf-space-px: 1px;
@@ -46,6 +63,7 @@
   --sf-space-1: 4px;
   --sf-space-1-5: 6px;
   --sf-space-2: 8px;
+  --sf-space-2-5: 10px;
   --sf-space-3: 12px;
   --sf-space-3-5: 14px;
   --sf-space-4: 16px;
@@ -87,7 +105,7 @@
 
   /* Opacity */
   /* Content being processed, that can't be used meanwhile: a product card while it's being removed
-     (Figma "13.2 Removing Product"), the Delivery step while "Continue to checkout" waits for the methods. */
+     (Figma "13.2 Removing Product"), the Delivery step while "Checkout" waits for the methods. */
   --sf-opacity-busy: 0.4;
   --sf-opacity-skeleton-dim: 0.4; /* a loading skeleton at the low point of its pulse – not in Figma yet */
 

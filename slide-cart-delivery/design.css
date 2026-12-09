@@ -1,0 +1,6 @@
+/* The Design settings' footer (design.js): its background and whether the divider above it shows – on the
+   cart step and the Delivery step. The other Design settings come in as storefront tokens. */
+.sf-SlideCart .sf-SlideCart__footer {
+  background: var(--design-footer-bg, var(--sf-color-bg));
+  border-top-color: var(--design-footer-divider, var(--sf-color-border));
+}

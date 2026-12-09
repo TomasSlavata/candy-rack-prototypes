@@ -1,13 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
 import { renderStorefront } from '../../shared/storefront/StorefrontShell.jsx';
-import { SlideCart, formatMoney } from '../../shared/storefront/SlideCart.jsx';
+import { SlideCart, formatMoney, priceCart } from '../../shared/storefront/SlideCart.jsx';
 import { usePersistentState, useFeatureSettings } from '../../shared/usePersistentState.js';
 import herschelBackpack from '../../shared/storefront/images/herschel-backpack.png';
 import acgCanwellGlacier from '../../shared/storefront/images/acg-canwell-glacier.webp';
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import spinnerIcon from '../../shared/storefront/images/spinner.svg';
-import { CURRENCY, DEFAULT_SETTINGS } from '../settings.js';
-import { DeliveryStep } from '../DeliveryStep.jsx';
+import {
+  ACTIONS_VARIANT_DEFAULT,
+  ACTIONS_VARIANT_KEY,
+  CURRENCY,
+  DEFAULT_SETTINGS,
+  TOTAL_VARIABLE,
+  cartTotals,
+  withDefaultTexts,
+} from '../settings.js';
+import { CheckoutButtons } from '../CheckoutButtons.jsx';
+import { cornerStyle, designStyle } from '../design.js';
+import {
+  ChosenShippingMethod,
+  DeliveryStep,
+  POINT_LAYOUT_KEY,
+  RADIO_KEY,
+  ACCENT_BORDER_KEY,
+  SELECTED_BORDER_KEY,
+  SUBTOTAL_MODE_KEY,
+  VARIANT_KEY,
+} from '../DeliveryStep.jsx';
 import { METHODS_WAIT, SAMPLE_PREFIXES, isCompletePostalCode, isExistingPostalCode } from '../postalCode.js';
 import { PickupPointModal } from './PickupPointModal.jsx';
 import { StepTransition, TRANSITIONS } from './StepTransition.jsx';
@@ -64,19 +83,61 @@ const METHODS = [
   { id: 'gls', title: 'GLS home delivery', description: 'Next business day', price: 4.99 },
 ];
 
+const RADIOS = [
+  { value: 'check', label: 'Check' },
+  { value: 'dot', label: 'Dot' },
+];
+
+const ACCENT_BORDERS = [
+  { value: '40', label: '40%' },
+  { value: '60', label: '60%' },
+  { value: '80', label: '80%' },
+  { value: '100', label: '100%' },
+];
+
+// TEMPORARY: A – a row for each order code under Subtotal, C – Subtotal after all discounts (DeliveryStep).
+const SUBTOTAL_MODES = [
+  { value: 'rows', label: 'Code rows' },
+  { value: 'included', label: 'In subtotal' },
+];
+
+const SELECTED_BORDERS = [
+  { value: '1', label: '1px' },
+  { value: '1.5', label: '1.5px' },
+];
+
+const POINT_LAYOUTS = [
+  { value: 'inline', label: 'New' },
+  { value: 'below', label: 'Old' },
+];
+
 const VARIANTS = [
-  { value: 1, label: 'Cards' },
   { value: 2, label: 'Grouped' },
+  { value: 1, label: 'Cards' },
 ];
 
 // Slide cart with the Delivery step. Texts and font sizes come from the admin part (after Save).
 // Everything else lives only in this page (a reload starts over), except the variant switch.
 function Storefront() {
-  const [settings] = useFeatureSettings(DEFAULT_SETTINGS);
+  const [savedSettings] = useFeatureSettings(DEFAULT_SETTINGS);
+  // Empty texts show their defaults, as in production.
+  // TEMPORARY: the Checkout buttons variant picked in the admin prototype settings (labels, secondary button).
+  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
+  const settings = withDefaultTexts(savedSettings, actionsVariant);
   // TEMPORARY: compares the two ways a chosen method can show, until the team picks one.
-  const [variant, setVariant] = usePersistentState('slide-cart-delivery:variant', 1);
+  const [variant, setVariant] = usePersistentState(VARIANT_KEY, 2);
   // TEMPORARY: compares ways to go from the cart to the Delivery step and back.
   const [transition, setTransition] = usePersistentState('slide-cart-delivery:transition', 'parallax');
+  // TEMPORARY: compares two looks of a checked radio button.
+  const [radio, setRadio] = usePersistentState(RADIO_KEY, 'check');
+  // TEMPORARY: compares two ways a chosen pickup point shows in its method's card.
+  const [pointLayout, setPointLayout] = usePersistentState(POINT_LAYOUT_KEY, 'inline');
+  // TEMPORARY: compares the border width of the selected shipping method card.
+  const [selectedBorder, setSelectedBorder] = usePersistentState(SELECTED_BORDER_KEY, '1');
+  // TEMPORARY: with Custom accent color on, the selected card's border is the accent at 40–100%.
+  const [accentBorder, setAccentBorder] = usePersistentState(ACCENT_BORDER_KEY, '100');
+  // TEMPORARY: compares how the Delivery summary shows order discounts.
+  const [subtotalMode, setSubtotalMode] = usePersistentState(SUBTOTAL_MODE_KEY, 'rows');
 
   const [cart, setCart] = useState(INITIAL_CART);
   const [isCartOpen, setCartOpen] = useState(true);
@@ -98,13 +159,13 @@ function Storefront() {
   //   – the code is complete again: they load again. The same code keeps the chosen method and point;
   //     a different code keeps a home delivery but drops a pickup method with its point (it was near
   //     the old address), so the customer picks a point again;
-  //   – the customer leaves the field with an incomplete (or empty) code, or "Continue to checkout"
+  //   – the customer leaves the field with an incomplete (or empty) code, or "Checkout"
   //     with an incomplete code: back to the info box.
   // Postal code error: shown once the customer leaves the field with a code that's filled in but not valid –
   // incomplete, or one that doesn't exist (known when the answer comes, also if it comes after they left).
   // While they're in the field, the suggestions say "No matching postal codes" instead (and would cover it).
   // Once shown, it stays (also back in the field) until the code changes. An empty field gets it only
-  // from "Continue to checkout".
+  // from "Checkout".
   const complete = isCompletePostalCode(country, postalCode);
   const loadKey = complete ? `${country} ${postalCode}` : null;
   const [methodsState, setMethodsState] = useState('none');
@@ -143,7 +204,12 @@ function Storefront() {
   }, [loadKey]);
 
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  // Applied discount codes (DISCOUNT_CODES), the same on the cart step and the Delivery step; the Delivery step
+  // gets the cart priced with them.
+  const [discountCodes, setDiscountCodes] = useState([]);
+  const discounts = { codes: discountCodes, onChange: setDiscountCodes };
+  const pricing = priceCart(cart, discountCodes);
+  const subtotal = pricing.total;
   const selected = METHODS.find((method) => method.id === selectedId);
   const pickupPoint = selected?.pickupPoints && pickupPoints[selected.id];
 
@@ -200,7 +266,7 @@ function Storefront() {
   // From "Change", the point chosen before stays.
   const closeModal = () => setModal(null);
 
-  // "Continue to checkout" while the methods load: it waits for them (spinner, step locked – as Shopify
+  // "Checkout" while the methods load: it waits for them (spinner, step locked – as Shopify
   // checkout does), then goes on by itself – to checkout, or to the error if the code or method isn't valid.
   const [continuing, setContinuing] = useState(false);
   useEffect(() => {
@@ -271,11 +337,22 @@ function Storefront() {
 
   const delivery = settings.enabled;
 
+  // Secondary checkout button (Checkout buttons settings), on the cart and the Delivery step: "Stay on page"
+  // closes the cart. "Go to cart page" (only with Delivery off) and "Custom link" lead out of the prototype –
+  // they do nothing here.
+  const secondaryAction = () => {
+    if (settings.secondaryAction === 'stay' || (delivery && settings.secondaryAction === 'cartPage')) {
+      setCartOpen(false);
+    }
+  };
+
   return (
-    <div className="delivery-store">
+    // Design settings: the desktop cart width here, the rest on the cart. The corner radius also here, so the
+    // demo store's product cards match the cart (TEMPORARY prototype choice – a real theme has its own).
+    <div className="delivery-store" style={{ '--sf-slide-cart-width': `${settings.cartWidth}px`, ...cornerStyle(settings) }}>
       {/* TEMPORARY – not part of the design: prototype settings (same look as the other Candy Rack prototypes). */}
       <div className="prototype-bar">
-        {/* Desktop only, like the hint below – the mobile bar has room for one setting. */}
+        {/* Desktop only, like the postal code hint – the mobile bar has room for one setting. */}
         <div className="prototype-bar__ctrl prototype-bar__desktop">
           <span className="prototype-bar__label" id="prototype-transition">
             Step transition
@@ -287,23 +364,6 @@ function Storefront() {
                 type="button"
                 aria-pressed={transition === value}
                 onClick={() => setTransition(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="prototype-bar__ctrl">
-          <span className="prototype-bar__label" id="prototype-variant">
-            Variant
-          </span>
-          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-variant">
-            {VARIANTS.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={variant === value}
-                onClick={() => setVariant(value)}
               >
                 {label}
               </button>
@@ -323,57 +383,179 @@ function Storefront() {
             ))}
           </dl>
         </div>
+        {/* The sample discount codes (DISCOUNT_CODES) – any other code is invalid. Desktop only. */}
+        <div className="prototype-bar__ctrl prototype-bar__desktop prototype-bar__hint">
+          <span className="prototype-bar__label">Discount codes</span>
+          <dl className="prototype-bar__codes">
+            <div>
+              <dt>Product</dt>
+              <dd>P10</dd>
+            </div>
+            <div>
+              <dt>Order</dt>
+              <dd>O10</dd>
+            </div>
+            <div>
+              <dt>Shipping</dt>
+              <dd>FREE</dd>
+            </div>
+          </dl>
+        </div>
+        <div className="prototype-bar__ctrl">
+          <span className="prototype-bar__label" id="prototype-variant">
+            Variant
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-variant">
+            {VARIANTS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={variant === value}
+                onClick={() => setVariant(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="prototype-bar__ctrl prototype-bar__desktop">
+          <span className="prototype-bar__label" id="prototype-point-layout">
+            Layout
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-point-layout">
+            {POINT_LAYOUTS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={pointLayout === value}
+                onClick={() => setPointLayout(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="prototype-bar__ctrl prototype-bar__desktop">
+          <span className="prototype-bar__label" id="prototype-radio">
+            Radio button
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-radio">
+            {RADIOS.map(({ value, label }) => (
+              <button key={value} type="button" aria-pressed={radio === value} onClick={() => setRadio(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="prototype-bar__ctrl prototype-bar__desktop">
+          <span className="prototype-bar__label" id="prototype-order-discounts">
+            Order discounts
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-order-discounts">
+            {SUBTOTAL_MODES.map(({ value, label }) => (
+              <button key={value} type="button" aria-pressed={subtotalMode === value} onClick={() => setSubtotalMode(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="prototype-bar__ctrl prototype-bar__desktop">
+          <span className="prototype-bar__label" id="prototype-selected-border">
+            Selected border
+          </span>
+          <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-selected-border">
+            {SELECTED_BORDERS.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={selectedBorder === value}
+                onClick={() => setSelectedBorder(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {/* Only with Design › Custom accent color on – without it the border is the text color at 40%. */}
+        {settings.customAccent && (
+          <div className="prototype-bar__ctrl prototype-bar__desktop">
+            <span className="prototype-bar__label" id="prototype-accent-border">
+              Accent border
+            </span>
+            <div className="prototype-bar__seg" role="group" aria-labelledby="prototype-accent-border">
+              {ACCENT_BORDERS.map(({ value, label }) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={accentBorder === value}
+                  onClick={() => setAccentBorder(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
+      {/* After "Checkout": a stand-in for Shopify checkout – only the chosen shipping. */}
       <header className="store-header">
-        <strong>Demo store</strong>
+        <strong>{checkedOut ? 'Demo store checkout' : 'Demo store'}</strong>
         <button type="button" className="link-button" onClick={openCart}>
-          Cart ({count})
+          {checkedOut ? 'Cart' : `Cart (${count})`}
         </button>
       </header>
 
       <main className="store-main">
-        {checkedOut && (
-          <div className="store-notice">
-            <p>
-              <strong>The customer goes to Shopify checkout</strong> (not part of the prototype).
-            </p>
+        {checkedOut ? (
+          <div className="store-checkout">
             {delivery && selected && (
-              <p className="muted">
-                {selected.title}
-                {pickupPoint && ` – ${pickupPoint.name}`}, {formatMoney(selected.price, CURRENCY)}
-              </p>
+              <section className="store-checkout__section">
+                <h2 className="store-checkout__heading">Shipping method</h2>
+                <ChosenShippingMethod
+                  currency={CURRENCY}
+                  method={selected}
+                  pickupPoint={pickupPoint}
+                  discountCodes={discountCodes}
+                />
+              </section>
             )}
             <button type="button" className="secondary-button" onClick={openCart}>
               Back to cart
             </button>
           </div>
-        )}
-        <div className="store-products">
-          {PRODUCTS.map((product) => (
-            <div key={product.id} className="store-product">
-              <img className="store-product__image" src={product.image} alt="" />
-              <div>
-                <div className="store-product__title">{product.title}</div>
-                <div className="muted">{formatMoney(product.price, CURRENCY)}</div>
+        ) : (
+          <div className="store-products">
+            {PRODUCTS.map((product) => (
+              <div key={product.id} className="store-product">
+                <img className="store-product__image" src={product.image} alt="" />
+                <div>
+                  <div className="store-product__title">{product.title}</div>
+                  <div className="muted">{formatMoney(product.price, CURRENCY)}</div>
+                </div>
+                {/* Loading: the label stays (invisible) so the button keeps its size, the spinner sits over it. */}
+                <button
+                  type="button"
+                  className={`secondary-button${addingIds.includes(product.id) ? ' secondary-button--loading' : ''}`}
+                  aria-busy={addingIds.includes(product.id)}
+                  onClick={() => addToCart(product)}
+                >
+                  <span className="secondary-button__label">Add to cart</span>
+                  <span className="secondary-button__spinner" style={{ '--spinner-icon': `url("${spinnerIcon}")` }} aria-hidden="true" />
+                </button>
               </div>
-              {/* Loading: the label stays (invisible) so the button keeps its size, the spinner sits over it. */}
-              <button
-                type="button"
-                className={`secondary-button${addingIds.includes(product.id) ? ' secondary-button--loading' : ''}`}
-                aria-busy={addingIds.includes(product.id)}
-                onClick={() => addToCart(product)}
-              >
-                <span className="secondary-button__label">Add to cart</span>
-                <span className="secondary-button__spinner" style={{ '--spinner-icon': `url("${spinnerIcon}")` }} aria-hidden="true" />
-              </button>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </main>
 
       <div className={`overlay${isCartOpen ? ' is-open' : ''}`} onClick={() => setCartOpen(false)} />
-      <aside className={`slide-cart${isCartOpen ? ' is-open' : ''}`} aria-label="Cart" aria-hidden={!isCartOpen}>
+      <aside
+        className={`slide-cart${isCartOpen ? ' is-open' : ''}`}
+        style={designStyle(settings)}
+        aria-label="Cart"
+        aria-hidden={!isCartOpen}
+      >
         <StepTransition
           step={delivery && step === 'delivery' && cart.length > 0 ? 'delivery' : 'cart'}
           transition={transition}
@@ -386,7 +568,9 @@ function Storefront() {
                 methodsState={methodsState}
                 settings={settings}
                 currency={CURRENCY}
-                subtotal={subtotal}
+                pricing={pricing}
+                subtotalMode={subtotalMode}
+                discounts={discounts}
                 countries={COUNTRIES}
                 country={country}
                 postalCode={postalCode}
@@ -396,6 +580,10 @@ function Storefront() {
                 errors={errors}
                 errorKey={errorKey}
                 variant={variant}
+                radio={radio}
+                pointLayout={pointLayout}
+                selectedBorder={selectedBorder}
+                accentBorder={accentBorder}
                 onCountryChange={changeCountry}
                 onPostalCodeChange={changePostalCode}
                 onPostalCodeFocus={() => {
@@ -408,6 +596,7 @@ function Storefront() {
                 onClose={() => setCartOpen(false)}
                 continuing={continuing}
                 onContinue={continueToCheckout}
+                onSecondary={secondaryAction}
               />
             ) : (
               // Figma 1.1: with Delivery on, the cart leads to the Delivery step instead of checkout.
@@ -415,11 +604,21 @@ function Storefront() {
                 fullHeight
                 items={cart}
                 currency={CURRENCY}
-                totalLabel="Estimated total"
+                totalLabel={settings.totalTitle}
+                totals={cartTotals(settings)}
+                discounts={discounts}
                 showDiscount
                 note={delivery ? 'Shipping is calculated in the next step' : undefined}
-                checkoutLabel={delivery ? 'Continue to delivery' : 'Checkout'}
-                onCheckout={delivery ? () => setStep('delivery') : checkout}
+                actions={
+                  // With Delivery on, the primary button always goes to the Delivery step; with it off, to
+                  // checkout (or the cart page – out of the prototype, so to checkout too).
+                  <CheckoutButtons
+                    settings={settings}
+                    label={settings.cartButtonLabel.replaceAll(TOTAL_VARIABLE, formatMoney(subtotal, CURRENCY))}
+                    onPrimary={delivery ? () => setStep('delivery') : checkout}
+                    onSecondary={secondaryAction}
+                  />
+                }
                 onQuantityChange={(id, quantity) =>
                   setCart((current) => current.map((item) => (item.id === id ? { ...item, quantity } : item)))
                 }

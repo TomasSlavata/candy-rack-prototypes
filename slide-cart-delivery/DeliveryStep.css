@@ -1,24 +1,17 @@
 /* Delivery step – see DeliveryStep.jsx. Builds on SlideCart.css (header, footer, total, button),
    storefront tokens only. Font sizes and the link color come from the settings as --delivery-… variables. */
 
-/* Corner style: rounded (storefront, Figma 36.3) or square (admin preview, Figma 37.1). */
-.sf-Delivery {
-  --delivery-radius-control: var(--sf-radius-control);
-  --delivery-radius-card: var(--sf-radius-card);
-}
-
-.sf-Delivery--square {
-  --delivery-radius-control: var(--sf-radius-none);
-  --delivery-radius-card: var(--sf-radius-none);
-}
+/* Corner radius: by kind of element (--sf-corner-… tokens), set by the slide cart's Corner radius setting
+   (design.js). The Delivery designs in Figma (36.3) are its 60%, the admin preview (37.1) its 0%. */
 
 .sf-Delivery p,
 .sf-Delivery h3 {
   margin: 0;
 }
 
-.sf-Delivery .sf-PrimaryButton {
-  border-radius: var(--delivery-radius-control);
+.sf-Delivery .sf-PrimaryButton,
+.sf-Delivery .sf-CheckoutButtons__secondary {
+  border-radius: var(--sf-corner-button);
 }
 
 .sf-Delivery__content {
@@ -44,47 +37,29 @@
   min-width: 0;
 }
 
-.sf-Field__error {
-  color: var(--sf-color-critical);
-}
-
-.sf-TextInput,
 .sf-Select select {
   width: 100%;
   height: var(--sf-input-height);
   padding: 0 var(--sf-space-4);
   border: var(--sf-space-px) solid var(--sf-color-input-border);
-  border-radius: var(--delivery-radius-control);
-  background: var(--sf-color-bg);
+  border-radius: var(--sf-corner-input);
+  background: var(--sf-color-input-bg);
   color: var(--sf-color-text);
   font: inherit;
   outline: none;
 }
 
-/* Typing (Active): a 2px dark border, the padding gives up 1px so the text doesn't move (like the stepper). */
-.sf-TextInput:focus,
+/* Typing (Active) and Hover – like the text input (SlideCart.css). */
 .sf-Select select:focus {
   padding: 0 calc(var(--sf-space-4) - var(--sf-space-px));
   border-width: var(--sf-space-0-5);
-  border-color: var(--sf-color-input-border-active);
+  border-color: var(--sf-color-input-border-focus);
 }
 
-/* Hover (Figma "Select" and "Text Input", State=Hover): darker 1px border. Not on a field with an error,
-   and only on devices that hover. */
 @media (hover: hover) {
-  .sf-TextInput:not(.sf-TextInput--error):hover,
-  .sf-Select select:hover {
+  .sf-Select select:not(:focus):hover {
     border-color: var(--sf-color-input-border-active);
   }
-}
-
-/* Error (Figma 1.2.1): 2px red border, light red fill. */
-.sf-TextInput--error,
-.sf-TextInput--error:focus {
-  padding: 0 calc(var(--sf-space-4) - var(--sf-space-px));
-  border-width: var(--sf-space-0-5);
-  border-color: var(--sf-color-critical);
-  background: var(--sf-color-critical-bg);
 }
 
 /* Postal code suggestions: a list under the field, over the content below it.
@@ -109,8 +84,9 @@
   margin: 0;
   padding: var(--sf-space-1) 0;
   border: var(--sf-space-px) solid var(--sf-color-option-border);
-  border-radius: var(--delivery-radius-control);
-  background: var(--sf-color-bg);
+  border-radius: var(--sf-corner-card);
+  /* The inputs' background (Design › Inputs) over the cart's – it lies over content, so never see-through. */
+  background: linear-gradient(var(--sf-color-input-bg), var(--sf-color-input-bg)), var(--sf-color-bg);
   box-shadow: var(--sf-shadow-popover);
   list-style: none;
 }
@@ -200,20 +176,20 @@
   gap: var(--sf-space-2);
 }
 
-/* Info box (before a postal code) and error box (no method chosen). */
+/* Info box (before a postal code) and error box (no method chosen) – both follow Delivery › Banners › Font size. */
 .sf-InfoBox,
 .sf-ErrorBox {
   display: flex;
   align-items: flex-start;
   gap: var(--sf-space-3);
   padding: var(--sf-space-3-5) var(--sf-space-4);
-  border-radius: var(--delivery-radius-card);
+  border-radius: var(--sf-corner-card);
+  font-size: var(--delivery-banner-size);
+  line-height: calc(var(--delivery-banner-size) + var(--sf-space-1-5));
 }
 
 .sf-InfoBox {
   background: var(--sf-color-bg-subtle);
-  font-size: var(--delivery-banner-size);
-  line-height: calc(var(--delivery-banner-size) + var(--sf-space-1-5));
 }
 
 .sf-InfoBox .sf-Icon {
@@ -228,7 +204,8 @@
 }
 
 /* The icon stays centered on the first text line when the banner font size grows. */
-.sf-InfoBox .sf-Icon {
+.sf-InfoBox .sf-Icon,
+.sf-ErrorBox .sf-Icon {
   margin-top: max(0px, calc((var(--delivery-banner-size) + var(--sf-space-1-5) - var(--sf-icon-size)) / 2));
 }
 
@@ -240,22 +217,42 @@
 .sf-OptionCard {
   overflow: hidden;
   border: var(--sf-space-px) solid var(--sf-color-option-border);
-  border-radius: var(--delivery-radius-card);
-  background: var(--sf-color-bg);
+  border-radius: var(--sf-corner-card);
+  background: var(--sf-color-option-bg);
 }
 
 .sf-OptionCard--selected {
-  border-color: var(--sf-color-input-border);
+  border-color: var(--sf-color-option-selected);
 }
 
-/* Variant 1: each card is one method – hovering a card that isn't selected gives it the selected border
-   (never stronger than selected), with the radio inside darkening (only on devices that hover). */
+/* TEMPORARY – accent border (prototype setting, only with Custom accent color on): the selected card's border is
+   the accent at 40, 60 or 80% (100% is the default). */
+.sf-Delivery--accentBorder40 {
+  --sf-color-option-selected: color-mix(in srgb, var(--sf-color-radio) 40%, transparent);
+}
+
+.sf-Delivery--accentBorder60 {
+  --sf-color-option-selected: color-mix(in srgb, var(--sf-color-radio) 60%, transparent);
+}
+
+.sf-Delivery--accentBorder80 {
+  --sf-color-option-selected: color-mix(in srgb, var(--sf-color-radio) 80%, transparent);
+}
+
+/* TEMPORARY – selected border 1.5px (prototype setting): half a pixel more inside the 1px border, so the card's
+   size and content don't move. */
+.sf-Delivery--thickSelected .sf-OptionCard--selected {
+  box-shadow: inset 0 0 0 var(--sf-border-half) var(--sf-color-option-selected);
+}
+
+/* Variant 1: each card is one method – hovering a card that isn't selected gives it a darker border, with the
+   radio inside darkening (only on devices that hover). A selected card and a checked radio keep their look. */
 .sf-OptionCard--choice {
   transition: border-color var(--sf-duration-state) var(--sf-easing-state);
 }
 
 @media (hover: hover) {
-  .sf-OptionCard--choice:hover {
+  .sf-OptionCard--choice:not(.sf-OptionCard--selected):hover {
     border-color: var(--sf-color-input-border);
   }
 }
@@ -289,19 +286,19 @@
   height: var(--sf-icon-size);
   border: var(--sf-space-px) solid var(--sf-color-input-border);
   border-radius: var(--sf-radius-pill);
-  background: var(--sf-color-bg);
+  background: var(--sf-color-input-bg);
   transition: border-color var(--sf-duration-state) var(--sf-easing-state);
 }
 
 @media (hover: hover) {
-  .sf-OptionRow:hover .sf-Radio {
+  .sf-OptionRow:hover .sf-Radio:not(.sf-Radio--checked) {
     border-color: var(--sf-color-input-border-active);
   }
 }
 
 .sf-Radio--checked {
-  border-color: var(--sf-color-primary);
-  background: var(--sf-color-primary);
+  border-color: var(--sf-color-radio);
+  background: var(--sf-color-radio);
 }
 
 .sf-Radio--checked::after {
@@ -312,7 +309,18 @@
   height: var(--sf-space-2);
   margin: auto;
   border-radius: var(--sf-radius-pill);
-  background: var(--sf-color-on-primary);
+  background: var(--sf-color-radio-icon);
+}
+
+/* TEMPORARY – radio "check" (prototype setting): checked shows a white checkmark instead of the dot
+   (Figma CR – Bundles, Radio Button 2043:9374). The icon is a mask, so it takes the color token. */
+.sf-Delivery--checkRadio .sf-Radio--checked::after {
+  inset: calc(-1 * var(--sf-space-px));
+  width: var(--sf-icon-size);
+  height: var(--sf-icon-size);
+  border-radius: 0;
+  -webkit-mask: url('./images/radio-check.svg') center / contain no-repeat;
+  mask: url('./images/radio-check.svg') center / contain no-repeat;
 }
 
 .sf-OptionRow__text,
@@ -372,7 +380,7 @@
   display: block;
   flex-shrink: 0;
   height: var(--sf-space-3);
-  border-radius: var(--sf-radius-pill);
+  border-radius: var(--sf-corner-progress);
   background: var(--sf-color-skeleton);
   animation: sf-skeleton-pulse var(--sf-duration-skeleton) var(--sf-easing-state) infinite;
 }
@@ -380,6 +388,8 @@
 .sf-Skeleton--radio {
   width: var(--sf-icon-size);
   height: var(--sf-icon-size);
+  /* A radio button is always round. */
+  border-radius: var(--sf-radius-pill);
 }
 
 @keyframes sf-skeleton-pulse {
@@ -443,6 +453,48 @@
   white-space: nowrap;
 }
 
+/* TEMPORARY – layout "New" (prototype setting "Layout", Figma CR – Slide Cart 21480:2017): every row has
+   the radio at the top, 12px to the text and 16px to the price; a chosen pickup point takes the place of the
+   method's name and description, with "Change" under it. */
+.sf-Delivery--pointInline .sf-OptionRow {
+  align-items: flex-start;
+  gap: var(--sf-space-3);
+}
+
+.sf-Delivery--pointInline .sf-OptionRow__price {
+  margin-left: var(--sf-space-1);
+}
+
+.sf-Delivery .sf-OptionRow--point {
+  position: relative;
+}
+
+/* The radio's button covers the whole row, so the row selects like the other rows. */
+.sf-Delivery .sf-OptionRow__hit {
+  display: flex;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.sf-Delivery .sf-OptionRow__hit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.sf-OptionRow__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-0-5);
+}
+
+/* Above the radio's button; 6px under the address (2px gap + 4px). */
+.sf-Delivery .sf-OptionRow__change {
+  position: relative;
+  align-self: flex-start;
+  margin: var(--sf-space-1) 0 0;
+}
+
 /* Variant 2: grey box under the chosen method, its top hidden behind the card. */
 .sf-Delivery .sf-SelectDifferent {
   display: flex;
@@ -452,7 +504,7 @@
   width: 100%;
   margin-top: calc(-1 * var(--sf-space-8));
   padding: calc(var(--sf-space-8) + var(--sf-space-3-5)) var(--sf-space-4) var(--sf-space-3-5);
-  border-radius: var(--delivery-radius-card);
+  border-radius: var(--sf-corner-card);
   background: var(--sf-color-bg-subtle);
 }
 
@@ -480,6 +532,21 @@
   gap: var(--sf-space-10);
 }
 
+.sf-ShippingPrice {
+  display: inline-flex;
+  gap: var(--sf-space-1-5);
+}
+
+.sf-ShippingPrice--stacked {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0;
+}
+
+.sf-ShippingPrice__before {
+  color: var(--sf-color-text-muted);
+}
+
 .sf-Delivery__muted {
   color: var(--sf-color-text-muted);
 }
@@ -500,43 +567,43 @@
   color: var(--sf-color-text-disabled);
 }
 
-/* "Continue to checkout" waiting for the methods (as Shopify checkout's "Pay now" while rates load):
-   the step can't be changed and is greyed out, the button shows a spinner instead of its label. */
+/* "Checkout" waiting for the methods (as Shopify checkout's "Pay now" while rates load):
+   the step can't be changed and is greyed out, the button shows a spinner (CheckoutButtons.css). */
 .sf-Delivery__locked {
   opacity: var(--sf-opacity-busy);
   transition: opacity var(--sf-duration-state) var(--sf-easing-state);
 }
 
-.sf-Delivery .sf-PrimaryButton {
-  position: relative;
+/* The chosen shipping on the demo store's checkout page (ChosenShippingMethod, as Shopify checkout shows it):
+   the box of a chosen method from the Delivery step, outside the slide cart – so it sets the base text
+   styles itself. One row: name and price, both semibold. */
+.sf-ChosenMethod {
+  max-width: var(--sf-slide-cart-width);
+  color: var(--sf-color-text);
+  font-family: var(--sf-font);
+  font-size: var(--sf-font-size-md);
+  line-height: var(--sf-line-height-md);
 }
 
-/* Loading (Figma "Primary Large Button", state Loading): the disabled background, a white spinner. */
-.sf-Delivery .sf-PrimaryButton--loading,
-.sf-Delivery .sf-PrimaryButton--loading:hover,
-.sf-Delivery .sf-PrimaryButton--loading:active {
-  background: var(--sf-color-primary-disabled);
-  cursor: default;
+.sf-ChosenMethod *,
+.sf-ChosenMethod *::before,
+.sf-ChosenMethod *::after {
+  box-sizing: border-box;
 }
 
-.sf-PrimaryButton--loading .sf-PrimaryButton__label {
-  visibility: hidden;
+.sf-ChosenMethod__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: var(--sf-font-weight-semibold);
 }
 
-.sf-PrimaryButton__spinner {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.sf-ChosenMethod__price {
+  flex-shrink: 0;
+  font-weight: var(--sf-font-weight-semibold);
+  white-space: nowrap;
 }
 
-.sf-PrimaryButton__spinner .sf-Icon {
-  animation: sf-spin var(--sf-duration-spin) linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sf-PrimaryButton__spinner .sf-Icon {
-    animation: none;
-  }
+/* The struck price before "FREE" stays regular, as Shopify checkout. */
+.sf-ChosenMethod__price .sf-ShippingPrice__before {
+  font-weight: var(--sf-font-weight-regular);
 }

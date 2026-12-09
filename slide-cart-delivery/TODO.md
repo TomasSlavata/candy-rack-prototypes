@@ -1,0 +1,197 @@
+# Slide cart delivery – to do
+
+Everything still open for this prototype, to go through step by step. When an item is done, remove it
+(the commit or PR says what was done). New open items go here too.
+
+## Decisions (prototype)
+
+These have a temporary switch in the prototype until the team picks one:
+
+- [ ] **Variant: Grouped or Cards** – how a chosen shipping method shows; Grouped is the default (storefront
+  prototype settings, the admin preview follows it).
+- [ ] **Step transition** – Parallax (default), Slide, Slide over or Instant (storefront prototype settings).
+- [ ] **Radio button** – checked with a checkmark (the Bundles radio button, Figma CR – Bundles 2043:9374, default)
+  or with a dot (Delivery designs) (storefront prototype settings). The admin preview follows it.
+- [ ] **Layout** – a chosen pickup point in place of the method's name and description with "Change" under it,
+  all rows with the radio at the top ("New", default, Figma CR – Slide Cart 21480:2017, 21484:1667), or its own
+  row with the pin under the method ("Old") (storefront prototype settings, the admin preview follows it).
+- [ ] **Selected border** – the border of the selected shipping method card, 1px (default) or 1.5px (storefront
+  prototype settings, the admin preview follows it).
+- [ ] **Accent border** – with Custom accent color on, the selected shipping method card's border is the accent
+  at 40, 60, 80 or 100% (default); without it the text color at 40% (storefront prototype settings, shown only
+  with the accent on; the admin preview follows it).
+- [ ] **Checkout buttons variant** (prototype setting "Checkout buttons") – Checkout buttons with Delivery on: unavailable actions hidden
+  ("Single radio button"), shown disabled ("All actions"), no Button action for the primary
+  button at all ("No Button action") or two separate buttons ("Separate buttons", default for new testers, `ACTIONS_VARIANT_DEFAULT`; from the meeting with the dev
+  team: the checkout button keeps its settings and shows on the Delivery step, the cart gets its own "Continue to
+  delivery" button with the same look, both labels in Checkout buttons, a modal when turning Delivery on with
+  "Go to cart page" as the primary or secondary action); switch in the admin navigation (Checkout buttons, Delivery and Totals pages).
+- [ ] **"Separate buttons": primary button label names** – with Delivery on, "Button label" becomes "Checkout button
+  label" and "Cart button label" shows above it. Can confuse: the known field changes its name and place; "Cart
+  button" reads like "Go to cart page"; the secondary button keeps "Button label". Proposals: A (recommended) – keep
+  "Button label" (help text: "Goes to checkout. With Delivery on, shown in the Delivery step."), add "Delivery
+  button label" under it (help text: "Shown in the cart with Delivery on, opens the Delivery step."); B – groups
+  "In the cart" and "In the Delivery step", each with "Button label", the look fields shared under them. Kept as
+  is for now.
+- [ ] **"Separate buttons": Delivery section and the buttons** – the Delivery step's buttons are set only in
+  Checkout buttons. Idea: a "Checkout buttons" part in Delivery with "Edit checkout buttons", opening Checkout
+  buttons with the preview on the Delivery step. (Mirroring the label in Delivery was tried and dropped: editable
+  while Delivery is off, and the secondary button would still be missing.)
+
+## Prototype – states and behavior to add
+
+- [ ] **Valid postal code with no shipping methods** – ask the dev team whether it can happen. A design
+  exists (not built): a box with a fixed text instead of the methods, turning into an error on Continue.
+- [ ] **Postal code service down** – what the field and the suggestions do when the service doesn't answer.
+- [ ] **Admin preview of the Delivery step** – rule: the merchant can simulate every state and text they can set,
+  it doesn't have to work like production (e.g. any postal code shows the methods, from the first digit until
+  it's deleted). Go through the states and texts to check nothing settable is missing (suggestions, skeleton,
+  Continue waiting and step transitions aren't shown now).
+
+## Questions for the dev / product team
+
+- [ ] **Design › Inputs › Custom background color** – where it applies (off: no fill, whatever is behind shows;
+  on: the color). On (white) by default – existing merchants with a non-white cart or footer background would get
+  white fields after release; keep it off for them (as production today)? In the prototype: quantity stepper, Country, Postal code, the postal code suggestions
+  (over the cart background when Transparent, as they lie over content) and an unchecked radio button. Not in
+  the prototype, to apply in production too:
+  - discount code input (footer) – today the Footer background color
+  - variant selects (free gift, Cart block and Line item offers) – today hard-coded white
+  - unchecked Terms and conditions checkbox – today hard-coded white
+
+  Not for: shipping method cards, info and error boxes, "Select different shipping method", buttons, offer cards
+  and other surfaces with their own Background color.
+
+- [ ] **Postal code data** – which service gives the suggestions and checks that a code exists; what happens
+  with codes the service doesn't know (the prototype treats them as invalid); overlap with browser autofill.
+- [ ] **United States** – ZIP code and state (no sample data, no state field in the prototype).
+- [ ] **`{{total}}` variable** – one variable for both buttons (the estimated total: cart without shipping,
+  Delivery step with it), replacing `{{subtotal}}`. What does `{{subtotal}}` return today (before or after
+  discounts)? Keep `{{subtotal}}` working as an alias for merchants who use it.
+- [ ] **Cart button label default** – while not changed it follows Delivery ("Checkout" / "Continue to
+  delivery"). Should a saved "Checkout" of existing merchants count as not changed?
+- [ ] **Accessibility of errors** – link each error to its field (`aria-describedby`, `aria-invalid`) and
+  announce it to screen readers.
+
+## Design (Figma)
+
+- [ ] **Error and info box together** – an invalid postal code shows "Enter a valid postal code" under the
+  field and the info box with a similar text in Shipping method. Keep both?
+- [ ] **Grouped variant, expanded state** – no design yet.
+- [ ] **Card hover (Cards variant)** – 40% like a selected card (now) or a weaker 30%?
+- [ ] **Secondary button defaults** – Figma: border `#C8CACC`, hover `#888A8C`. Production admin: `#A9AAAB`,
+  hover `#282A2C`. The prototype uses the production values – align.
+- [ ] **Variables for the new designs** – once the prototype is approved, add Figma variables for the values
+  below (the prototype uses temporary ones).
+
+### Colors – derived from the Design settings
+
+In Figma, colors are Semantic tokens aliasing Primitive tokens: a Design setting at an opacity
+(e.g. `Text/Secondary` → `Text/70`). These prototype tokens have no variable yet; the prototype derives
+them like the nearest existing one (`slide-cart-delivery/design.js`):
+
+| Prototype token | Used for | Temporary value | Like |
+|---|---|---|---|
+| `--sf-color-option-border` | border of a shipping method card that isn't selected | Text color 20% | `Border/Secondary` |
+| `--sf-color-bg-subtle` | info box, "Select different shipping method" | Text color 5% | `Bg/Thumbnail` |
+| `--sf-color-skeleton` | loading skeleton bars | Text color 10% | `Bg/Tag` |
+
+### New Design settings – no Figma variables yet
+
+| Setting | Prototype token | Default |
+|---|---|---|
+| Inputs › Custom background color | `--sf-color-input-bg` | on (default): `#FFFFFF`; off: transparent |
+| Custom accent color | `--sf-color-radio`, `--sf-color-input-border-focus`, `--sf-color-option-selected` | off: Text color (a selected card: Text color 40%); on: `#282A2C` |
+| Checkmark color | `--sf-color-radio-icon` | `#FFFFFF` |
+| Delivery › Shipping option › Background color | `--sf-color-option-bg` | `#FFFFFF` |
+
+### Other values not in Figma yet
+
+| Prototype token | Used for | Value |
+|---|---|---|
+| `--sf-shadow-popover` | postal code suggestions list | `0 4px 16px rgba(0, 0, 0, 0.12)` |
+| `--sf-duration-skeleton` | one pulse of a loading skeleton | 1.6 s |
+| `--sf-opacity-skeleton-dim` | skeleton at the low point of its pulse | 40% |
+| `--sf-offset-step-under` | step transition "Parallax": how far the step underneath shifts | −25% |
+| `--sf-shadow-step` | step transition: edge of the step on top | `-8px 0 24px rgba(0, 0, 0, 0.12)` |
+
+### Corner radius of the Delivery step
+
+Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-corner-…` tokens):
+
+| Element | Kind |
+|---|---|
+| Country select, Postal code | Text Input |
+| Postal code suggestions list | Card |
+| Shipping method cards, "Select different shipping method", info and error box | Card |
+| Checkout, secondary button | Button |
+| Back, close | Small Icon Button |
+| Loading skeleton bars | Divider |
+| Radio button | always round (not part of the scale) |
+
+## Admin
+
+- [ ] **Delivery › Banners (changed from Figma "Banner")** – the section holds both boxes above the methods: Info text
+  (was Text), Error text (was Shipping method › Error message) and one Font size for both boxes (the error box had a
+  fixed 14px). Shipping method keeps Title and Font size; Postal code › Error message stays with its field. Update
+  Figma "37.1 Admin • Shipping Method".
+- [ ] **Totals (renamed from "Total")** – the slide cart section is "Totals" in the prototype (navigation and card
+  heading; the block for the Estimated total row stays "Total"). Production and its URL (`tab=total`) say "Total" –
+  tell the dev team.
+- [ ] **Where the Shipping row's texts live** – prototype setting "Totals" in the admin navigation
+  (TEMPORARY, `SHIPPING_SETTINGS_KEY`): "In Delivery" (A) – Delivery › Total section; "In Totals" (B) – the Totals
+  page, a Shipping block between Subtotal and discounts and Savings (only with Delivery
+  on; its fields switch the preview to the Delivery step). Default for new testers: "In Totals"
+  (`SHIPPING_SETTINGS_DEFAULT`). Pick one, then remove the other and the switch.
+- [ ] **Where "Show order discount in preview" is** – prototype setting "Preview" in the admin navigation
+  (TEMPORARY, `PREVIEW_CONTROL_KEY`), on the Totals page:
+  - "Band at the bottom" (1, default, as in production) – the grey Preview band at the bottom of the card;
+  - "Band in Subtotal" (2) – the grey band right in Subtotal and discounts;
+  - "Icon button" (3) – on the right of the Subtotal and discounts heading: ViewIcon with tooltip "Show order discount
+    in preview", once on HideIcon with "Hide order discount in preview" (tooltip `width="wide"`);
+  - "Box in Subtotal" (4) – the checkbox in a grey box with rounded corners at the bottom of Subtotal and discounts;
+  - "Button in Subtotal" (5) – a button (secondary) with the eye icon and its label (Show / Hide order discount in preview)
+    at the bottom of Subtotal and discounts;
+  - "Tertiary button in Subtotal" (6) – the same as a tertiary button (no border);
+  - "Tertiary button in box" (7) – the tertiary button in the grey box of variant 4;
+  - "Box at the top" (8) and "Tertiary button in box at the top" (9) – the grey boxes of 4 and 7 under the Totals
+    heading: the order discount shows Savings too, not just Subtotal and discounts.
+  Pick one, then remove the others and the switch. Later maybe "Show free shipping in preview" for Shipping › Free
+  shipping value. The winning variant then goes to every slide cart section with a preview option: Line item ("Show
+  line item offers in preview", `tab=lineItemOffers`) and Cart block ("Show embedded block offers in preview",
+  `tab=embeddedBlockOffers`), which have it in production too, and Free gift (`tab=freeGifts`), which gets a new one.
+- [x] **Discounts in the admin previews** – as in production (candyrack repo, SlideCartSettings › DiscountInput and
+  FooterSubtotalSection): Apply always shows the error, no code is checked; "Show order discount in preview" adds
+  the fixed ORDER10 (−1.50, not a percentage) as a tag and a row under Subtotal; the tag's remove does nothing.
+  The storefront keeps the working sample codes P10, O10 and FREE.
+- [ ] **Discounts in the Delivery step** – tested in Shopify checkout (P10 + O10 + FREE). Done: the free shipping
+  code shows under Shipping once a method is chosen; a method card shows the struck price above "FREE",
+  the summary the struck price and "FREE" side by side (Figma 2.3 Footer), the checkout stand-in after Checkout
+  the struck price above "FREE". To decide
+  (proposals):
+  - order discounts in the summary – prototype setting "Order discounts" (TEMPORARY, `SUBTOTAL_MODE_KEY`):
+    "Code rows" (A) – Subtotal after product discounts, as on the cart step, with a row for each order code under it
+    (Figma 2.3 Footer); "In subtotal" (C) – Subtotal after all discounts, no code rows. Pick one, then remove the
+    other and the switch. Both follow Show subtotal and discounts;
+  - done: a Savings row (product + order + free shipping on the chosen method) above Estimated total, as in the
+    cart, following Show savings – check with the team;
+  - done: the "FREE" text as a setting – Delivery › Total › Free shipping value (default "FREE");
+  - a method that's already free keeps the code, shows "FREE" without a struck price (Shopify removes a free shipping
+    code for free in-store pickup). Dev team: does a free shipping code apply to pickup points, any rate limit?
+- [ ] **Texts not in the settings** – "Searching…", "No matching postal codes" (and the fixed text of the
+  no-methods state, if built). Should merchants be able to change them?
+- [ ] **Page actions** – production has Preview, More actions and Deactivate; the prototype has
+  Restore to defaults.
+- [ ] **Slide cart navigation** – production rows are 36 px with a medium label; Polaris ActionList can't
+  do that (32 px, regular).
+
+## Known limits of the prototype (no action needed unless they matter)
+
+- Custom CSS (Design) is only a field, not applied.
+- The pickup point app is a rough mock of Globe (no map on phones, made-up points).
+- Slide cart sections other than Design, Checkout buttons and Delivery have no page.
+- `FontSizeField` exists twice (`shared/custom` and the rewards bar's `AppearanceSection.jsx`).
+
+## Git
+
+- [ ] Push `prototype/slide-cart-delivery` and open a pull request (local commits only so far).

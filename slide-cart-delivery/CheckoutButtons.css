@@ -1,0 +1,100 @@
+/* Checkout buttons – see CheckoutButtons.jsx. Inside the slide cart (SlideCart.css gives the base
+   .sf-PrimaryButton); the merchant's colors and sizes come in as --cb-… variables, the rest is storefront tokens.
+   Corner radius: --sf-corner-button (the Corner radius setting). */
+
+.sf-CheckoutButtons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+  margin-top: var(--sf-space-1);
+}
+
+/* Primary button: the merchant's colors, font size and border (inset, so the button keeps its size). */
+.sf-SlideCart .sf-CheckoutButtons .sf-CheckoutButtons__primary {
+  position: relative;
+  background: var(--cb-primary-bg);
+  color: var(--cb-primary-text);
+  box-shadow: inset 0 0 0 var(--cb-primary-border-width) var(--cb-primary-border);
+  font-size: var(--cb-primary-size);
+  line-height: calc(var(--cb-primary-size) + var(--sf-space-1-5));
+}
+
+.sf-SlideCart .sf-CheckoutButtons .sf-CheckoutButtons__primary:hover,
+.sf-SlideCart .sf-CheckoutButtons .sf-CheckoutButtons__primary:active {
+  background: var(--cb-primary-bg-hover);
+  color: var(--cb-primary-text-hover);
+  box-shadow: inset 0 0 0 var(--cb-primary-border-width) var(--cb-primary-border-hover);
+}
+
+/* Secondary button: as large as the primary one, the merchant's colors and border. */
+.sf-SlideCart .sf-CheckoutButtons__secondary {
+  padding: var(--sf-space-3) var(--sf-space-5);
+  border-radius: var(--sf-corner-button);
+  background: var(--cb-secondary-bg);
+  color: var(--cb-secondary-text);
+  box-shadow: inset 0 0 0 var(--cb-secondary-border-width) var(--cb-secondary-border);
+  font-size: var(--cb-primary-size);
+  line-height: calc(var(--cb-primary-size) + var(--sf-space-1-5));
+  font-weight: var(--sf-font-weight-semibold);
+  transition:
+    background-color var(--sf-duration-state) var(--sf-easing-state),
+    color var(--sf-duration-state) var(--sf-easing-state),
+    box-shadow var(--sf-duration-state) var(--sf-easing-state);
+}
+
+.sf-SlideCart .sf-CheckoutButtons__secondary:hover,
+.sf-SlideCart .sf-CheckoutButtons__secondary:active {
+  background: var(--cb-secondary-bg-hover);
+  color: var(--cb-secondary-text-hover);
+  box-shadow: inset 0 0 0 var(--cb-secondary-border-width) var(--cb-secondary-border-hover);
+}
+
+/* Secondary as a text link: the merchant's text colors, underlined. */
+.sf-SlideCart .sf-CheckoutButtons__link {
+  align-self: center;
+  padding: var(--sf-space-1);
+  color: var(--cb-secondary-text);
+  text-decoration: underline;
+  transition: color var(--sf-duration-state) var(--sf-easing-state);
+}
+
+.sf-SlideCart .sf-CheckoutButtons__link:hover {
+  color: var(--cb-secondary-text-hover);
+}
+
+/* Loading (Figma "Primary Large Button", state Loading): the disabled background, a white spinner. */
+.sf-SlideCart .sf-CheckoutButtons .sf-PrimaryButton--loading,
+.sf-SlideCart .sf-CheckoutButtons .sf-PrimaryButton--loading:hover,
+.sf-SlideCart .sf-CheckoutButtons .sf-PrimaryButton--loading:active {
+  background: var(--sf-color-primary-disabled);
+  color: var(--sf-color-on-primary);
+  box-shadow: none;
+  cursor: default;
+}
+
+.sf-PrimaryButton--loading .sf-PrimaryButton__label {
+  visibility: hidden;
+}
+
+.sf-PrimaryButton__spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sf-PrimaryButton__spinner .sf-Icon {
+  animation: sf-spin var(--sf-duration-spin) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-SlideCart .sf-CheckoutButtons__secondary,
+  .sf-SlideCart .sf-CheckoutButtons__link {
+    transition: none;
+  }
+
+  .sf-PrimaryButton__spinner .sf-Icon {
+    animation: none;
+  }
+}

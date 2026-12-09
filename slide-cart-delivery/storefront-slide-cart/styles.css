@@ -14,11 +14,6 @@
   }
 }
 
-/* Figma "1.1 Cart" uses the rounded corner style (12px button and stepper), like the Delivery step. */
-.delivery-store .sf-SlideCart .sf-PrimaryButton,
-.delivery-store .sf-QuantityStepper {
-  border-radius: var(--sf-radius-control);
-}
 
 /* ——— TEMPORARY prototype settings (not part of the design) ———
    Prototype chrome, not the store: it copies the iOS-style settings panel of the other
@@ -100,14 +95,14 @@
   }
 }
 
-/* Hint under the settings: a grey box with a two-column list of countries and the digits to type. */
+/* Hint between the settings: a grey box with a two-column list of countries and the digits to type. */
 
 .prototype-bar__codes {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin: 0;
-  /* Same grey fill and corners as the segmented control above. */
+  /* Same grey fill and corners as the segmented controls. */
   padding: 8px 10px;
   border-radius: 9px;
   background: var(--pb-fill);
@@ -203,7 +198,7 @@
 .store-product__image {
   width: 100%;
   aspect-ratio: 1;
-  border-radius: var(--sf-radius);
+  border-radius: var(--sf-corner-thumbnail);
   object-fit: contain;
 }
 
@@ -211,16 +206,26 @@
   font-weight: var(--sf-font-weight-semibold);
 }
 
-.store-notice {
+.store-checkout {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--sf-space-3);
-  margin-bottom: var(--sf-space-6);
+  gap: var(--sf-space-6);
 }
 
-.store-notice p {
+.store-checkout__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+  width: 100%;
+}
+
+.store-checkout__heading {
   margin: 0;
+  /* Same size as "Shipping method" on the Delivery step (its default 16px / 22px). */
+  font-size: var(--sf-font-size-lg);
+  line-height: var(--sf-line-height-lg);
+  font-weight: var(--sf-font-weight-semibold);
 }
 
 .muted {
@@ -238,7 +243,7 @@
   position: relative;
   padding: var(--sf-space-2) var(--sf-space-4);
   border: var(--sf-space-px) solid var(--sf-color-primary);
-  border-radius: var(--sf-radius-pill);
+  border-radius: var(--sf-corner-button);
   background: var(--sf-color-bg);
   color: var(--sf-color-primary);
 }
