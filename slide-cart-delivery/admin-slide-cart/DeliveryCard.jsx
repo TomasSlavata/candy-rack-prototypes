@@ -71,7 +71,7 @@ const SECTIONS = [
       { key: 'changeLinkColor', label: 'Text link color', type: 'color' },
     ],
   },
-  // TEMPORARY: only with the Shipping settings variant "In Delivery" (settings.js) – otherwise on the Total page.
+  // TEMPORARY: only with the Total variant "In Delivery" (settings.js) – otherwise on the Total page.
   { title: 'Total', fields: SHIPPING_FIELDS },
   {
     title: 'Primary button',
@@ -114,11 +114,11 @@ export function DeliveryCard({ settings, onChange }) {
   // A dismissed banner stays dismissed for this viewer (not a setting – it isn't saved with the page).
   const [bannerDismissed, setBannerDismissed] = usePersistentState('slide-cart-delivery:banner-dismissed', false);
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
-  // TEMPORARY: Button action variant (settings.js). "Separate buttons": the Delivery step's button is the
+  // TEMPORARY: Checkout buttons variant (settings.js). "Separate buttons": the Delivery step's button is the
   // checkout button, its label is in Checkout buttons – so no Primary button section here.
   const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
   const separate = actionsVariant === 'separate';
-  // TEMPORARY: Shipping settings variant (settings.js) – "In Total" moves the Total section to the Total page.
+  // TEMPORARY: Total variant (settings.js) – "In Total" moves the Total section to the Total page.
   const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
   const sections = SECTIONS.filter(
     (section) =>

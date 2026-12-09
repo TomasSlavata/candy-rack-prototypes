@@ -77,7 +77,7 @@ export const DEFAULT_SETTINGS = {
   // The cart step's button label: null until the merchant edits it – the field then shows the default for the
   // Delivery state as its value (checkoutButtonDefault); '' after they clear it (the default as placeholder).
   checkoutButtonLabel: null,
-  // Button action variant "Separate buttons" only: the cart step's own button with Delivery on (the checkout
+  // Checkout buttons variant "Separate buttons" only: the cart step's own button with Delivery on (the checkout
   // button then shows on the Delivery step with checkoutButtonLabel).
   deliveryButtonLabel: 'Continue to delivery',
   primaryFontSize: 16,
@@ -168,7 +168,7 @@ export const checkoutButtonDefault = (settings, actionsVariant) =>
 
 // As in production: a text setting left empty shows its default as the field's placeholder, and the default
 // is what the slide cart shows – so no label, title or button is ever empty. For the storefront and previews.
-// Also resolves the Button action variant, so the parts only read:
+// Also resolves the Checkout buttons variant, so the parts only read:
 //   cartButtonLabel  – the cart step's primary button
 //   buttonLabel      – the Delivery step's primary button
 export function withDefaultTexts(settings, actionsVariant) {

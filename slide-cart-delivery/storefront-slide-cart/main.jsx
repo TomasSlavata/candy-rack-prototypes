@@ -121,7 +121,7 @@ const VARIANTS = [
 function Storefront() {
   const [savedSettings] = useFeatureSettings(DEFAULT_SETTINGS);
   // Empty texts show their defaults, as in production.
-  // TEMPORARY: the Button action variant picked in the admin prototype settings (labels, secondary button).
+  // TEMPORARY: the Checkout buttons variant picked in the admin prototype settings (labels, secondary button).
   const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
   const settings = withDefaultTexts(savedSettings, actionsVariant);
   // TEMPORARY: compares the two ways a chosen method can show, until the team picks one.

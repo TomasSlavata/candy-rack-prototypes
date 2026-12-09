@@ -11,7 +11,7 @@ import { Field, SHIPPING_FIELDS } from './DeliveryCard.jsx';
 //   the Delivery step, the others: the cart step)
 export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscountChange, onPreviewStep = () => {} }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
-  // TEMPORARY: Shipping settings variant "In Total" (settings.js) – the Shipping row's texts are here, with Delivery on.
+  // TEMPORARY: Total variant "In Total" (settings.js) – the Shipping row's texts are here, with Delivery on.
   const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
   const showShipping = shippingSettings === 'total' && settings.enabled;
   const showCart = () => onPreviewStep('cart');

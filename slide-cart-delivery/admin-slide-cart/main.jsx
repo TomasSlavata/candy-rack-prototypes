@@ -383,12 +383,12 @@ function SlideCartSettings() {
   const [settings, setSettings] = useState(saved);
   const isDirty = JSON.stringify(settings) !== JSON.stringify(saved);
   const [toast, setToast] = useState(null);
-  // TEMPORARY: Button action variant (settings.js), picked in the admin navigation.
+  // TEMPORARY: Checkout buttons variant (settings.js), picked in the admin navigation.
   const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
   const preview = withDefaultTexts(settings, actionsVariant);
   // "Separate buttons" with Delivery on: Checkout buttons previews both steps – picked above the preview, or by
   // focusing a label field (the step that shows that button).
-  // TEMPORARY: Shipping settings variant "In Total" (settings.js): Total previews both steps too – the Delivery step
+  // TEMPORARY: Total variant "In Total" (settings.js): Total previews both steps too – the Delivery step
   // for the Shipping block, picked above the preview or by focusing a field.
   const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
   const twoSteps =
@@ -511,9 +511,9 @@ function PrototypeSettings() {
   return (
     <Box padding="400">
       <BlockStack gap="400">
-        <Select label="Button action variant" options={ACTIONS_VARIANTS} value={actionsVariant} onChange={setActionsVariant} />
+        <Select label="Checkout buttons" options={ACTIONS_VARIANTS} value={actionsVariant} onChange={setActionsVariant} />
         <Select
-          label="Shipping settings"
+          label="Total"
           options={SHIPPING_SETTINGS_VARIANTS}
           value={shippingSettings}
           onChange={setShippingSettings}

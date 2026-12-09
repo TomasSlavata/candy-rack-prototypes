@@ -20,12 +20,19 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **Accent border** – with Custom accent color on, the selected shipping method card's border is the accent
   at 40, 60, 80 or 100% (default); without it the text color at 40% (storefront prototype settings, shown only
   with the accent on; the admin preview follows it).
-- [ ] **Button action variant** – Checkout buttons with Delivery on: unavailable actions hidden
+- [ ] **Checkout buttons variant** (prototype setting "Checkout buttons") – Checkout buttons with Delivery on: unavailable actions hidden
   ("Single radio button"), shown disabled ("All actions"), no Button action for the primary
   button at all ("No Button action") or two separate buttons ("Separate buttons", default for new testers, `ACTIONS_VARIANT_DEFAULT`; from the meeting with the dev
   team: the checkout button keeps its settings and shows on the Delivery step, the cart gets its own "Continue to
   delivery" button with the same look, both labels in Checkout buttons, a modal when turning Delivery on with
   "Go to cart page" as the primary or secondary action); switch in the admin navigation (Checkout buttons, Delivery and Total pages).
+- [ ] **"Separate buttons": primary button label names** – with Delivery on, "Button label" becomes "Checkout button
+  label" and "Cart button label" shows above it. Can confuse: the known field changes its name and place; "Cart
+  button" reads like "Go to cart page"; the secondary button keeps "Button label". Proposals: A (recommended) – keep
+  "Button label" (help text: "Goes to checkout. With Delivery on, shown in the Delivery step."), add "Delivery
+  button label" under it (help text: "Shown in the cart with Delivery on, opens the Delivery step."); B – groups
+  "In the cart" and "In the Delivery step", each with "Button label", the look fields shared under them. Kept as
+  is for now.
 - [ ] **"Separate buttons": Delivery section and the buttons** – the Delivery step's buttons are set only in
   Checkout buttons. Idea: a "Checkout buttons" part in Delivery with "Edit checkout buttons", opening Checkout
   buttons with the preview on the Delivery step. (Mirroring the label in Delivery was tried and dropped: editable
@@ -124,7 +131,7 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 
 ## Admin
 
-- [ ] **Where the Shipping row's texts live** – prototype setting "Shipping settings" in the admin navigation
+- [ ] **Where the Shipping row's texts live** – prototype setting "Total" in the admin navigation
   (TEMPORARY, `SHIPPING_SETTINGS_KEY`): "In Delivery" (A) – Delivery › Total section; "In Total" (B) – the Total
   page, a Shipping block between Subtotal and discounts and Savings ("Shown in the Delivery step.", only with Delivery
   on; its fields switch the preview to the Delivery step). Default for new testers: "In Total"
