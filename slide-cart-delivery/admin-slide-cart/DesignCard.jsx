@@ -29,7 +29,12 @@ export function DesignCard({ settings, onChange, previewAction }) {
               Appears when a customer adds more items than are in stock.
             </Text>
           </BlockStack>
-          <ColorField label="Checkmark color" value={settings.checkmarkColor} onChange={set('checkmarkColor')} />
+          <BlockStack gap="100">
+            <ColorField label="Checkmark color" value={settings.checkmarkColor} onChange={set('checkmarkColor')} />
+            <Text as="p" tone="subdued">
+              Used for checked checkboxes and radio buttons.
+            </Text>
+          </BlockStack>
           {/* The accent: checked checkboxes and radio buttons, selected options and fields being typed in. */}
           <Checkbox
             label="Custom accent color"

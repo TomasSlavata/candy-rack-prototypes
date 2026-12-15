@@ -280,20 +280,19 @@ const FREE_SHIPPING_CODE = 'FREE';
 const INITIAL_DELIVERY_STATE = { postalCode: PREVIEW_POSTAL_CODE, selectedId: null, errors: {}, errorKey: undefined };
 const DELIVERY_PREVIEW_STATES = [
   { label: 'No shipping method selected', value: 'none' },
-  { label: 'Home delivery selected', value: 'home' },
-  { label: 'Pickup point selected', value: 'pickup' },
+  { label: 'Shipping method selected', value: 'selected' },
   { label: 'Postal code error', value: 'postalCodeError' },
   { label: 'Shipping method error', value: 'methodError' },
 ];
 const deliveryPreviewStateOf = (state) =>
-  state.errors.postalCode ? 'postalCodeError' : state.errors.method ? 'methodError' : (state.selectedId ?? 'none');
+  state.errors.postalCode ? 'postalCodeError' : state.errors.method ? 'methodError' : state.selectedId ? 'selected' : 'none';
 // The preview's state for an option; errors scroll into view (errorKey).
 function deliveryStateFor(value, current) {
   const postalCode = current.postalCode.trim() === '' ? PREVIEW_POSTAL_CODE : current.postalCode;
   const errorKey = (current.errorKey ?? 0) + 1;
   if (value === 'postalCodeError') return { postalCode: '', selectedId: null, errors: { postalCode: true }, errorKey };
   if (value === 'methodError') return { postalCode, selectedId: null, errors: { method: true }, errorKey };
-  return { ...current, postalCode, selectedId: value === 'none' ? null : value, errors: {} };
+  return { ...current, postalCode, selectedId: value === 'none' ? null : (current.selectedId ?? 'pickup'), errors: {} };
 }
 
 // Interactive preview of the Delivery step with the edited settings (before they're saved) – the same
@@ -382,22 +381,29 @@ const PREVIEW_CART = [
   { id: 'zoom-fly', title: 'Nike Zoom Fly 5 Premium', variant: '44 / White', price: 100, quantity: 1, image: nikeZoomFly },
 ];
 
+// The preview cart with the stock error (Design's Preview popover, "Stock error"): 2 in stock, both in the cart.
+const PREVIEW_CART_STOCK_ERROR = PREVIEW_CART.map((item) => ({ ...item, quantity: 2, available: 2, stockError: true }));
+
 // discounts – { codes, onChange }: the applied discount codes, shared with the Delivery step preview.
-function CartPreview({ settings, header, discounts }) {
+// stockError – the product shows the stock error (Design's Preview popover).
+// terms – { checked, onChange }: the Terms and conditions checkbox above the buttons (Design's Preview popover).
+function CartPreview({ settings, header, discounts, stockError = false, terms }) {
   const { lgUp } = useBreakpoints();
-  const total = priceCart(PREVIEW_CART, discounts.codes).total;
+  const items = stockError ? PREVIEW_CART_STOCK_ERROR : PREVIEW_CART;
+  const total = priceCart(items, discounts.codes).total;
   return (
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
       <PreviewFrame header={header}>
         <div style={designStyle(settings)}>
           <SlideCart
-            items={PREVIEW_CART}
+            items={items}
             currency={CURRENCY}
             totalLabel={settings.totalTitle}
             showDiscount
             totals={cartTotals(settings)}
             discounts={discounts}
             note={settings.enabled ? 'Shipping is calculated in the next step' : undefined}
+            terms={terms}
             actions={
               <CheckoutButtons
                 settings={settings}
@@ -440,19 +446,44 @@ function SlideCartSettings() {
   };
   // The Delivery step preview's state (postal code, chosen method, errors) – here, so the Preview popover can set it.
   const [deliveryState, setDeliveryState] = useState(INITIAL_DELIVERY_STATE);
+  // TEMPORARY ("Preview popover"): Design's "Stock error" – the stock error in the cart preview.
+  const [previewStockError, setPreviewStockError] = useState(false);
+  // TEMPORARY ("Preview popover"): Design's "Terms and conditions checkbox" – the checkbox, checked at first so the
+  // checkmark color shows, even without Terms and conditions on; it can be unchecked in the preview.
+  const [previewTerms, setPreviewTerms] = useState(false);
+  const [previewTermsChecked, setPreviewTermsChecked] = useState(true);
+  // Leaving a section resets the preview to its default state: preview options set for one section don't carry
+  // over to the next (the previews remount too, so their own state – typed codes, open pickers – resets).
+  const openPage = (next) => {
+    setPage(next);
+    setPreviewStep('cart');
+    setPreviewDiscount(false);
+    setPreviewFreeShipping(false);
+    setDeliveryState(INITIAL_DELIVERY_STATE);
+    setPreviewStockError(false);
+    setPreviewTerms(false);
+    setPreviewTermsChecked(true);
+  };
   // TEMPORARY: where "Show order discount in preview" is (Preview variant, settings.js). The Preview popover goes
   // into every section's heading ("popover") or above the preview, next to the Cart / Delivery switch
   // ("popoverAbove").
   const [storedPreviewControl] = usePersistentState(PREVIEW_CONTROL_KEY, PREVIEW_CONTROL_DEFAULT);
   const previewControl = previewControlOf(storedPreviewControl);
   // The popover shows only the states the open section's settings affect: Delivery – a chosen method, the errors
-  // and free shipping; the other sections – the order discount (as Totals in production).
+  // and free shipping; Design – the stock error (error color) and a checked Terms
+  // and conditions checkbox (accent, checkmark color); the other
+  // sections – the order discount (as Totals in production).
   const previewPopover = (
     <PreviewPopover>
-      {page === 'delivery' ? (
+      {page === 'design' ? (
+        <BlockStack gap="200">
+          <Checkbox label="Stock error" checked={previewStockError} onChange={setPreviewStockError} />
+          <Checkbox label="Terms and conditions checkbox" checked={previewTerms} onChange={setPreviewTerms} />
+        </BlockStack>
+      ) : page === 'delivery' ? (
         <BlockStack gap="300">
           <ChoiceList
-            title="Shipping method"
+            title="Delivery"
             choices={DELIVERY_PREVIEW_STATES}
             selected={[deliveryPreviewStateOf(deliveryState)]}
             onChange={([value]) => setDeliveryState((current) => deliveryStateFor(value, current))}
@@ -465,12 +496,14 @@ function SlideCartSettings() {
     </PreviewPopover>
   );
   const previewAction = previewControl === 'popover' ? previewPopover : null;
-  const popoverAbove = previewControl === 'popoverAbove';
+  const aboveVariant = previewControl === 'popoverAbove';
+  // Checkout buttons has no preview options: everything it sets is visible in the preview.
+  const popoverAbove = aboveVariant && page !== 'checkoutButtons';
   // The Cart / Delivery switch centered; with the Preview popover above the preview, the switch on the left and
-  // the popover on the right.
+  // the popover on the right (Checkout buttons, without the popover: the switch still on the left).
   const stepSwitch = (twoSteps || popoverAbove) && (
     <Box paddingBlock="300" paddingInline="400">
-      <InlineStack align={!popoverAbove ? 'center' : twoSteps ? 'space-between' : 'end'} gap="200">
+      <InlineStack align={!aboveVariant ? 'center' : !twoSteps ? 'end' : popoverAbove ? 'space-between' : 'start'} gap="200">
         {twoSteps && (
           <ButtonGroup variant="segmented">
             <Button pressed={previewStep === 'cart'} onClick={() => setPreviewStep('cart')}>
@@ -518,7 +551,7 @@ function SlideCartSettings() {
               <InlineStack align="start">
                 {!isWide && (
                   <Box paddingInline={{ xs: '400', sm: '0' }} paddingBlockEnd="400">
-                    <SectionsMenu deliveryOn={settings.enabled} page={page} onOpen={setPage} />
+                    <SectionsMenu deliveryOn={settings.enabled} page={page} onOpen={openPage} />
                   </Box>
                 )}
               </InlineStack>
@@ -527,7 +560,7 @@ function SlideCartSettings() {
                 {isWide && (
                   <Card padding="0">
                     <Box paddingBlock="150">
-                      <SlideCartNavigation deliveryOn={settings.enabled} page={page} onOpen={setPage} />
+                      <SlideCartNavigation deliveryOn={settings.enabled} page={page} onOpen={openPage} />
                     </Box>
                   </Card>
                 )}
@@ -539,7 +572,6 @@ function SlideCartSettings() {
                   <CheckoutButtonsCard
                     settings={settings}
                     onChange={setSettings}
-                    previewAction={previewAction}
                     onPreviewStep={setPreviewStep}
                   />
                 )}
@@ -560,6 +592,7 @@ function SlideCartSettings() {
                 {/* Empty texts show their defaults, as in production. */}
                 {page === 'delivery' || (twoSteps && previewStep === 'delivery') ? (
                   <DeliveryPreview
+                    key={page}
                     settings={preview}
                     header={stepSwitch}
                     discounts={previewDiscounts}
@@ -567,7 +600,14 @@ function SlideCartSettings() {
                     onStateChange={setDeliveryState}
                   />
                 ) : (
-                  <CartPreview settings={preview} header={stepSwitch} discounts={previewDiscounts} />
+                  <CartPreview
+                    key={page}
+                    settings={preview}
+                    header={stepSwitch}
+                    discounts={previewDiscounts}
+                    stockError={previewStockError}
+                    terms={previewTerms ? { checked: previewTermsChecked, onChange: setPreviewTermsChecked } : undefined}
+                  />
                 )}
               </InlineGrid>
             </Box>

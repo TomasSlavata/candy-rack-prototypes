@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import cancelIcon from './images/cancel.svg';
+import checkIcon from './images/check.svg';
 import closeIcon from './images/close.svg';
 import deleteIcon from './images/delete.svg';
 import discountIcon from './images/discount.svg';
@@ -68,7 +69,8 @@ function Icon({ source }) {
 
 // Candy Rack slide cart as the shopper sees it (Figma "CR Slide Cart"). Used by storefront parts and by
 // admin previews, so its styles are scoped to .sf-SlideCart and only need tokens.css, not storefront.css.
-//   items        – [{ id, title, variant, price, quantity, image }], price as a number
+//   items        – [{ id, title, variant, price, quantity, image }], price as a number; optional `available` (the
+//                  stock – the most the stepper allows) and `stockError` (the "Only N items were added" error)
 //   currency     – currency code for the prices, e.g. "USD"
 //   top          – shown at the top of the cart body, above the products (e.g. a rewards bar)
 //   stickyTop    – `top` stays in place while the products scroll under it
@@ -82,6 +84,8 @@ function Icon({ source }) {
 //                    savingsSize }. With an order discount the subtotal and the codes show above the total, with any
 //                  discount the savings under them – each if shown. Sizes in px (default: the design's sizes).
 //   note         – a line under the total, e.g. "Shipping is calculated in the next step"
+//   terms        – { checked, onChange }: the Terms and conditions checkbox above the buttons (Figma CR – Slide
+//                  Cart – Terms and Conditions 22:242); without onChange it can't be changed (admin preview)
 //   checkoutLabel, onCheckout – the footer button (default "Checkout", does nothing)
 //   actions      – the footer's buttons instead of that one (e.g. a feature's own checkout buttons)
 //   fullHeight   – fills its container and scrolls the body (storefront), otherwise as tall as its content
@@ -102,6 +106,7 @@ export function SlideCart({
   discounts,
   totals = {},
   note,
+  terms,
   checkoutLabel = 'Checkout',
   onCheckout,
   actions,
@@ -242,6 +247,7 @@ export function SlideCart({
           </div>
         )}
         {note && <p className="sf-SlideCart__note">{note}</p>}
+        {terms && <TermsCheckbox checked={terms.checked} onChange={terms.onChange} />}
         {actions ?? (
           <button type="button" className="sf-PrimaryButton sf-SlideCart__checkout" onClick={onCheckout}>
             {checkoutLabel}
@@ -282,14 +288,27 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityC
             </button>
           )}
         </div>
-        <div className="sf-ProductCard__bottom">
-          <QuantityStepper quantity={pendingQuantity ?? item.quantity} label={item.title} onChange={onQuantityChange} />
-          <p className={`sf-ProductCard__price${updating ? ' sf-ProductCard__price--updating' : ''}`}>
-            {item.discountedPrice !== undefined && (
-              <s className="sf-ProductCard__compareAt">{formatPrice(item.price * item.quantity)}</s>
-            )}
-            <span>{formatPrice(item.discountedPrice ?? item.price * item.quantity)}</span>
-          </p>
+        <div className="sf-ProductCard__quantity">
+          <div className="sf-ProductCard__bottom">
+            <QuantityStepper
+              quantity={pendingQuantity ?? item.quantity}
+              max={item.available ?? MAX_QUANTITY}
+              label={item.title}
+              onChange={onQuantityChange}
+            />
+            <p className={`sf-ProductCard__price${updating ? ' sf-ProductCard__price--updating' : ''}`}>
+              {item.discountedPrice !== undefined && (
+                <s className="sf-ProductCard__compareAt">{formatPrice(item.price * item.quantity)}</s>
+              )}
+              <span>{formatPrice(item.discountedPrice ?? item.price * item.quantity)}</span>
+            </p>
+          </div>
+          {/* Stock error (Figma 10745:37042): more was added than is in stock – Shopify's message, as in production. */}
+          {item.stockError && (
+            <p className="sf-Field__error" role="alert">
+              Only {item.available} items were added to your cart due to availability.
+            </p>
+          )}
         </div>
       </div>
     </div>
@@ -407,15 +426,33 @@ export function DiscountSection({ codes = [], onChange, preview = false }) {
   );
 }
 
+// Terms and conditions checkbox (Figma CR – Slide Cart – UXD-187, Checkbox 11416:32815): checked it's filled with
+// the accent and shows the checkmark in Design › Checkmark color.
+function TermsCheckbox({ checked = false, onChange }) {
+  return (
+    <label className="sf-Checkbox">
+      <input
+        type="checkbox"
+        className="sf-Checkbox__input"
+        checked={checked}
+        readOnly={!onChange}
+        onChange={onChange ? (event) => onChange(event.target.checked) : undefined}
+      />
+      <span className="sf-Checkbox__box" aria-hidden="true" style={{ '--sf-icon-source': `url("${checkIcon}")` }} />
+      <span>I agree to the terms and conditions</span>
+    </label>
+  );
+}
+
 // Quantity stepper (Figma "Quantity Stepper"): − and + buttons, the number can also be typed.
 // At 1 the minus is disabled – the shopper removes the product with the delete button instead.
 // A typed number applies on blur or Enter; a blank or 0 goes back to the last quantity.
-function QuantityStepper({ quantity, label, onChange }) {
+function QuantityStepper({ quantity, max = MAX_QUANTITY, label, onChange }) {
   const [draft, setDraft] = useState(null); // what's typed, while the field is focused
 
   const finish = () => {
     const typed = Number.parseInt(draft, 10);
-    if (typed >= 1) onChange(Math.min(MAX_QUANTITY, typed));
+    if (typed >= 1) onChange(Math.min(max, typed));
     setDraft(null);
   };
 
@@ -444,7 +481,7 @@ function QuantityStepper({ quantity, label, onChange }) {
         type="button"
         className="sf-QuantityStepper__button"
         aria-label="Increase quantity"
-        disabled={quantity >= MAX_QUANTITY}
+        disabled={quantity >= max}
         onClick={() => onChange(quantity + 1)}
       >
         <Icon source={plusIcon} />

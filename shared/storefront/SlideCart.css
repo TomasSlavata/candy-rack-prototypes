@@ -202,6 +202,12 @@
   color: var(--sf-color-text-muted);
 }
 
+.sf-ProductCard__quantity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-2);
+}
+
 .sf-ProductCard__bottom {
   display: flex;
   align-items: center;
@@ -591,6 +597,58 @@
 /* A note under the total, e.g. "Shipping is calculated in the next step". */
 .sf-SlideCart__note {
   color: var(--sf-color-text);
+}
+
+/* Checkbox (Figma CR – Slide Cart – UXD-187, Checkbox 11416:32815): an 18px box in a 20px frame, 8px to the label.
+   Checked: the accent fill with the checkmark (Design › Checkmark color) – a mask, so it takes the color token. */
+.sf-Checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sf-space-2);
+  cursor: pointer;
+}
+
+.sf-Checkbox__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sf-Checkbox__box {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(var(--sf-icon-size) - 2 * var(--sf-space-px));
+  height: calc(var(--sf-icon-size) - 2 * var(--sf-space-px));
+  margin: var(--sf-space-px);
+  border: var(--sf-space-px) solid var(--sf-color-input-border);
+  border-radius: var(--sf-corner-checkbox);
+  background: var(--sf-color-input-bg);
+  transition: border-color var(--sf-duration-state) var(--sf-easing-state);
+}
+
+@media (hover: hover) {
+  .sf-Checkbox:hover .sf-Checkbox__box {
+    border-color: var(--sf-color-input-border-active);
+  }
+}
+
+.sf-Checkbox__input:checked + .sf-Checkbox__box {
+  border-color: var(--sf-color-radio);
+  background: var(--sf-color-radio);
+}
+
+.sf-Checkbox__input:checked + .sf-Checkbox__box::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--sf-space-px) * 2);
+  background: var(--sf-color-radio-icon);
+  -webkit-mask: var(--sf-icon-source) center / contain no-repeat;
+  mask: var(--sf-icon-source) center / contain no-repeat;
+}
+
+.sf-Checkbox__input:focus-visible + .sf-Checkbox__box {
+  outline: var(--sf-space-px) solid var(--sf-color-input-border-focus);
+  outline-offset: var(--sf-space-px);
 }
 
 /* 16px between the total and the button (12px gap + 4px). */
