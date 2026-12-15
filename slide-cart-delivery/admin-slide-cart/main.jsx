@@ -8,6 +8,8 @@ import {
   Button,
   ButtonGroup,
   Card,
+  Checkbox,
+  ChoiceList,
   Icon,
   Image,
   InlineGrid,
@@ -46,15 +48,10 @@ import { useMediaQuery } from '../../shared/custom/useMediaQuery.js';
 import { useFeatureSettings } from '../../shared/usePersistentState.js';
 import appIcon from '../../shared/admin/candy-rack-icon.png';
 import {
-  ACTIONS_VARIANTS,
-  ACTIONS_VARIANT_DEFAULT,
-  ACTIONS_VARIANT_KEY,
   PREVIEW_CONTROL_DEFAULT,
   PREVIEW_CONTROL_KEY,
   PREVIEW_CONTROL_VARIANTS,
-  SHIPPING_SETTINGS_DEFAULT,
-  SHIPPING_SETTINGS_KEY,
-  SHIPPING_SETTINGS_VARIANTS,
+  previewControlOf,
   CURRENCY,
   DEFAULT_SETTINGS,
   TOTAL_VARIABLE,
@@ -73,6 +70,7 @@ import {
 import { DeliveryCard } from './DeliveryCard.jsx';
 import { DesignCard } from './DesignCard.jsx';
 import { TotalCard } from './TotalCard.jsx';
+import { PreviewPopover } from './PreviewPopover.jsx';
 import { CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
@@ -248,30 +246,69 @@ const PREVIEW_STICKY_STYLE = {
   top: 'calc(var(--pg-top-bar-height) + var(--p-space-400))',
 };
 
-// The preview card; with a header (the Cart / Delivery switch), the header sits on a grey box that shows from
-// behind the card's top (like "Select different shipping method" under a chosen method on the storefront).
-// The grey is the one of a Badge without a tone (e.g. "Off").
+// The preview card; with a header (the Cart / Delivery switch, the Preview popover), the header sits on a grey
+// box that shows from behind the card's top (Figma "4.2 Preview • Gray 7 • Border" 21578:23552): surface secondary
+// active with the card's shadow and corner radius.
 function PreviewFrame({ header, children }) {
-  const card = <Card padding="0">{children}</Card>;
-  if (!header) return card;
+  if (!header) return <Card padding="0">{children}</Card>;
   return (
-    <Box background="bg-fill-transparent-secondary" borderRadius="300">
+    // The grey box is a Card itself: its shadow-100 (with the bevel) and corner radius, as in Figma. The preview
+    // card in it has no shadow, just a 1px line on top, against the grey header: Figma strokes it outside with
+    // rgba(204, 204, 204, 0.5) (the bevel's top edge), so the grey box clips it on the other sides – a border
+    // there would double the bevel. The nearest Polaris token is `border`.
+    <Card padding="0" background="bg-surface-secondary-active">
       {header}
-      {card}
-    </Box>
+      <Box
+        background="bg-surface"
+        borderRadius="300"
+        borderBlockStartWidth="025"
+        borderColor="border"
+        overflowX="hidden"
+        overflowY="hidden"
+      >
+        {children}
+      </Box>
+    </Card>
   );
+}
+
+// TEMPORARY variant "Preview popover": the Delivery page's preview options – the states of the Delivery step whose
+// texts and look the Delivery section sets but that only show after clicking in the preview. One at a time (they
+// exclude each other); clicking in the preview changes the state too, the popover follows it.
+// The sample free shipping code (DISCOUNT_CODES in SlideCart.jsx) for the "Free shipping" option.
+const FREE_SHIPPING_CODE = 'FREE';
+const INITIAL_DELIVERY_STATE = { postalCode: PREVIEW_POSTAL_CODE, selectedId: null, errors: {}, errorKey: undefined };
+const DELIVERY_PREVIEW_STATES = [
+  { label: 'No shipping method selected', value: 'none' },
+  { label: 'Home delivery selected', value: 'home' },
+  { label: 'Pickup point selected', value: 'pickup' },
+  { label: 'Postal code error', value: 'postalCodeError' },
+  { label: 'Shipping method error', value: 'methodError' },
+];
+const deliveryPreviewStateOf = (state) =>
+  state.errors.postalCode ? 'postalCodeError' : state.errors.method ? 'methodError' : (state.selectedId ?? 'none');
+// The preview's state for an option; errors scroll into view (errorKey).
+function deliveryStateFor(value, current) {
+  const postalCode = current.postalCode.trim() === '' ? PREVIEW_POSTAL_CODE : current.postalCode;
+  const errorKey = (current.errorKey ?? 0) + 1;
+  if (value === 'postalCodeError') return { postalCode: '', selectedId: null, errors: { postalCode: true }, errorKey };
+  if (value === 'methodError') return { postalCode, selectedId: null, errors: { method: true }, errorKey };
+  return { ...current, postalCode, selectedId: value === 'none' ? null : value, errors: {} };
 }
 
 // Interactive preview of the Delivery step with the edited settings (before they're saved) – the same
 // component the storefront shows. Starts in Figma state 1.3.1; edits to the settings keep its state.
 // Back, Change, close and "Checkout" after a valid choice do nothing.
 // discounts – { codes, onChange }: the applied discount codes, shared with the cart preview.
-function DeliveryPreview({ settings, header, discounts }) {
+function DeliveryPreview({ settings, header, discounts, state, onStateChange }) {
   const { lgUp } = useBreakpoints();
-  const [postalCode, setPostalCode] = useState(PREVIEW_POSTAL_CODE);
-  const [selectedId, setSelectedId] = useState(null);
-  const [errors, setErrors] = useState({});
-  const [errorKey, setErrorKey] = useState(undefined);
+  // The preview's state lives in SlideCartSettings, so the Preview popover can set it too (deliveryStateFor).
+  const { postalCode, selectedId, errors, errorKey } = state;
+  const update = (change) => onStateChange((current) => ({ ...current, ...change(current) }));
+  const setPostalCode = (value) => update(() => ({ postalCode: value }));
+  const setSelectedId = (id) => update(() => ({ selectedId: id }));
+  const setErrors = (next) => update((current) => ({ errors: typeof next === 'function' ? next(current.errors) : next }));
+  const setErrorKey = (next) => update((current) => ({ errorKey: next(current.errorKey) }));
   // TEMPORARY: the variant, radio button look and layout picked in the storefront prototype settings.
   const [variant] = usePersistentState(VARIANT_KEY, 2);
   const [radio] = usePersistentState(RADIO_KEY, 'check');
@@ -386,33 +423,65 @@ function SlideCartSettings() {
   const [settings, setSettings] = useState(saved);
   const isDirty = JSON.stringify(settings) !== JSON.stringify(saved);
   const [toast, setToast] = useState(null);
-  // TEMPORARY: Checkout buttons variant (settings.js), picked in the admin navigation.
-  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
-  const preview = withDefaultTexts(settings, actionsVariant);
-  // "Separate buttons" with Delivery on: Checkout buttons previews both steps – picked above the preview, or by
-  // focusing a label field (the step that shows that button).
-  // TEMPORARY: Totals variant "In Totals" (settings.js): Totals previews both steps too – the Delivery step
-  // for the Shipping block, picked above the preview or by focusing a field.
-  const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
-  const twoSteps =
-    (page === 'checkoutButtons' && settings.enabled && actionsVariant === 'separate') ||
-    (page === 'total' && settings.enabled && shippingSettings === 'total');
+  const preview = withDefaultTexts(settings);
+  // With Delivery on, Checkout buttons and Totals preview both steps – picked above the preview, or by focusing a
+  // field (Checkout buttons: the step that shows that button; Totals: the Delivery step for the Shipping block).
+  const twoSteps = (page === 'checkoutButtons' || page === 'total') && settings.enabled;
   const [previewStep, setPreviewStep] = useState('cart');
   // The previews' Discount section, as in production: no code can be applied (Apply shows the error), only
   // Totals' "Show order discount in preview" (not a setting) adds the fixed ORDER10 order discount.
   const [previewDiscount, setPreviewDiscount] = useState(false);
-  const previewDiscounts = { codes: previewDiscount ? [PREVIEW_DISCOUNT_CODE] : [], onChange: () => {}, preview: true };
-  const stepSwitch = twoSteps && (
-    <Box padding="200">
-      <InlineStack align="center">
-        <ButtonGroup variant="segmented">
-          <Button pressed={previewStep === 'cart'} onClick={() => setPreviewStep('cart')}>
-            Cart
-          </Button>
-          <Button pressed={previewStep === 'delivery'} onClick={() => setPreviewStep('delivery')}>
-            Delivery
-          </Button>
-        </ButtonGroup>
+  // TEMPORARY ("Preview popover"): the Delivery page's free shipping option adds the sample FREE code.
+  const [previewFreeShipping, setPreviewFreeShipping] = useState(false);
+  const previewDiscounts = {
+    codes: [...(previewDiscount ? [PREVIEW_DISCOUNT_CODE] : []), ...(previewFreeShipping ? [FREE_SHIPPING_CODE] : [])],
+    onChange: () => {},
+    preview: true,
+  };
+  // The Delivery step preview's state (postal code, chosen method, errors) – here, so the Preview popover can set it.
+  const [deliveryState, setDeliveryState] = useState(INITIAL_DELIVERY_STATE);
+  // TEMPORARY: where "Show order discount in preview" is (Preview variant, settings.js). The Preview popover goes
+  // into every section's heading ("popover") or above the preview, next to the Cart / Delivery switch
+  // ("popoverAbove").
+  const [storedPreviewControl] = usePersistentState(PREVIEW_CONTROL_KEY, PREVIEW_CONTROL_DEFAULT);
+  const previewControl = previewControlOf(storedPreviewControl);
+  // The popover shows only the states the open section's settings affect: Delivery – a chosen method, the errors
+  // and free shipping; the other sections – the order discount (as Totals in production).
+  const previewPopover = (
+    <PreviewPopover>
+      {page === 'delivery' ? (
+        <BlockStack gap="300">
+          <ChoiceList
+            title="Shipping method"
+            choices={DELIVERY_PREVIEW_STATES}
+            selected={[deliveryPreviewStateOf(deliveryState)]}
+            onChange={([value]) => setDeliveryState((current) => deliveryStateFor(value, current))}
+          />
+          <Checkbox label="Free shipping" checked={previewFreeShipping} onChange={setPreviewFreeShipping} />
+        </BlockStack>
+      ) : (
+        <Checkbox label="Show order discount" checked={previewDiscount} onChange={setPreviewDiscount} />
+      )}
+    </PreviewPopover>
+  );
+  const previewAction = previewControl === 'popover' ? previewPopover : null;
+  const popoverAbove = previewControl === 'popoverAbove';
+  // The Cart / Delivery switch centered; with the Preview popover above the preview, the switch on the left and
+  // the popover on the right.
+  const stepSwitch = (twoSteps || popoverAbove) && (
+    <Box paddingBlock="300" paddingInline="400">
+      <InlineStack align={!popoverAbove ? 'center' : twoSteps ? 'space-between' : 'end'} gap="200">
+        {twoSteps && (
+          <ButtonGroup variant="segmented">
+            <Button pressed={previewStep === 'cart'} onClick={() => setPreviewStep('cart')}>
+              Cart
+            </Button>
+            <Button pressed={previewStep === 'delivery'} onClick={() => setPreviewStep('delivery')}>
+              Delivery
+            </Button>
+          </ButtonGroup>
+        )}
+        {popoverAbove && previewPopover}
       </InlineStack>
     </Box>
   );
@@ -431,9 +500,7 @@ function SlideCartSettings() {
 
   return (
     <>
-      {prototypeSlot &&
-        (page === 'checkoutButtons' || page === 'delivery' || page === 'total') &&
-        createPortal(<PrototypeSettings />, prototypeSlot)}
+      {prototypeSlot && createPortal(<PrototypeSettings />, prototypeSlot)}
 
       <SaveBar open={isDirty} onSave={saveSettings} onDiscard={() => setSettings(saved)} />
 
@@ -465,24 +532,40 @@ function SlideCartSettings() {
                   </Card>
                 )}
 
-                {page === 'delivery' && <DeliveryCard settings={settings} onChange={setSettings} />}
-                {page === 'checkoutButtons' && (
-                  <CheckoutButtonsCard settings={settings} onChange={setSettings} onPreviewStep={setPreviewStep} />
+                {page === 'delivery' && (
+                  <DeliveryCard settings={settings} onChange={setSettings} previewAction={previewAction} />
                 )}
-                {page === 'design' && <DesignCard settings={settings} onChange={setSettings} />}
+                {page === 'checkoutButtons' && (
+                  <CheckoutButtonsCard
+                    settings={settings}
+                    onChange={setSettings}
+                    previewAction={previewAction}
+                    onPreviewStep={setPreviewStep}
+                  />
+                )}
+                {page === 'design' && (
+                  <DesignCard settings={settings} onChange={setSettings} previewAction={previewAction} />
+                )}
                 {page === 'total' && (
                   <TotalCard
                     settings={settings}
                     onChange={setSettings}
                     previewDiscount={previewDiscount}
                     onPreviewDiscountChange={setPreviewDiscount}
+                    previewAction={previewAction}
                     onPreviewStep={setPreviewStep}
                   />
                 )}
 
                 {/* Empty texts show their defaults, as in production. */}
                 {page === 'delivery' || (twoSteps && previewStep === 'delivery') ? (
-                  <DeliveryPreview settings={preview} header={stepSwitch} discounts={previewDiscounts} />
+                  <DeliveryPreview
+                    settings={preview}
+                    header={stepSwitch}
+                    discounts={previewDiscounts}
+                    state={deliveryState}
+                    onStateChange={setDeliveryState}
+                  />
                 ) : (
                   <CartPreview settings={preview} header={stepSwitch} discounts={previewDiscounts} />
                 )}
@@ -500,26 +583,22 @@ function SlideCartSettings() {
 
 // TEMPORARY – not part of the design: prototype settings in the (otherwise empty) admin navigation, to compare
 // variants. Not shown below 768px, where Polaris hides the navigation.
-// Shown on the Checkout buttons, Delivery and Totals pages (where it changes something; Delivery: its Primary button
-// section, turning it on in "Separate buttons" and its Total section; Totals: the Shipping block) –
-// SlideCartSettings renders it into the navigation's slot.
+// Shown on every page (the Preview variants reach every section) – SlideCartSettings renders it into the
+// navigation's slot.
 const PROTOTYPE_SLOT_ID = 'prototype-navigation';
 
 function PrototypeSettings() {
-  const [actionsVariant, setActionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
-  const [shippingSettings, setShippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
   const [previewControl, setPreviewControl] = usePersistentState(PREVIEW_CONTROL_KEY, PREVIEW_CONTROL_DEFAULT);
   return (
     <Box padding="400">
       <BlockStack gap="400">
-        <Select label="Checkout buttons" options={ACTIONS_VARIANTS} value={actionsVariant} onChange={setActionsVariant} />
         <Select
-          label="Totals"
-          options={SHIPPING_SETTINGS_VARIANTS}
-          value={shippingSettings}
-          onChange={setShippingSettings}
+          label="Preview"
+          options={PREVIEW_CONTROL_VARIANTS}
+          // A variant removed meanwhile (still saved in the browser) shows as the default, as in TotalCard.
+          value={previewControlOf(previewControl)}
+          onChange={setPreviewControl}
         />
-        <Select label="Preview" options={PREVIEW_CONTROL_VARIANTS} value={previewControl} onChange={setPreviewControl} />
       </BlockStack>
     </Box>
   );

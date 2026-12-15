@@ -7,8 +7,6 @@ import acgCanwellGlacier from '../../shared/storefront/images/acg-canwell-glacie
 import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
 import spinnerIcon from '../../shared/storefront/images/spinner.svg';
 import {
-  ACTIONS_VARIANT_DEFAULT,
-  ACTIONS_VARIANT_KEY,
   CURRENCY,
   DEFAULT_SETTINGS,
   TOTAL_VARIABLE,
@@ -121,9 +119,7 @@ const VARIANTS = [
 function Storefront() {
   const [savedSettings] = useFeatureSettings(DEFAULT_SETTINGS);
   // Empty texts show their defaults, as in production.
-  // TEMPORARY: the Checkout buttons variant picked in the admin prototype settings (labels, secondary button).
-  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
-  const settings = withDefaultTexts(savedSettings, actionsVariant);
+  const settings = withDefaultTexts(savedSettings);
   // TEMPORARY: compares the two ways a chosen method can show, until the team picks one.
   const [variant, setVariant] = usePersistentState(VARIANT_KEY, 2);
   // TEMPORARY: compares ways to go from the cart to the Delivery step and back.

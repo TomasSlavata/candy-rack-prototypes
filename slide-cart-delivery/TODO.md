@@ -20,20 +20,14 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **Accent border** – with Custom accent color on, the selected shipping method card's border is the accent
   at 40, 60, 80 or 100% (default); without it the text color at 40% (storefront prototype settings, shown only
   with the accent on; the admin preview follows it).
-- [ ] **Checkout buttons variant** (prototype setting "Checkout buttons") – Checkout buttons with Delivery on: unavailable actions hidden
-  ("Single radio button"), shown disabled ("All actions"), no Button action for the primary
-  button at all ("No Button action") or two separate buttons ("Separate buttons", default for new testers, `ACTIONS_VARIANT_DEFAULT`; from the meeting with the dev
-  team: the checkout button keeps its settings and shows on the Delivery step, the cart gets its own "Continue to
-  delivery" button with the same look, both labels in Checkout buttons, a modal when turning Delivery on with
-  "Go to cart page" as the primary or secondary action); switch in the admin navigation (Checkout buttons, Delivery and Totals pages).
-- [ ] **"Separate buttons": primary button label names** – with Delivery on, "Button label" becomes "Checkout button
+- [ ] **Checkout buttons with Delivery: primary button label names** – with Delivery on, "Button label" becomes "Checkout button
   label" and "Cart button label" shows above it. Can confuse: the known field changes its name and place; "Cart
   button" reads like "Go to cart page"; the secondary button keeps "Button label". Proposals: A (recommended) – keep
   "Button label" (help text: "Goes to checkout. With Delivery on, shown in the Delivery step."), add "Delivery
   button label" under it (help text: "Shown in the cart with Delivery on, opens the Delivery step."); B – groups
   "In the cart" and "In the Delivery step", each with "Button label", the look fields shared under them. Kept as
   is for now.
-- [ ] **"Separate buttons": Delivery section and the buttons** – the Delivery step's buttons are set only in
+- [ ] **Checkout buttons with Delivery: Delivery section and the buttons** – the Delivery step's buttons are set only in
   Checkout buttons. Idea: a "Checkout buttons" part in Delivery with "Edit checkout buttons", opening Checkout
   buttons with the preview on the Delivery step. (Mirroring the label in Delivery was tried and dropped: editable
   while Delivery is off, and the secondary button would still be missing.)
@@ -135,28 +129,31 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 - [ ] **Totals (renamed from "Total")** – the slide cart section is "Totals" in the prototype (navigation and card
   heading; the block for the Estimated total row stays "Total"). Production and its URL (`tab=total`) say "Total" –
   tell the dev team.
-- [ ] **Where the Shipping row's texts live** – prototype setting "Totals" in the admin navigation
-  (TEMPORARY, `SHIPPING_SETTINGS_KEY`): "In Delivery" (A) – Delivery › Total section; "In Totals" (B) – the Totals
-  page, a Shipping block between Subtotal and discounts and Savings (only with Delivery
-  on; its fields switch the preview to the Delivery step). Default for new testers: "In Totals"
-  (`SHIPPING_SETTINGS_DEFAULT`). Pick one, then remove the other and the switch.
 - [ ] **Where "Show order discount in preview" is** – prototype setting "Preview" in the admin navigation
-  (TEMPORARY, `PREVIEW_CONTROL_KEY`), on the Totals page:
-  - "Band at the bottom" (1, default, as in production) – the grey Preview band at the bottom of the card;
-  - "Band in Subtotal" (2) – the grey band right in Subtotal and discounts;
-  - "Icon button" (3) – on the right of the Subtotal and discounts heading: ViewIcon with tooltip "Show order discount
-    in preview", once on HideIcon with "Hide order discount in preview" (tooltip `width="wide"`);
-  - "Box in Subtotal" (4) – the checkbox in a grey box with rounded corners at the bottom of Subtotal and discounts;
-  - "Button in Subtotal" (5) – a button (secondary) with the eye icon and its label (Show / Hide order discount in preview)
-    at the bottom of Subtotal and discounts;
-  - "Tertiary button in Subtotal" (6) – the same as a tertiary button (no border);
-  - "Tertiary button in box" (7) – the tertiary button in the grey box of variant 4;
-  - "Box at the top" (8) and "Tertiary button in box at the top" (9) – the grey boxes of 4 and 7 under the Totals
-    heading: the order discount shows Savings too, not just Subtotal and discounts.
-  Pick one, then remove the others and the switch. Later maybe "Show free shipping in preview" for Shipping › Free
-  shipping value. The winning variant then goes to every slide cart section with a preview option: Line item ("Show
-  line item offers in preview", `tab=lineItemOffers`) and Cart block ("Show embedded block offers in preview",
-  `tab=embeddedBlockOffers`), which have it in production too, and Free gift (`tab=freeGifts`), which gets a new one.
+  (TEMPORARY, `PREVIEW_CONTROL_KEY`), on the Totals page. None of them is right yet – more variants to come:
+  - "Current design" (default, as in production) – the grey Preview band at the bottom of the card;
+  - "Icon button" – on the right of the Totals heading: ViewIcon with tooltip "Show order discount in preview",
+    once on HideIcon with "Hide order discount in preview" (tooltip `width="wide"`);
+  - "Secondary icon button" – the same as a secondary button (with a border);
+  - "Preview popover in every section" – a "Preview" button (eye icon, disclosure) on the right of every section's
+    heading (Delivery: next to Turn off), opening a popover with the checkbox "Show order discount" – the preview can
+    be set from any section; room for "Show free shipping" and more later;
+  - "Preview popover above the preview" – the same button above the preview, next to the Cart / Delivery switch;
+  - in both popover variants each section shows only the states its own settings affect. Trying it on Delivery:
+    "Shipping method" – No shipping method selected / Home delivery selected / Pickup point selected / Postal code
+    error / Shipping method error (one at a time; clicking in the preview changes it too), and "Free shipping"
+    (adds the FREE code). The other sections still have "Show order discount" – ideas: Checkout buttons – hover
+    state; Design – errors, selected state, focused input; Totals – free shipping, selected method;
+  - "Box at the top" – the checkbox in a grey box with rounded corners under the Totals heading, a divider above
+    Subtotal and discounts;
+  - "Tertiary button in box at the top" – a tertiary button with the eye icon and its label (Show / Hide order
+    discount in preview) in that grey box.
+  At the top, as the order discount also shows Savings, not just Subtotal and discounts. Tried and dropped: a band,
+  a grey box, a secondary or tertiary button inside Subtotal and discounts. Pick one, then remove the others and the
+  switch. Later maybe "Show free shipping in preview" for Shipping › Free shipping value. The winning variant then
+  goes to every slide cart section with a preview option: Line item ("Show line item offers in preview",
+  `tab=lineItemOffers`) and Cart block ("Show embedded block offers in preview", `tab=embeddedBlockOffers`), which
+  have it in production too, and Free gift (`tab=freeGifts`), which gets a new one.
 - [x] **Discounts in the admin previews** – as in production (candyrack repo, SlideCartSettings › DiscountInput and
   FooterSubtotalSection): Apply always shows the error, no code is checked; "Show order discount in preview" adds
   the fixed ORDER10 (−1.50, not a percentage) as a tag and a row under Subtotal; the tag's remove does nothing.

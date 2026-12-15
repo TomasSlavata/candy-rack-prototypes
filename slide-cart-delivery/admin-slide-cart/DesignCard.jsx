@@ -1,11 +1,11 @@
-import { BlockStack, Box, Card, Checkbox, Divider, Link, Text, TextField } from '@shopify/polaris';
+import { BlockStack, Box, Card, Checkbox, Divider, InlineStack, Link, Text, TextField } from '@shopify/polaris';
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { CART_WIDTH, CORNER_RADIUS } from '../settings.js';
 
 // Design section of the slide cart settings (Figma 15192:26699, as in production slide-cart-settings?tab=design):
 // the look of the whole slide cart – also the Delivery step. Custom CSS is only a field here (not applied).
-export function DesignCard({ settings, onChange }) {
+export function DesignCard({ settings, onChange, previewAction }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
 
   return (
@@ -13,9 +13,13 @@ export function DesignCard({ settings, onChange }) {
     <Card padding="0">
       <Box padding="400">
         <BlockStack gap="400">
-          <Text as="h2" variant="headingSm">
-            Design
-          </Text>
+          {/* TEMPORARY: the Preview popover (variant "Preview popover in every section"). */}
+          <InlineStack align="space-between" blockAlign="center">
+            <Text as="h2" variant="headingSm">
+              Design
+            </Text>
+            {previewAction}
+          </InlineStack>
           <FontSizeField label="Desktop cart width" value={settings.cartWidth} {...CART_WIDTH} onChange={set('cartWidth')} />
           <ColorField label="Background color" value={settings.backgroundColor} onChange={set('backgroundColor')} />
           <ColorField label="Text color" value={settings.textColor} onChange={set('textColor')} />
