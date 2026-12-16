@@ -287,6 +287,40 @@ function PreviewFrame({ header, children }) {
 // exclude each other); clicking in the preview changes the state too, the popover follows it.
 // The sample free shipping code (DISCOUNT_CODES in SlideCart.jsx) for the "Free shipping" option.
 const FREE_SHIPPING_CODE = 'FREE';
+// Settings seen only in a state the preview doesn't show at first (or that a Preview popover option or a click in
+// the preview hides): editing them shows it (fieldEditing in SlideCartSettings) – the state's group by the setting's
+// key (editPreviewGroups).
+const EDIT_PREVIEW_GROUPS = {
+  // Delivery
+  postalCodeError: 'postalCodeError',
+  bannerText: 'infoBox',
+  shippingMethodError: 'methodError',
+  bannerFontSize: 'banner',
+  optionBackground: 'methods',
+  methodNameFontSize: 'methods',
+  descriptionFontSize: 'methods',
+  changeLinkLabel: 'pickup',
+  changeLinkFontSize: 'pickup',
+  changeLinkColor: 'pickup',
+  // Design
+  errorColor: 'stockError',
+  checkmarkColor: 'checkbox',
+  accentColor: 'accent',
+  // Totals
+  subtotalTitle: 'orderDiscount',
+  subtotalFontSize: 'orderDiscount',
+  shippingValue: 'notSelected',
+  freeShippingValue: 'freeShipping',
+  // Checkout buttons: the hover colors – the button as while hovered.
+  primaryBgHover: 'primaryHover',
+  primaryTextHover: 'primaryHover',
+  primaryBorderHover: 'primaryHover',
+  secondaryBgHover: 'secondaryHover',
+  secondaryTextHover: 'secondaryHover',
+  secondaryBorderHover: 'secondaryHover',
+};
+// The checkout button whose hover color is edited looks as while hovered (CheckoutButtons.css).
+const buttonHoverClass = (button) => (button ? `sf-CheckoutButtons-showHover--${button}` : undefined);
 const INITIAL_DELIVERY_STATE = { postalCode: PREVIEW_POSTAL_CODE, selectedId: null, errors: {}, errorKey: undefined };
 const DELIVERY_PREVIEW_STATES = [
   { label: 'No shipping method selected', value: 'none' },
@@ -309,7 +343,7 @@ function deliveryStateFor(value, current) {
 // component the storefront shows. Starts in Figma state 1.3.1; edits to the settings keep its state.
 // Back, Change, close and "Checkout" after a valid choice do nothing.
 // discounts – { codes, onChange }: the applied discount codes, shared with the cart preview.
-function DeliveryPreview({ settings, header, discounts, state, onStateChange }) {
+function DeliveryPreview({ settings, header, discounts, state, onStateChange, buttonHover }) {
   const { lgUp } = useBreakpoints();
   // The preview's state lives in SlideCartSettings, so the Preview popover can set it too (deliveryStateFor).
   const { postalCode, selectedId, errors, errorKey } = state;
@@ -351,7 +385,7 @@ function DeliveryPreview({ settings, header, discounts, state, onStateChange }) 
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
       <PreviewFrame header={header}>
         {/* The Design settings on the slide cart (corner radius, colors, footer). */}
-        <div style={designStyle(settings)}>
+        <div style={designStyle(settings)} className={buttonHoverClass(buttonHover)}>
           <DeliveryStep
             settings={settings}
             currency={CURRENCY}
@@ -492,6 +526,8 @@ const PREVIEW_CART_STOCK_ERROR = PREVIEW_CART.map((item) => ({ ...item, quantity
 //              text a merchant would write for it.
 // empty – the empty cart (Empty cart section), as production's preview.
 // announcementBar – the announcement bar shows, above the rewards bar (both stay at the top while the products scroll).
+// focusStepper – the quantity stepper as while typing in it; buttonHover – 'primary' | 'secondary': that checkout
+//                button as while hovered (both while their color is edited).
 function CartPreview({
   settings,
   header,
@@ -503,6 +539,8 @@ function CartPreview({
   customText,
   empty,
   announcementBar,
+  focusStepper,
+  buttonHover,
 }) {
   const { lgUp } = useBreakpoints();
   const items = empty ? [] : [...(stockError ? PREVIEW_CART_STOCK_ERROR : PREVIEW_CART), ...(offers.freeGift ? [PREVIEW_FREE_GIFT] : [])];
@@ -510,7 +548,7 @@ function CartPreview({
   return (
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
       <PreviewFrame header={header}>
-        <div style={designStyle(settings)}>
+        <div style={designStyle(settings)} className={buttonHoverClass(buttonHover)}>
           <SlideCart
             items={items}
             currency={CURRENCY}
@@ -527,6 +565,7 @@ function CartPreview({
               )
             }
             stickyTop
+            focusStepper={focusStepper}
             totalLabel={settings.totalTitle}
             totals={cartTotals(settings)}
             discounts={discounts}
@@ -593,6 +632,10 @@ function SlideCartSettings() {
   // checkmark color shows, even without Terms and conditions on; it can be unchecked in the preview.
   const [previewTerms, setPreviewTerms] = useState(false);
   const [previewTermsChecked, setPreviewTermsChecked] = useState(false);
+  // Editing Design's Accent color: the quantity stepper looks as while typing in it.
+  const [previewStepperFocus, setPreviewStepperFocus] = useState(false);
+  // Editing a checkout button's hover color: that button ('primary' | 'secondary') looks as while hovered.
+  const [previewButtonHover, setPreviewButtonHover] = useState(null);
   // TEMPORARY ("Preview popover"): Terms and conditions' "Error" – the required consent error (the box unchecked).
   const [previewTermsError, setPreviewTermsError] = useState(false);
   // TEMPORARY ("Preview popover"): Discounts' "Error" – the discount field open with its error.
@@ -601,16 +644,146 @@ function SlideCartSettings() {
   const [previewRewardsBar, setPreviewRewardsBar] = useState('inProgress');
   // Leaving a section resets the preview to its default state: preview options set for one section don't carry
   // over to the next (the previews remount too, so their own state – typed codes, open pickers – resets).
-  // Editing a setting whose state the preview doesn't show at first shows it (the Preview popover's option) and
-  // hides it again afterwards – only if editing turned it on, not if it was already on from the popover.
-  const stockErrorShownByEditing = useRef(false);
-  const showStockErrorWhileEditing = (editing) => {
-    if (editing && !previewStockError) {
-      stockErrorShownByEditing.current = true;
-      setPreviewStockError(true);
-    } else if (!editing && stockErrorShownByEditing.current) {
-      stockErrorShownByEditing.current = false;
-      setPreviewStockError(false);
+  // Editing a setting whose state the preview doesn't show (EDIT_PREVIEW_GROUPS) shows it and puts the preview back
+  // afterwards – only what editing changed, so a state set in the popover stays. Going to the next field keeps what
+  // is shown if that field is seen in it too (no flicker); otherwise the preview goes back first and then shows the
+  // next field's state. The end of editing waits a moment, so going from a field to its color picker isn't one.
+  //   key – the field being edited; group – the state shown for it; undo – puts back what editing changed
+  const editPreview = useRef({ key: null, group: null, undo: null, timer: null });
+  const releaseEditPreview = () => {
+    clearTimeout(editPreview.current.timer);
+    editPreview.current = { key: null, group: null, undo: null, timer: null };
+  };
+  // A functional update, so it starts from the state the previous group's undo put back; undo restores the value
+  // only if this changed it.
+  const showWhileEditing = (setter, next) => {
+    let before;
+    let after;
+    setter((current) => {
+      before = current;
+      after = typeof next === 'function' ? next(current) : next;
+      return after;
+    });
+    return () => {
+      if (after !== before) setter(before);
+    };
+  };
+  const all = (...undos) => () => undos.forEach((undo) => undo());
+  const hasPostalCode = (state) => state.postalCode.trim() !== '';
+  // The Delivery step's methods shown (a postal code, no postal code error).
+  const withMethods = (state) =>
+    hasPostalCode(state) && !state.errors.postalCode
+      ? state
+      : { ...state, postalCode: PREVIEW_POSTAL_CODE, errors: { ...state.errors, postalCode: false } };
+  const termsShown = sections.terms || previewTerms;
+  // Each group: holds – the preview already shows it; show() – shows it, returns the undo.
+  const editPreviewGroups = {
+    // Delivery – the step's states.
+    postalCodeError: {
+      holds: () => Boolean(deliveryState.errors.postalCode),
+      show: () => showWhileEditing(setDeliveryState, (current) => deliveryStateFor('postalCodeError', current)),
+    },
+    // The info box: no postal code yet.
+    infoBox: {
+      holds: () => !hasPostalCode(deliveryState),
+      show: () =>
+        showWhileEditing(setDeliveryState, (current) => ({ ...current, postalCode: '', selectedId: null, errors: {} })),
+    },
+    methodError: {
+      holds: () => hasPostalCode(deliveryState) && Boolean(deliveryState.errors.method),
+      show: () => showWhileEditing(setDeliveryState, (current) => deliveryStateFor('methodError', current)),
+    },
+    // Banners' font size: the info box or the error box.
+    banner: {
+      holds: () => !hasPostalCode(deliveryState) || Boolean(deliveryState.errors.method),
+      show: () => editPreviewGroups.infoBox.show(),
+    },
+    methods: {
+      holds: () => withMethods(deliveryState) === deliveryState,
+      show: () => showWhileEditing(setDeliveryState, withMethods),
+    },
+    // The Change link: the pickup method chosen (with its point).
+    pickup: {
+      holds: () => withMethods(deliveryState) === deliveryState && deliveryState.selectedId === 'pickup',
+      show: () =>
+        showWhileEditing(setDeliveryState, (current) => ({ ...withMethods(current), selectedId: 'pickup', errors: {} })),
+    },
+    // Design
+    stockError: {
+      holds: () => previewStockError,
+      show: () => showWhileEditing(setPreviewStockError, true),
+    },
+    // The Terms and conditions checkbox checked: with T&C on it's there, otherwise Design's popover option.
+    checkbox: {
+      holds: () => termsShown && previewTermsChecked,
+      show: () =>
+        all(
+          showWhileEditing(setPreviewTerms, (current) => current || !sections.terms),
+          showWhileEditing(setPreviewTermsChecked, true),
+        ),
+    },
+    // The accent: the checked checkbox and the quantity stepper as while typing in it.
+    accent: {
+      holds: () => termsShown && previewTermsChecked && previewStepperFocus,
+      show: () => all(editPreviewGroups.checkbox.show(), showWhileEditing(setPreviewStepperFocus, true)),
+    },
+    // Totals (the field's focus also picks the step: TotalCard's onPreviewStep)
+    orderDiscount: {
+      holds: () => previewDiscount,
+      show: () => showWhileEditing(setPreviewDiscount, true),
+    },
+    // Shipping value: the Delivery step with no method chosen.
+    notSelected: {
+      holds: () => !hasPostalCode(deliveryState) || !deliveryState.selectedId,
+      show: () => showWhileEditing(setDeliveryState, (current) => ({ ...current, selectedId: null })),
+    },
+    // As the popover's option: the free shipping code and a method chosen.
+    freeShipping: {
+      holds: () => previewFreeShipping && withMethods(deliveryState) === deliveryState && Boolean(deliveryState.selectedId),
+      show: () => {
+        setPreviewStep('delivery');
+        return all(
+          showWhileEditing(setDeliveryState, (current) =>
+            withMethods(current) === current && current.selectedId ? current : deliveryStateFor('selected', current),
+          ),
+          showWhileEditing(setPreviewFreeShipping, true),
+        );
+      },
+    },
+    // Checkout buttons
+    primaryHover: {
+      holds: () => previewButtonHover === 'primary',
+      show: () => showWhileEditing(setPreviewButtonHover, 'primary'),
+    },
+    secondaryHover: {
+      holds: () => previewButtonHover === 'secondary',
+      show: () => showWhileEditing(setPreviewButtonHover, 'secondary'),
+    },
+  };
+  const fieldEditing = (key, editing) => {
+    const group = EDIT_PREVIEW_GROUPS[key] ?? null;
+    const current = editPreview.current;
+    if (editing) {
+      clearTimeout(current.timer);
+      if (group && group === current.group) {
+        editPreview.current = { ...current, key, timer: null };
+        return;
+      }
+      // Seen in what's shown already (or a field with no state of its own): it stays, and goes back when this
+      // field's editing ends.
+      if (!group || editPreviewGroups[group].holds()) {
+        editPreview.current = { ...current, key, group: current.undo ? group ?? current.group : group, timer: null };
+        return;
+      }
+      current.undo?.();
+      editPreview.current = { key, group, undo: editPreviewGroups[group].show(), timer: null };
+    } else if (current.key === key) {
+      // Only the field being edited ends it – a field's end can come after the next field's start (a color field
+      // waits a moment, see ColorField).
+      current.timer = setTimeout(() => {
+        current.undo?.();
+        editPreview.current = { key: null, group: null, undo: null, timer: null };
+      }, 0);
     }
   };
   const openPage = (next) => {
@@ -626,7 +799,9 @@ function SlideCartSettings() {
     setPreviewFreeShipping(false);
     setDeliveryState(INITIAL_DELIVERY_STATE);
     setPreviewStockError(false);
-    stockErrorShownByEditing.current = false;
+    setPreviewStepperFocus(false);
+    setPreviewButtonHover(null);
+    releaseEditPreview();
     setPreviewTerms(false);
     setPreviewTermsChecked(false);
     setPreviewTermsError(false);
@@ -640,6 +815,11 @@ function SlideCartSettings() {
   const previewControl = previewControlOf(storedPreviewControl);
   // Totals' free shipping shows in the Delivery step's Shipping row, and only with a method chosen (otherwise the
   // row says "Not selected") – so it opens that step and picks a method if none is.
+  // The order discount set in Totals' preview options: editing a field no longer hides it.
+  const changePreviewDiscount = (checked) => {
+    releaseEditPreview();
+    setPreviewDiscount(checked);
+  };
   const showTotalsFreeShipping = (checked) => {
     setPreviewFreeShipping(checked);
     if (!checked) return;
@@ -680,8 +860,7 @@ function SlideCartSettings() {
             label="Stock error"
             checked={previewStockError}
             onChange={(checked) => {
-              // Set in the popover: editing the color no longer hides it.
-              stockErrorShownByEditing.current = false;
+              releaseEditPreview();
               setPreviewStockError(checked);
             }}
           />
@@ -691,6 +870,7 @@ function SlideCartSettings() {
               label="Terms and conditions checkbox"
               checked={previewTerms}
               onChange={(checked) => {
+                releaseEditPreview();
                 setPreviewTerms(checked);
                 // Checked, so the checkmark color shows; it can be unchecked in the preview.
                 setPreviewTermsChecked(checked);
@@ -703,14 +883,24 @@ function SlideCartSettings() {
           title="Delivery"
           choices={DELIVERY_PREVIEW_STATES}
           selected={[deliveryPreviewStateOf(deliveryState)]}
-          onChange={([value]) => setDeliveryState((current) => deliveryStateFor(value, current))}
+          onChange={([value]) => {
+            releaseEditPreview();
+            setDeliveryState((current) => deliveryStateFor(value, current));
+          }}
         />
       ) : (
         // Totals: the order discount and, with Delivery on, free shipping (the Shipping row in the Delivery step).
         <BlockStack gap="200">
-          <Checkbox label="Order discount" checked={previewDiscount} onChange={setPreviewDiscount} />
+          <Checkbox label="Order discount" checked={previewDiscount} onChange={changePreviewDiscount} />
           {settings.enabled && (
-            <Checkbox label="Free shipping" checked={previewFreeShipping} onChange={showTotalsFreeShipping} />
+            <Checkbox
+              label="Free shipping"
+              checked={previewFreeShipping}
+              onChange={(checked) => {
+                releaseEditPreview();
+                showTotalsFreeShipping(checked);
+              }}
+            />
           )}
         </BlockStack>
       )}
@@ -794,13 +984,19 @@ function SlideCartSettings() {
                 )}
 
                 {page === 'delivery' && (
-                  <DeliveryCard settings={settings} onChange={setSettings} previewAction={previewAction} />
+                  <DeliveryCard
+                    settings={settings}
+                    onChange={setSettings}
+                    previewAction={previewAction}
+                    onFieldEditing={fieldEditing}
+                  />
                 )}
                 {page === 'checkoutButtons' && (
                   <CheckoutButtonsCard
                     settings={settings}
                     onChange={setSettings}
                     onPreviewStep={setPreviewStep}
+                    onFieldEditing={fieldEditing}
                   />
                 )}
                 {page === 'design' && (
@@ -808,7 +1004,7 @@ function SlideCartSettings() {
                     settings={settings}
                     onChange={setSettings}
                     previewAction={previewAction}
-                    onStockErrorColor={showStockErrorWhileEditing}
+                    onFieldEditing={fieldEditing}
                   />
                 )}
                 {SECTION_PAGES[page] && (
@@ -842,9 +1038,10 @@ function SlideCartSettings() {
                     settings={settings}
                     onChange={setSettings}
                     previewDiscount={previewDiscount}
-                    onPreviewDiscountChange={setPreviewDiscount}
+                    onPreviewDiscountChange={changePreviewDiscount}
                     previewAction={previewAction}
                     onPreviewStep={setPreviewStep}
+                    onFieldEditing={fieldEditing}
                   />
                 )}
 
@@ -857,6 +1054,7 @@ function SlideCartSettings() {
                     discounts={previewDiscounts}
                     state={deliveryState}
                     onStateChange={setDeliveryState}
+                    buttonHover={previewButtonHover}
                   />
                 ) : (
                   <CartPreview
@@ -870,6 +1068,8 @@ function SlideCartSettings() {
                         : undefined
                     }
                     stockError={previewStockError}
+                    focusStepper={previewStepperFocus}
+                    buttonHover={previewButtonHover}
                     terms={
                       sections.terms || page === 'terms' || previewTerms
                         ? {

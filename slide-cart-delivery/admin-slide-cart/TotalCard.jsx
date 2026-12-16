@@ -31,6 +31,8 @@ import { Field, SHIPPING_FIELDS } from './DeliveryCard.jsx';
 //   previewAction – TEMPORARY: the Preview popover for the heading (variant "Preview popover in every section")
 //   onPreviewStep('cart' | 'delivery') – a field got focus: the preview shows the step with its row (Shipping:
 //   the Delivery step, the others: the cart step)
+//   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
+//   field is seen in
 export function TotalCard({
   settings,
   onChange,
@@ -38,6 +40,7 @@ export function TotalCard({
   onPreviewDiscountChange,
   previewAction,
   onPreviewStep = () => {},
+  onFieldEditing = () => {},
 }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
   // The Shipping row's texts, with Delivery on.
@@ -128,10 +131,23 @@ export function TotalCard({
       placeholder={DEFAULT_SETTINGS[key]}
       autoComplete="off"
       onChange={set(key)}
-      onFocus={showCart}
+      onFocus={() => {
+        showCart();
+        onFieldEditing(key, true);
+      }}
+      onBlur={() => onFieldEditing(key, false)}
     />
   );
-  const fontSize = (key) => <FontSizeField label="Font size" value={settings[key]} {...FONT_SIZE} onChange={set(key)} />;
+  const fontSize = (key) => (
+    <FontSizeField
+      label="Font size"
+      value={settings[key]}
+      {...FONT_SIZE}
+      onChange={set(key)}
+      onFocus={() => onFieldEditing(key, true)}
+      onBlur={() => onFieldEditing(key, false)}
+    />
+  );
 
   return (
     // Sections split by full-width dividers, as in production; in the order of the rows in the slide cart.
@@ -176,7 +192,11 @@ export function TotalCard({
                   field={field}
                   value={settings[field.key]}
                   onChange={set(field.key)}
-                  onFocus={() => onPreviewStep('delivery')}
+                  onFocus={() => {
+                    onPreviewStep('delivery');
+                    onFieldEditing(field.key, true);
+                  }}
+                  onBlur={() => onFieldEditing(field.key, false)}
                 />
               ))}
             </BlockStack>

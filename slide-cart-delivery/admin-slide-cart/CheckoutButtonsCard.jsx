@@ -18,17 +18,22 @@ import { usePersistentState } from '../../shared/usePersistentState.js';
 import { BORDER_WIDTH, DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH } from '../settings.js';
 
 // Two colors side by side: default and hover (as in production).
-function ColorPair({ settings, set, prefix, label }) {
+function ColorPair({ settings, set, editing, prefix, label }) {
   return (
     <InlineGrid columns={2} gap="400">
       <ColorField label={`${label} default color`} value={settings[prefix]} onChange={set(prefix)} />
-      <ColorField label={`${label} hover color`} value={settings[`${prefix}Hover`]} onChange={set(`${prefix}Hover`)} />
+      <ColorField
+        label={`${label} hover color`}
+        value={settings[`${prefix}Hover`]}
+        onChange={set(`${prefix}Hover`)}
+        {...editing(`${prefix}Hover`)}
+      />
     </InlineGrid>
   );
 }
 
 // "Show border" and, when on, its width and colors (as the production secondary button).
-function BorderFields({ settings, set, prefix }) {
+function BorderFields({ settings, set, editing, prefix }) {
   return (
     <BlockStack gap="400">
       <Checkbox label="Show border" checked={settings[`${prefix}Border`]} onChange={set(`${prefix}Border`)} />
@@ -50,6 +55,7 @@ function BorderFields({ settings, set, prefix }) {
               label="Border hover color"
               value={settings[`${prefix}BorderHover`]}
               onChange={set(`${prefix}BorderHover`)}
+              {...editing(`${prefix}BorderHover`)}
             />
           </InlineGrid>
         </>
@@ -64,8 +70,11 @@ function BorderFields({ settings, set, prefix }) {
 // (not shown); a shown secondary button is on the Delivery step too (no setting to hide it there). The look applies
 // to the Delivery step's buttons too.
 //   onPreviewStep('cart' | 'delivery') – a label field got focus: the preview shows the step with that button
-export function CheckoutButtonsCard({ settings, onChange, previewAction, onPreviewStep = () => {} }) {
+//   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
+//   field is seen in (the hover colors – the button as while hovered)
+export function CheckoutButtonsCard({ settings, onChange, previewAction, onPreviewStep = () => {}, onFieldEditing = () => {} }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
+  const editing = (key) => ({ onFocus: () => onFieldEditing(key, true), onBlur: () => onFieldEditing(key, false) });
   const delivery = settings.enabled;
 
   // With Delivery on: two primary buttons (the cart's own one and the checkout button on the Delivery step).
@@ -141,9 +150,9 @@ export function CheckoutButtonsCard({ settings, onChange, previewAction, onPrevi
             onChange={set('checkoutButtonLabel')}
           />
           <FontSizeField label="Font size" value={settings.primaryFontSize} {...FONT_SIZE} onChange={set('primaryFontSize')} />
-          <ColorPair settings={settings} set={set} prefix="primaryBg" label="Background" />
-          <ColorPair settings={settings} set={set} prefix="primaryText" label="Text" />
-          <BorderFields settings={settings} set={set} prefix="primary" />
+          <ColorPair settings={settings} set={set} editing={editing} prefix="primaryBg" label="Background" />
+          <ColorPair settings={settings} set={set} editing={editing} prefix="primaryText" label="Text" />
+          <BorderFields settings={settings} set={set} editing={editing} prefix="primary" />
         </BlockStack>
       </Box>
       <Divider />
@@ -207,10 +216,10 @@ export function CheckoutButtonsCard({ settings, onChange, previewAction, onPrevi
                 onChange={set('secondaryLabel')}
               />
               {settings.secondaryStyle === 'button' && (
-                <ColorPair settings={settings} set={set} prefix="secondaryBg" label="Background" />
+                <ColorPair settings={settings} set={set} editing={editing} prefix="secondaryBg" label="Background" />
               )}
-              <ColorPair settings={settings} set={set} prefix="secondaryText" label="Text" />
-              {settings.secondaryStyle === 'button' && <BorderFields settings={settings} set={set} prefix="secondary" />}
+              <ColorPair settings={settings} set={set} editing={editing} prefix="secondaryText" label="Text" />
+              {settings.secondaryStyle === 'button' && <BorderFields settings={settings} set={set} editing={editing} prefix="secondary" />}
             </>
           )}
         </BlockStack>

@@ -7,7 +7,8 @@ import { Box, RangeSlider, TextField } from '@shopify/polaris';
 // Same as the one in reward-bar-tiers/admin-slide-cart/AppearanceSection.jsx, with the range as props.
 // Also for other sliders with a number field: `unit` ("px" by default, e.g. "%"), and a `step` the typed
 // value snaps to (e.g. 20 for 0–100% in steps of 20).
-export function FontSizeField({ label, value, min, max, step = 1, unit = 'px', onChange }) {
+// onFocus / onBlur – the slider or the field gets / loses focus.
+export function FontSizeField({ label, value, min, max, step = 1, unit = 'px', onChange, onFocus, onBlur }) {
   const [draft, setDraft] = useState(null); // what's typed, while the field is focused
   const snap = (size) => Math.min(max, Math.max(min, min + Math.round((size - min) / step) * step));
   const maxDigits = String(max).length;
@@ -32,6 +33,8 @@ export function FontSizeField({ label, value, min, max, step = 1, unit = 'px', o
       step={step}
       value={value}
       onChange={onChange}
+      onFocus={onFocus}
+      onBlur={onBlur}
       suffix={
         <Box width="76px">
           <TextField
@@ -42,7 +45,11 @@ export function FontSizeField({ label, value, min, max, step = 1, unit = 'px', o
             autoComplete="off"
             value={draft ?? String(value)}
             onChange={type}
-            onBlur={finish}
+            onFocus={onFocus}
+            onBlur={() => {
+              finish();
+              onBlur?.();
+            }}
           />
         </Box>
       }

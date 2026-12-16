@@ -19,8 +19,10 @@
   line-height: calc(var(--cb-primary-size) + var(--sf-space-1-5));
 }
 
+/* .sf-CheckoutButtons-showHover--…: the admin preview shows the hover look while its color is edited. */
 .sf-SlideCart .sf-CheckoutButtons .sf-CheckoutButtons__primary:hover,
-.sf-SlideCart .sf-CheckoutButtons .sf-CheckoutButtons__primary:active {
+.sf-SlideCart .sf-CheckoutButtons .sf-CheckoutButtons__primary:active,
+.sf-CheckoutButtons-showHover--primary .sf-SlideCart .sf-CheckoutButtons .sf-CheckoutButtons__primary {
   background: var(--cb-primary-bg-hover);
   color: var(--cb-primary-text-hover);
   box-shadow: inset 0 0 0 var(--cb-primary-border-width) var(--cb-primary-border-hover);
@@ -43,7 +45,8 @@
 }
 
 .sf-SlideCart .sf-CheckoutButtons__secondary:hover,
-.sf-SlideCart .sf-CheckoutButtons__secondary:active {
+.sf-SlideCart .sf-CheckoutButtons__secondary:active,
+.sf-CheckoutButtons-showHover--secondary .sf-SlideCart .sf-CheckoutButtons__secondary {
   background: var(--cb-secondary-bg-hover);
   color: var(--cb-secondary-text-hover);
   box-shadow: inset 0 0 0 var(--cb-secondary-border-width) var(--cb-secondary-border-hover);
@@ -58,7 +61,8 @@
   transition: color var(--sf-duration-state) var(--sf-easing-state);
 }
 
-.sf-SlideCart .sf-CheckoutButtons__link:hover {
+.sf-SlideCart .sf-CheckoutButtons__link:hover,
+.sf-CheckoutButtons-showHover--secondary .sf-SlideCart .sf-CheckoutButtons__link {
   color: var(--cb-secondary-text-hover);
 }
 

@@ -71,12 +71,15 @@ const SECTIONS = [
   },
 ];
 
-export function Field({ field, value, onChange, onFocus }) {
+// onFocus / onBlur – editing the field starts / ends (e.g. the preview shows the state the field is seen in).
+export function Field({ field, value, onChange, onFocus, onBlur }) {
   if (field.type === 'fontSize') {
-    return <FontSizeField label={field.label} value={value} {...FONT_SIZE} onChange={onChange} />;
+    return (
+      <FontSizeField label={field.label} value={value} {...FONT_SIZE} onChange={onChange} onFocus={onFocus} onBlur={onBlur} />
+    );
   }
   if (field.type === 'color') {
-    return <ColorField label={field.label} value={value} onChange={onChange} />;
+    return <ColorField label={field.label} value={value} onChange={onChange} onFocus={onFocus} onBlur={onBlur} />;
   }
   return (
     <TextField
@@ -90,12 +93,15 @@ export function Field({ field, value, onChange, onFocus }) {
       autoComplete="off"
       onChange={onChange}
       onFocus={onFocus}
+      onBlur={onBlur}
     />
   );
 }
 
 // Delivery section of the slide cart settings: on/off and the texts and look of the Delivery step.
-export function DeliveryCard({ settings, onChange, previewAction }) {
+//   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
+//   field is seen in
+export function DeliveryCard({ settings, onChange, previewAction, onFieldEditing = () => {} }) {
   // A dismissed banner stays dismissed for this viewer (not a setting – it isn't saved with the page).
   const [bannerDismissed, setBannerDismissed] = usePersistentState('slide-cart-delivery:banner-dismissed', false);
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
@@ -179,7 +185,14 @@ export function DeliveryCard({ settings, onChange, previewAction }) {
                 {section.title}
               </Text>
               {section.fields.map((field) => (
-                <Field key={field.key} field={field} value={settings[field.key]} onChange={set(field.key)} />
+                <Field
+                  key={field.key}
+                  field={field}
+                  value={settings[field.key]}
+                  onChange={set(field.key)}
+                  onFocus={() => onFieldEditing(field.key, true)}
+                  onBlur={() => onFieldEditing(field.key, false)}
+                />
               ))}
             </BlockStack>
           </Box>

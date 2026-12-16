@@ -42,6 +42,13 @@ export function ColorField({ label, value, onChange, onFocus, onBlur }) {
     }, 0);
     return () => clearTimeout(timer);
   }, [editing]);
+  // Hidden while edited (e.g. its setting turned off by Discard): no blur comes, so editing ends here.
+  useEffect(
+    () => () => {
+      if (wasEditing.current) handlers.current.onBlur?.();
+    },
+    [],
+  );
 
   const hsb = rgbToHsb(hexToRgb(`#${value}`));
   const pick = (color) => onChange(hsbToHex(color).slice(1).toUpperCase());

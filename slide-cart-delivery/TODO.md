@@ -164,6 +164,16 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
       error, as in production; text "You must agree to the terms and conditions");
     - no popover: Checkout buttons, Layout, Empty cart, Top bar, Cart items, Announcement bar, Custom text,
       Custom blocks, and Line item, Free gifts and Cart block (see the offers rule below);
+    - editing a setting shows it (all preview variants): while a field is focused (or its color picker is open)
+      the preview switches to the state where the setting is seen, whatever the popover or a click in the preview
+      set, and goes back when editing ends – only what editing changed. Delivery: Error message → postal code
+      error; Info text → no postal code (info box); Error text → shipping method error; Banners font size → the
+      info box unless an error box shows; Shipping option → the methods; Change link → the pickup method chosen.
+      Design: Error message color → stock error; Checkmark color → the T&C checkbox checked; Accent color → the
+      same and the quantity stepper as while typing in it. Totals: Subtotal and discounts → order discount;
+      Shipping value → no method chosen; Free shipping value → free shipping with a method chosen. Checkout
+      buttons: the hover colors → that button as while hovered. Going to a field seen in what's already shown
+      keeps it (no flicker);
   - "Box at the top" – the checkbox in a grey box with rounded corners under the Totals heading, a divider above
     Subtotal and discounts;
   - "Tertiary button in box at the top" – a tertiary button with the eye icon and its label (Show / Hide order

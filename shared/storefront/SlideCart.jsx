@@ -97,6 +97,7 @@ function Icon({ source }) {
 //                  `error` – the required consent error under it
 //   checkoutLabel, onCheckout – the footer button (default "Checkout", does nothing)
 //   actions      – the footer's buttons instead of that one (e.g. a feature's own checkout buttons)
+//   focusStepper – the first product's quantity stepper looks as while typing in it (admin preview: the accent)
 //   fullHeight   – fills its container and scrolls the body (storefront), otherwise as tall as its content
 //                  with a minimum height (admin preview)
 // Without items it shows the empty cart (Figma "1.2 Slide Cart (Empty Cart)"): no title, `top` or footer,
@@ -121,6 +122,7 @@ export function SlideCart({
   checkoutLabel = 'Checkout',
   onCheckout,
   actions,
+  focusStepper = false,
   fullHeight = false,
   onQuantityChange,
   onRemove,
@@ -204,6 +206,7 @@ export function SlideCart({
                 removing={removingIds.includes(item.id)}
                 pendingQuantity={pendingQuantities[item.id]}
                 formatPrice={formatPrice}
+                focusStepper={focusStepper && index === 0}
                 onQuantityChange={(quantity) => changeQuantity(item.id, quantity)}
                 onRemove={() => remove(item.id)}
               />
@@ -276,7 +279,7 @@ export function SlideCart({
   );
 }
 
-function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityChange, onRemove }) {
+function ProductCard({ item, removing, pendingQuantity, formatPrice, focusStepper, onQuantityChange, onRemove }) {
   const updating = pendingQuantity !== undefined;
   return (
     <div className={`sf-ProductCard${removing ? ' sf-ProductCard--removing' : ''}`} aria-busy={removing}>
@@ -320,6 +323,7 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityC
               quantity={pendingQuantity ?? item.quantity}
               max={item.available ?? MAX_QUANTITY}
               label={item.title}
+              focused={focusStepper}
               onChange={onQuantityChange}
             />
             <p className={`sf-ProductCard__price${updating ? ' sf-ProductCard__price--updating' : ''}`}>
@@ -496,7 +500,8 @@ function TermsCheckbox({ checked = false, onChange, error = false }) {
 // Quantity stepper (Figma "Quantity Stepper"): − and + buttons, the number can also be typed.
 // At 1 the minus is disabled – the shopper removes the product with the delete button instead.
 // A typed number applies on blur or Enter; a blank or 0 goes back to the last quantity.
-function QuantityStepper({ quantity, max = MAX_QUANTITY, label, onChange }) {
+// `focused` – looks as while typing in it, without focus (admin preview).
+function QuantityStepper({ quantity, max = MAX_QUANTITY, label, focused = false, onChange }) {
   const [draft, setDraft] = useState(null); // what's typed, while the field is focused
 
   const finish = () => {
@@ -506,7 +511,7 @@ function QuantityStepper({ quantity, max = MAX_QUANTITY, label, onChange }) {
   };
 
   return (
-    <div className="sf-QuantityStepper">
+    <div className={`sf-QuantityStepper${focused ? ' sf-QuantityStepper--focused' : ''}`}>
       <button
         type="button"
         className="sf-QuantityStepper__button"

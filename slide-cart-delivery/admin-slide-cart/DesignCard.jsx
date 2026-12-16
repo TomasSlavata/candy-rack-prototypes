@@ -5,9 +5,10 @@ import { CART_WIDTH, CORNER_RADIUS } from '../settings.js';
 
 // Design section of the slide cart settings (Figma 15192:26699, as in production slide-cart-settings?tab=design):
 // the look of the whole slide cart – also the Delivery step. Custom CSS is only a field here (not applied).
-//   onStockErrorColor(true | false) – editing Error message color starts / ends: the preview shows the stock error,
-//                      where the color is used (also an option of the Preview popover), while it's edited.
-export function DesignCard({ settings, onChange, previewAction, onStockErrorColor = () => {} }) {
+//   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
+//   field is seen in (e.g. Error message color – the stock error)
+export function DesignCard({ settings, onChange, previewAction, onFieldEditing = () => {} }) {
+  const editing = (key) => ({ onFocus: () => onFieldEditing(key, true), onBlur: () => onFieldEditing(key, false) });
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
 
   return (
@@ -30,15 +31,19 @@ export function DesignCard({ settings, onChange, previewAction, onStockErrorColo
               label="Error message color"
               value={settings.errorColor}
               onChange={set('errorColor')}
-              onFocus={() => onStockErrorColor(true)}
-              onBlur={() => onStockErrorColor(false)}
+              {...editing('errorColor')}
             />
             <Text as="p" tone="subdued">
               Appears when a customer adds more items than are in stock.
             </Text>
           </BlockStack>
           <BlockStack gap="100">
-            <ColorField label="Checkmark color" value={settings.checkmarkColor} onChange={set('checkmarkColor')} />
+            <ColorField
+              label="Checkmark color"
+              value={settings.checkmarkColor}
+              onChange={set('checkmarkColor')}
+              {...editing('checkmarkColor')}
+            />
             <Text as="p" tone="subdued">
               Used for checked checkboxes and radio buttons.
             </Text>
@@ -51,7 +56,12 @@ export function DesignCard({ settings, onChange, previewAction, onStockErrorColo
             onChange={set('customAccent')}
           />
           {settings.customAccent && (
-            <ColorField label="Accent color" value={settings.accentColor} onChange={set('accentColor')} />
+            <ColorField
+              label="Accent color"
+              value={settings.accentColor}
+              onChange={set('accentColor')}
+              {...editing('accentColor')}
+            />
           )}
           <FontSizeField
             label="Corner radius"
