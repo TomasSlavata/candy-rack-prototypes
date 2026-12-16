@@ -145,7 +145,8 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
     (decided; built where the prototype has the page):
     - Delivery (built): "Delivery" – No shipping method selected / Shipping method selected (a pickup point, so
       the Change link shows too) / Postal code error / Shipping method error (one at a time; clicking in the
-      preview changes it too), and "Free shipping" (adds the FREE code);
+      preview changes it too). No "Free shipping": no Delivery setting affects it (Free shipping value is in
+      Totals);
     - Design (built): "Stock error" (Figma 10745:37042, Shopify's message as in production) and "Terms and
       conditions checkbox" (the checkbox above the buttons even without T&C on, checked at first so the
       Checkmark color shows, can be unchecked; Figma CR – Slide Cart – Terms and Conditions 22:242, Checkbox
@@ -178,9 +179,10 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
   Night Cream (carousel). The offer pages (and Discounts, Rewards bar, Terms and conditions) have only a header as
   in production (offers: active count, Create offer / Manage offers, the "no active offers" banner) – their
   settings aren't in the prototype. TEMPORARY: "Active offer (prototype only)" on an offer page stands in for
-  an active offer; Turn on / Turn off of the features applies at once (not through Save). Both kept in the browser
-  (`slide-cart-delivery:sections`). Assumed, to confirm: Rewards bar and Terms and conditions follow the same rule
-  as offers – shown when on, and always on their own section (so the popover has something to show).
+  an active offer and applies at once; Turn on / Turn off of the features is confirmed in the save bar (Save /
+  Discard), like the settings. Both kept in the browser (`slide-cart-delivery:sections`). Assumed, to confirm:
+  Rewards bar and Terms and conditions follow the same rule as offers – shown when on, and always on their own
+  section (so the popover has something to show).
   Not in Figma yet: the offer badge's red (`--sf-color-badge-offer`, production's default #D2280A).
 - [x] **Discounts in the admin previews** – as in production (candyrack repo, SlideCartSettings › DiscountInput and
   FooterSubtotalSection): Apply always shows the error, no code is checked; "Show order discount in preview" adds

@@ -437,7 +437,7 @@ const SECTION_PAGES = {
   lineItem: { title: 'Line item offers', key: 'lineItem', noOffersText: "You don't have any active line item offers." },
   freeGift: { title: 'Free gift offers', key: 'freeGift', noOffersText: "You don't have any active free gift offers." },
   cartBlock: { title: 'Cart block offers', key: 'cartBlock', noOffersText: "You don't have any active embedded block offers." },
-  // Placeholders: only skeleton settings, the preview doesn't change.
+  // Placeholders: only skeleton settings (Custom text: its line shows in the preview when on or open).
   layout: { title: 'Layout', key: 'layout' },
   emptyCart: { title: 'Empty cart', key: 'emptyCart' },
   topBar: { title: 'Top bar', key: 'topBar' },
@@ -486,7 +486,9 @@ const PREVIEW_CART_STOCK_ERROR = PREVIEW_CART.map((item) => ({ ...item, quantity
 // terms – { checked, onChange }: the Terms and conditions checkbox above the buttons (Design's Preview popover).
 // offers – { lineItem, freeGift, cartBlock }: which offer placements show.
 // rewardsBar – the rewards bar's state (REWARDS_BAR_STATES) or null: no rewards bar.
-function CartPreview({ settings, header, discounts, stockError = false, terms, offers, rewardsBar }) {
+// customText – the Custom text feature's line under the total: production's default text, with Delivery on the
+//              text a merchant would write for it.
+function CartPreview({ settings, header, discounts, stockError = false, terms, offers, rewardsBar, customText }) {
   const { lgUp } = useBreakpoints();
   const items = [...(stockError ? PREVIEW_CART_STOCK_ERROR : PREVIEW_CART), ...(offers.freeGift ? [PREVIEW_FREE_GIFT] : [])];
   const total = priceCart(items, discounts?.codes).total;
@@ -508,7 +510,13 @@ function CartPreview({ settings, header, discounts, stockError = false, terms, o
             totalLabel={settings.totalTitle}
             totals={cartTotals(settings)}
             discounts={discounts}
-            note={settings.enabled ? 'Shipping is calculated in the next step' : undefined}
+            note={
+              customText
+                ? settings.enabled
+                  ? 'Shipping is calculated in the next step'
+                  : 'Taxes and shipping calculated at checkout'
+                : undefined
+            }
             terms={terms}
             actions={
               <CheckoutButtons
@@ -550,7 +558,7 @@ function SlideCartSettings() {
   // The previews' Discount section, as in production: no code can be applied (Apply shows the error), only
   // Totals' "Show order discount in preview" (not a setting) adds the fixed ORDER10 order discount.
   const [previewDiscount, setPreviewDiscount] = useState(false);
-  // TEMPORARY ("Preview popover"): the Delivery page's free shipping option adds the sample FREE code.
+  // Totals' free shipping option (with Delivery on) adds the sample FREE code.
   const [previewFreeShipping, setPreviewFreeShipping] = useState(false);
   const previewDiscounts = {
     codes: [...(previewDiscount ? [PREVIEW_DISCOUNT_CODE] : []), ...(previewFreeShipping ? [FREE_SHIPPING_CODE] : [])],
@@ -605,8 +613,7 @@ function SlideCartSettings() {
     setPreviewStep('delivery');
     setDeliveryState((current) => (current.selectedId ? current : deliveryStateFor('selected', current)));
   };
-  // The popover shows only the states the open section's settings affect: Delivery – a chosen method, the errors
-  // and free shipping; Design – the stock error (error color) and the Terms and
+  // The popover shows only the states the open section's settings affect: Delivery – a chosen method and the errors; Design – the stock error (error color) and the Terms and
   // conditions checkbox (accent, checkmark color); Totals – the order discount and free shipping.
   // Discounts – the field's error and the order discount; Rewards bar – its progress; Terms and conditions – the
   // required consent error. The offer placements and Checkout buttons have none: all they set shows in the preview.
@@ -651,15 +658,12 @@ function SlideCartSettings() {
           )}
         </BlockStack>
       ) : page === 'delivery' ? (
-        <BlockStack gap="300">
-          <ChoiceList
-            title="Delivery"
-            choices={DELIVERY_PREVIEW_STATES}
-            selected={[deliveryPreviewStateOf(deliveryState)]}
-            onChange={([value]) => setDeliveryState((current) => deliveryStateFor(value, current))}
-          />
-          <Checkbox label="Free shipping" checked={previewFreeShipping} onChange={setPreviewFreeShipping} />
-        </BlockStack>
+        <ChoiceList
+          title="Delivery"
+          choices={DELIVERY_PREVIEW_STATES}
+          selected={[deliveryPreviewStateOf(deliveryState)]}
+          onChange={([value]) => setDeliveryState((current) => deliveryStateFor(value, current))}
+        />
       ) : (
         // Totals: the order discount and, with Delivery on, free shipping (the Shipping row in the Delivery step).
         <BlockStack gap="200">
@@ -839,6 +843,7 @@ function SlideCartSettings() {
                       cartBlock: sections.cartBlock || page === 'cartBlock',
                     }}
                     rewardsBar={sections.rewardsBar || page === 'rewardsBar' ? previewRewardsBar : null}
+                    customText={sections.customText || page === 'customText'}
                   />
                 )}
               </InlineGrid>
