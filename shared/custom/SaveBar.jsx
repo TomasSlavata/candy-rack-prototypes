@@ -8,20 +8,26 @@ import './SaveBar.css';
 // in its own top bar, in place of the search field. This file imitates both sides:
 //   <SaveBar open onSave onDiscard />  – used by the page, like the App Bridge component
 //   <AdminTopBar />                    – the admin top bar, pass it to renderAdmin() as `topBar`
+//   highlightSaveBar()                 – an attempt to leave with unsaved changes: as App Bridge does, the bar
+//                                        shakes; the page stays (the caller doesn't navigate)
 //
 // CUSTOM: Polaris ContextualSaveBar is a full-width bar that covers the whole top bar,
 // the design (current Shopify admin) shows a pill in the middle of the top bar instead.
 
-let current = { open: false, onSave: null, onDiscard: null };
+let current = { open: false, onSave: null, onDiscard: null, attention: 0 };
 const listeners = new Set();
 const subscribe = (listener) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
 const setCurrent = (next) => {
-  current = next;
+  current = { attention: 0, ...next };
   listeners.forEach((listener) => listener());
 };
+
+export function highlightSaveBar() {
+  if (current.open) setCurrent({ ...current, attention: current.attention + 1 });
+}
 
 export function SaveBar({ open, onSave, onDiscard }) {
   // Keep the latest handlers without re-publishing the bar on every render.
@@ -41,9 +47,10 @@ export function SaveBar({ open, onSave, onDiscard }) {
   return null;
 }
 
-function SaveBarPill({ onSave, onDiscard }) {
+function SaveBarPill({ onSave, onDiscard, attention }) {
   return (
-    <div className="cr-SaveBarSlot">
+    // A new key restarts the shake on every attempt.
+    <div key={attention} className={`cr-SaveBarSlot${attention ? ' cr-SaveBarSlot--attention' : ''}`}>
       <Box
         width="100%"
         background="bg-surface-inverse"
@@ -79,6 +86,10 @@ function SaveBarPill({ onSave, onDiscard }) {
 
 // The Shopify admin top bar: empty dark bar, with the save bar in the middle while there are unsaved changes.
 export function AdminTopBar() {
-  const { open, onSave, onDiscard } = useSyncExternalStore(subscribe, () => current);
-  return <TopBar searchField={open ? <SaveBarPill onSave={onSave} onDiscard={onDiscard} /> : undefined} />;
+  const { open, onSave, onDiscard, attention } = useSyncExternalStore(subscribe, () => current);
+  return (
+    <TopBar
+      searchField={open ? <SaveBarPill onSave={onSave} onDiscard={onDiscard} attention={attention} /> : undefined}
+    />
+  );
 }

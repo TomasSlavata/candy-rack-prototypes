@@ -43,7 +43,7 @@ import {
   TextInRowsIcon,
 } from '@shopify/polaris-icons';
 import { renderAdmin } from '../../shared/admin/AdminShell.jsx';
-import { AdminTopBar, SaveBar } from '../../shared/custom/SaveBar.jsx';
+import { AdminTopBar, SaveBar, highlightSaveBar } from '../../shared/custom/SaveBar.jsx';
 import { useMediaQuery } from '../../shared/custom/useMediaQuery.js';
 import { useFeatureSettings } from '../../shared/usePersistentState.js';
 import appIcon from '../../shared/admin/candy-rack-icon.png';
@@ -134,15 +134,15 @@ function navigationSections(deliveryOn, sections, page, onOpen) {
       title: 'General',
       items: [
         item('Design', PaintBrushFlatIcon, { opens: 'design' }),
-        item('Layout', SortIcon),
-        item('Empty cart', CartAbandonedIcon),
+        item('Layout', SortIcon, { opens: 'layout' }),
+        item('Empty cart', CartAbandonedIcon, { opens: 'emptyCart' }),
       ],
     },
     {
       title: 'Essentials',
       items: [
-        item('Top bar', LayoutHeaderIcon),
-        item('Cart items', CartIcon),
+        item('Top bar', LayoutHeaderIcon, { opens: 'topBar' }),
+        item('Cart items', CartIcon, { opens: 'cartItems' }),
         item('Discounts', DiscountIcon, { on: sections.discounts, opens: 'discounts' }),
         item('Totals', CashDollarIcon, { opens: 'total' }),
         item('Checkout buttons', ButtonIcon, { opens: 'checkoutButtons' }),
@@ -159,13 +159,13 @@ function navigationSections(deliveryOn, sections, page, onOpen) {
     {
       title: 'Features',
       items: [
-        item('Announcement bar', MegaphoneIcon, { on: false }),
+        item('Announcement bar', MegaphoneIcon, { on: sections.announcementBar, opens: 'announcementBar' }),
         item('Rewards bar', RewardIcon, { on: sections.rewardsBar, opens: 'rewardsBar' }),
-        item('Custom text', InfoIcon, { on: true }),
+        item('Custom text', InfoIcon, { on: sections.customText, opens: 'customText' }),
         item('Terms and conditions', CheckboxIcon, { on: sections.terms, opens: 'terms' }),
         item('Delivery', DeliveryIcon, { on: deliveryOn, opens: 'delivery', badge: <Badge tone="info">New</Badge> }),
-        item('Custom block (body)', LayoutBlockIcon, { on: false }),
-        item('Custom block (footer)', LayoutBlockIcon, { on: false }),
+        item('Custom block (body)', LayoutBlockIcon, { on: sections.customBlockBody, opens: 'customBlockBody' }),
+        item('Custom block (footer)', LayoutBlockIcon, { on: sections.customBlockFooter, opens: 'customBlockFooter' }),
       ],
     },
   ];
@@ -423,6 +423,10 @@ const SECTIONS_DEFAULT = {
   lineItem: false,
   freeGift: false,
   cartBlock: false,
+  announcementBar: false,
+  customText: true,
+  customBlockBody: false,
+  customBlockFooter: false,
 };
 
 // The sections with a page here but no settings in this prototype (SectionCard).
@@ -433,8 +437,28 @@ const SECTION_PAGES = {
   lineItem: { title: 'Line item offers', key: 'lineItem', noOffersText: "You don't have any active line item offers." },
   freeGift: { title: 'Free gift offers', key: 'freeGift', noOffersText: "You don't have any active free gift offers." },
   cartBlock: { title: 'Cart block offers', key: 'cartBlock', noOffersText: "You don't have any active embedded block offers." },
+  // Placeholders: only skeleton settings, the preview doesn't change.
+  layout: { title: 'Layout', key: 'layout' },
+  emptyCart: { title: 'Empty cart', key: 'emptyCart' },
+  topBar: { title: 'Top bar', key: 'topBar' },
+  cartItems: { title: 'Cart items', key: 'cartItems' },
+  announcementBar: { title: 'Announcement bar', key: 'announcementBar' },
+  customText: { title: 'Custom text', key: 'customText' },
+  customBlockBody: { title: 'Custom block (body)', key: 'customBlockBody' },
+  customBlockFooter: { title: 'Custom block (footer)', key: 'customBlockFooter' },
 };
 const OFFER_PAGES = ['lineItem', 'freeGift', 'cartBlock'];
+// Sections whose page has only skeleton settings – no Preview popover.
+const PLACEHOLDER_PAGES = [
+  'layout',
+  'emptyCart',
+  'topBar',
+  'cartItems',
+  'announcementBar',
+  'customText',
+  'customBlockBody',
+  'customBlockFooter',
+];
 
 // Rewards bar in the preview: production's default reward (free shipping from $50.00) and a second tier, so the
 // Preview popover's "Reward reached" (the first one) differs from "All rewards reached". The states set the cart
@@ -503,8 +527,11 @@ function SlideCartSettings() {
   // The open slide cart section: 'delivery', 'total', 'checkoutButtons', 'design' or one of SECTION_PAGES (the others
   // have no page here).
   const [page, setPage] = useState('delivery');
-  const [storedSections, setSections] = usePersistentState(SECTIONS_KEY, SECTIONS_DEFAULT);
-  const sections = { ...SECTIONS_DEFAULT, ...storedSections };
+  // Turning a feature on or off is confirmed in the save bar, like the settings: `savedSections` lives in the
+  // browser, `sections` is the edited copy the navigation and the preview show.
+  const [storedSections, saveSections] = usePersistentState(SECTIONS_KEY, SECTIONS_DEFAULT);
+  const savedSections = { ...SECTIONS_DEFAULT, ...storedSections };
+  const [sections, setSections] = useState(savedSections);
   // The admin navigation's slot for the prototype settings (rendered by the Frame, outside this component).
   const [prototypeSlot, setPrototypeSlot] = useState(null);
   useEffect(() => setPrototypeSlot(document.getElementById(PROTOTYPE_SLOT_ID)), []);
@@ -512,7 +539,8 @@ function SlideCartSettings() {
   // `saved` lives in the browser (survives reloads, shared with the storefront part), `settings` is the edited copy.
   const [saved, save, reset] = useFeatureSettings(DEFAULT_SETTINGS);
   const [settings, setSettings] = useState(saved);
-  const isDirty = JSON.stringify(settings) !== JSON.stringify(saved);
+  const isDirty =
+    JSON.stringify(settings) !== JSON.stringify(saved) || JSON.stringify(sections) !== JSON.stringify(savedSections);
   const [toast, setToast] = useState(null);
   const preview = withDefaultTexts(settings);
   // With Delivery on, Checkout buttons and Totals preview both steps – picked above the preview, or by focusing a
@@ -546,6 +574,12 @@ function SlideCartSettings() {
   // Leaving a section resets the preview to its default state: preview options set for one section don't carry
   // over to the next (the previews remount too, so their own state – typed codes, open pickers – resets).
   const openPage = (next) => {
+    // As in production: with unsaved changes another section doesn't open – they have to be saved or discarded
+    // first, and the save bar draws attention to itself.
+    if (isDirty) {
+      if (next !== page) highlightSaveBar();
+      return;
+    }
     setPage(next);
     setPreviewStep('cart');
     setPreviewDiscount(false);
@@ -576,7 +610,7 @@ function SlideCartSettings() {
   // conditions checkbox (accent, checkmark color); Totals – the order discount and free shipping.
   // Discounts – the field's error and the order discount; Rewards bar – its progress; Terms and conditions – the
   // required consent error. The offer placements and Checkout buttons have none: all they set shows in the preview.
-  const hasPreviewOptions = !['checkoutButtons', ...OFFER_PAGES].includes(page);
+  const hasPreviewOptions = !['checkoutButtons', ...OFFER_PAGES, ...PLACEHOLDER_PAGES].includes(page);
   const previewPopover = hasPreviewOptions && (
     <PreviewPopover>
       {page === 'discounts' ? (
@@ -603,15 +637,18 @@ function SlideCartSettings() {
       ) : page === 'design' ? (
         <BlockStack gap="200">
           <Checkbox label="Stock error" checked={previewStockError} onChange={setPreviewStockError} />
-          <Checkbox
-            label="Terms and conditions checkbox"
-            checked={previewTerms}
-            onChange={(checked) => {
-              setPreviewTerms(checked);
-              // Checked, so the checkmark color shows; it can be unchecked in the preview.
-              setPreviewTermsChecked(checked);
-            }}
-          />
+          {/* A feature that's on already shows in the preview – no option for it. */}
+          {!sections.terms && (
+            <Checkbox
+              label="Terms and conditions checkbox"
+              checked={previewTerms}
+              onChange={(checked) => {
+                setPreviewTerms(checked);
+                // Checked, so the checkmark color shows; it can be unchecked in the preview.
+                setPreviewTermsChecked(checked);
+              }}
+            />
+          )}
         </BlockStack>
       ) : page === 'delivery' ? (
         <BlockStack gap="300">
@@ -659,6 +696,7 @@ function SlideCartSettings() {
 
   const saveSettings = () => {
     save(settings);
+    saveSections(sections);
     setToast('Settings saved');
   };
 
@@ -673,7 +711,14 @@ function SlideCartSettings() {
     <>
       {prototypeSlot && createPortal(<PrototypeSettings />, prototypeSlot)}
 
-      <SaveBar open={isDirty} onSave={saveSettings} onDiscard={() => setSettings(saved)} />
+      <SaveBar
+        open={isDirty}
+        onSave={saveSettings}
+        onDiscard={() => {
+          setSettings(saved);
+          setSections(savedSections);
+        }}
+      />
 
       <AppHeader />
 
@@ -722,7 +767,7 @@ function SlideCartSettings() {
                     title={SECTION_PAGES[page].title}
                     {...(OFFER_PAGES.includes(page)
                       ? { offers: { count: sections[page] ? 1 : 0, noOffersText: SECTION_PAGES[page].noOffersText } }
-                      : {
+                      : page in SECTIONS_DEFAULT && {
                           enabled: sections[page],
                           onToggle: () => setSections({ ...sections, [page]: !sections[page] }),
                         })}
@@ -733,7 +778,11 @@ function SlideCartSettings() {
                       <Checkbox
                         label="Active offer (prototype only)"
                         checked={sections[page]}
-                        onChange={(checked) => setSections({ ...sections, [page]: checked })}
+                        // Not a setting – applies right away, without the save bar.
+                        onChange={(checked) => {
+                          setSections({ ...sections, [page]: checked });
+                          saveSections({ ...savedSections, [page]: checked });
+                        }}
                       />
                     )}
                   </SectionCard>

@@ -22,3 +22,23 @@
   width: 100%;
   height: var(--pg-top-bar-height);
 }
+
+/* An attempt to leave with unsaved changes: the bar shakes. */
+.cr-SaveBarSlot--attention {
+  animation: cr-SaveBarShake var(--p-motion-duration-400) var(--p-motion-ease-in-out);
+}
+
+@keyframes cr-SaveBarShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(calc(-1 * var(--p-space-100)));
+  }
+  40%,
+  80% {
+    transform: translateX(var(--p-space-100));
+  }
+}
