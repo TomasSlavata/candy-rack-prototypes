@@ -39,6 +39,7 @@
   --sf-color-bg-subtle: rgba(40, 42, 44, 0.05); /* info box, "Select different shipping method" – not in Figma yet */
   --sf-color-critical: #be1414; /* error text, icon and input border */
   --sf-color-critical-bg: rgba(190, 20, 20, 0.05); /* error box, input with an error */
+  --sf-color-badge-offer: #d2280a; /* offer badges ("20% Off") – production preview's default, not in Figma yet */
   --sf-color-skeleton: rgba(40, 42, 44, 0.1); /* placeholder bars while content loads – not in Figma yet */
   /* Colors "not in Figma yet": see slide-cart-delivery/TODO.md. */
 

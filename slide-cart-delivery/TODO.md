@@ -152,11 +152,15 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
       11416:32815); no Cart / Delivery switch; Checkmark color got a help text;
     - Totals (built): "Order discount" and, with Delivery on, "Free shipping" (opens the Delivery step and picks a
       method if none is – the Shipping row shows the code only with a method chosen);
-    - Discounts (no page in the prototype): "Error" (the error under the field) and "Order discount" (the tag);
-      not "Expanded";
-    - Reward bar (no page): "Progress" – In progress / Reward reached / All rewards reached (the preview total
-      is fixed, so today only "in progress" shows);
-    - Terms and conditions (no page): "Error" (with Required consent on);
+    - Discounts (built, page without its settings): "Error" (opens the field with its error) and "Order
+      discount" (the tag); not "Expanded";
+    - Reward bar (built, page without its settings): "Progress" – In progress / Reward reached / All rewards
+      reached. Production's preview total is fixed, so there only "in progress" shows – the prototype sets the
+      total the bar shows (the cart's prices stay) and has two tiers (free shipping $50, discount $100), so
+      "Reward reached" differs from "All rewards reached". With production's one default tier the two are the same –
+      decide what the popover offers then;
+    - Terms and conditions (built, page without its settings): "Error" (unchecks the box; checking it clears the
+      error, as in production; text "You must agree to the terms and conditions");
     - no popover: Checkout buttons, Layout, Empty cart, Top bar, Cart items, Announcement bar, Custom text,
       Custom blocks, and Line item, Free gifts and Cart block (see the offers rule below);
   - "Box at the top" – the checkbox in a grey box with rounded corners under the Totals heading, a divider above
@@ -169,8 +173,15 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
   "Show embedded block offers in preview". On another section, an offer placement (Line item, Free gifts, Cart
   block) shows in the preview only if it has an active offer (the green dot in the navigation), like the other
   sections show only when on; on its own section it always shows, and leaving it hides it again if none is active.
-  The admin preview's cart is production's (Day Cream 160 ml, $14.99, compare-at $17.99), without its free gift
-  line – the prototype has no active offers.
+  Built: the preview cart, offers and images are production's (PreviewCard): Day Cream, the free gift "Hand Cream •
+  samples" (badge Free, $4.99 → $0.00), the line item offer "Gift Packaging" and the cart block offers Lip Balm and
+  Night Cream (carousel). The offer pages (and Discounts, Rewards bar, Terms and conditions) have only a header as
+  in production (offers: active count, Create offer / Manage offers, the "no active offers" banner) – their
+  settings aren't in the prototype. TEMPORARY: "Active offer (prototype only)" on an offer page stands in for
+  an active offer; Turn on / Turn off of the features applies at once (not through Save). Both kept in the browser
+  (`slide-cart-delivery:sections`). Assumed, to confirm: Rewards bar and Terms and conditions follow the same rule
+  as offers – shown when on, and always on their own section (so the popover has something to show).
+  Not in Figma yet: the offer badge's red (`--sf-color-badge-offer`, production's default #D2280A).
 - [x] **Discounts in the admin previews** – as in production (candyrack repo, SlideCartSettings › DiscountInput and
   FooterSubtotalSection): Apply always shows the error, no code is checked; "Show order discount in preview" adds
   the fixed ORDER10 (−1.50, not a percentage) as a tag and a row under Subtotal; the tag's remove does nothing.

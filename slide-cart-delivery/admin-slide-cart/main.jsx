@@ -72,11 +72,18 @@ import { DesignCard } from './DesignCard.jsx';
 import { TotalCard } from './TotalCard.jsx';
 import { PreviewPopover } from './PreviewPopover.jsx';
 import { CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
+import { SectionCard } from './SectionCard.jsx';
+import { RewardsBar } from '../../reward-bar-tiers/RewardsBar.jsx';
+import { DEFAULT_SETTINGS as REWARDS_BAR_DEFAULTS } from '../../reward-bar-tiers/settings.js';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { designStyle } from '../design.js';
 import { PREVIEW_DISCOUNT_CODE, SlideCart, formatMoney, priceCart } from '../../shared/storefront/SlideCart.jsx';
 import dayCream from '../../shared/storefront/images/day-cream.png';
+import giftPackaging from '../../shared/storefront/images/gift_packaging.png';
+import handCreamSamples from '../../shared/storefront/images/handcream_samples.png';
+import lipBalm from '../../shared/storefront/images/lipbalm.png';
+import nightCream from '../../shared/storefront/images/nightcream.png';
 
 // Page layout from Figma "4.0 Responsive Layout" (same as the rewards bar prototype):
 //   1280+      three columns: SC navigation card | settings card | preview
@@ -103,9 +110,10 @@ function StatusDot({ on }) {
   return <Box background={on ? 'bg-fill-success' : 'bg-fill-disabled'} borderRadius="100" width="8px" minHeight="8px" />;
 }
 
-// Slide cart sections (Figma "SC navigation"). Only Design, Total, Checkout buttons and Delivery have a page in this
-// prototype – the others do nothing. `page` is the open one, `onOpen(page)` opens another.
-function navigationSections(deliveryOn, page, onOpen) {
+// Slide cart sections (Figma "SC navigation"). The ones with `opens` have a page in this prototype – the others do
+// nothing. `page` is the open one, `onOpen(page)` opens another. `sections` – which are on (SECTIONS_DEFAULT); an
+// offer placement's dot is green when it has an active offer.
+function navigationSections(deliveryOn, sections, page, onOpen) {
   const item = (content, icon, { on, badge, opens } = {}) => ({
     content,
     prefix: <Icon source={icon} />,
@@ -135,7 +143,7 @@ function navigationSections(deliveryOn, page, onOpen) {
       items: [
         item('Top bar', LayoutHeaderIcon),
         item('Cart items', CartIcon),
-        item('Discounts', DiscountIcon, { on: true }),
+        item('Discounts', DiscountIcon, { on: sections.discounts, opens: 'discounts' }),
         item('Totals', CashDollarIcon, { opens: 'total' }),
         item('Checkout buttons', ButtonIcon, { opens: 'checkoutButtons' }),
       ],
@@ -143,18 +151,18 @@ function navigationSections(deliveryOn, page, onOpen) {
     {
       title: 'Offers',
       items: [
-        item('Line item', ListBulletedIcon, { on: false }),
-        item('Free gift', GiftCardIcon, { on: false }),
-        item('Cart block', TextInRowsIcon, { on: false }),
+        item('Line item', ListBulletedIcon, { on: sections.lineItem, opens: 'lineItem' }),
+        item('Free gift', GiftCardIcon, { on: sections.freeGift, opens: 'freeGift' }),
+        item('Cart block', TextInRowsIcon, { on: sections.cartBlock, opens: 'cartBlock' }),
       ],
     },
     {
       title: 'Features',
       items: [
         item('Announcement bar', MegaphoneIcon, { on: false }),
-        item('Rewards bar', RewardIcon, { on: false }),
+        item('Rewards bar', RewardIcon, { on: sections.rewardsBar, opens: 'rewardsBar' }),
         item('Custom text', InfoIcon, { on: true }),
-        item('Terms and conditions', CheckboxIcon, { on: false }),
+        item('Terms and conditions', CheckboxIcon, { on: sections.terms, opens: 'terms' }),
         item('Delivery', DeliveryIcon, { on: deliveryOn, opens: 'delivery', badge: <Badge tone="info">New</Badge> }),
         item('Custom block (body)', LayoutBlockIcon, { on: false }),
         item('Custom block (footer)', LayoutBlockIcon, { on: false }),
@@ -167,10 +175,10 @@ function navigationSections(deliveryOn, page, onOpen) {
 // no dividers between them (one ActionList with several sections draws them); the group name 12px medium
 // grey, 20px from the card's edge and 18px from its top (with the card's 6px); items start 12px from the edge.
 // Production items are taller (36px) with a medium label – ActionList can't do that, kept as is.
-function SlideCartNavigation({ deliveryOn, page, onOpen }) {
+function SlideCartNavigation({ deliveryOn, sections, page, onOpen }) {
   return (
     <BlockStack gap="100">
-      {navigationSections(deliveryOn, page, onOpen).map(({ title, items }) => (
+      {navigationSections(deliveryOn, sections, page, onOpen).map(({ title, items }) => (
         <div key={title}>
           <Box paddingInlineStart="500" paddingInlineEnd="300" paddingBlockStart="300">
             <Text as="h3" variant="bodySm" fontWeight="medium" tone="subdued">
@@ -211,7 +219,7 @@ function AppHeader() {
 }
 
 // Slide cart sections below 1280 px – same content as the navigation card, in a popover.
-function SectionsMenu({ deliveryOn, page, onOpen }) {
+function SectionsMenu({ deliveryOn, sections, page, onOpen }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -228,6 +236,7 @@ function SectionsMenu({ deliveryOn, page, onOpen }) {
       <Box minWidth="240px" paddingBlock="150">
         <SlideCartNavigation
           deliveryOn={deliveryOn}
+          sections={sections}
           page={page}
           onOpen={(next) => {
             onOpen(next);
@@ -378,10 +387,72 @@ function DeliveryPreview({ settings, header, discounts, state, onStateChange }) 
 // Preview of the cart step for the Checkout buttons page: the buttons with the edited settings (the same
 // component the storefront shows). The buttons do nothing here.
 const PREVIEW_CART = [
-  // As the production admin preview (PreviewCard MOCK_CART_DATA). Its free gift line isn't here: offers show in the
-  // preview only when one is active or on their own section (see TODO.md).
+  // As the production admin preview (PreviewCard MOCK_CART_DATA). Its free gift line is PREVIEW_FREE_GIFT.
   { id: 'day-cream', title: 'Day Cream', variant: '160 ml', price: 14.99, compareAtPrice: 17.99, quantity: 1, image: dayCream },
 ];
+
+// The offers of the production admin preview (PreviewCard). Each placement shows in the preview when it has an
+// active offer, and always on its own section (see "Offers in the preview" in TODO.md).
+const PREVIEW_FREE_GIFT = {
+  id: 'hand-cream-samples',
+  title: 'Hand Cream • samples',
+  variant: '160 ml',
+  price: 0,
+  originalPrice: 4.99,
+  quantity: 1,
+  image: handCreamSamples,
+  gift: { badge: 'Free' },
+};
+const PREVIEW_LINE_ITEM_OFFER = { title: 'Gift Packaging', price: 9.99, image: giftPackaging };
+const PREVIEW_CART_BLOCK = {
+  title: 'Get extras for your product',
+  offers: [
+    { id: 'lip-balm', title: 'Lip Balm', badge: '20% Off', price: 3.99, originalPrice: 4.99, image: lipBalm },
+    { id: 'night-cream', title: 'Night Cream', badge: '20% Off', price: 11.99, originalPrice: 14.99, image: nightCream },
+  ],
+};
+
+// TEMPORARY: the sections without settings in this prototype – on or off, offer placements with or without an
+// active offer (the green dot in the navigation). Not saved with the settings: the prototype keeps it in the
+// browser. Defaults as a new store in production: Discounts on, the rest off / no offers.
+const SECTIONS_KEY = 'slide-cart-delivery:sections';
+const SECTIONS_DEFAULT = {
+  discounts: true,
+  rewardsBar: false,
+  terms: false,
+  lineItem: false,
+  freeGift: false,
+  cartBlock: false,
+};
+
+// The sections with a page here but no settings in this prototype (SectionCard).
+const SECTION_PAGES = {
+  discounts: { title: 'Discounts', key: 'discounts' },
+  rewardsBar: { title: 'Rewards bar', key: 'rewardsBar' },
+  terms: { title: 'Terms and conditions', key: 'terms' },
+  lineItem: { title: 'Line item offers', key: 'lineItem', noOffersText: "You don't have any active line item offers." },
+  freeGift: { title: 'Free gift offers', key: 'freeGift', noOffersText: "You don't have any active free gift offers." },
+  cartBlock: { title: 'Cart block offers', key: 'cartBlock', noOffersText: "You don't have any active embedded block offers." },
+};
+const OFFER_PAGES = ['lineItem', 'freeGift', 'cartBlock'];
+
+// Rewards bar in the preview: production's default reward (free shipping from $50.00) and a second tier, so the
+// Preview popover's "Reward reached" (the first one) differs from "All rewards reached". The states set the cart
+// total the bar shows – the cart's own prices stay.
+const PREVIEW_REWARDS_BAR = {
+  ...REWARDS_BAR_DEFAULTS,
+  enabled: true,
+  tiers: [
+    { id: 'tier-1', rewardType: 'freeShipping', minimumAmount: '50.00' },
+    { id: 'tier-2', rewardType: 'orderDiscount', minimumAmount: '100.00' },
+  ],
+};
+const REWARDS_BAR_STATES = [
+  { label: 'In progress', value: 'inProgress' },
+  { label: 'Reward reached', value: 'reached' },
+  { label: 'All rewards reached', value: 'allReached' },
+];
+const REWARDS_BAR_TOTALS = { reached: 75, allReached: 100 };
 
 // The preview cart with the stock error (Design's Preview popover, "Stock error"): 2 in stock, both in the cart.
 const PREVIEW_CART_STOCK_ERROR = PREVIEW_CART.map((item) => ({ ...item, quantity: 2, available: 2, stockError: true }));
@@ -389,10 +460,12 @@ const PREVIEW_CART_STOCK_ERROR = PREVIEW_CART.map((item) => ({ ...item, quantity
 // discounts – { codes, onChange }: the applied discount codes, shared with the Delivery step preview.
 // stockError – the product shows the stock error (Design's Preview popover).
 // terms – { checked, onChange }: the Terms and conditions checkbox above the buttons (Design's Preview popover).
-function CartPreview({ settings, header, discounts, stockError = false, terms }) {
+// offers – { lineItem, freeGift, cartBlock }: which offer placements show.
+// rewardsBar – the rewards bar's state (REWARDS_BAR_STATES) or null: no rewards bar.
+function CartPreview({ settings, header, discounts, stockError = false, terms, offers, rewardsBar }) {
   const { lgUp } = useBreakpoints();
-  const items = stockError ? PREVIEW_CART_STOCK_ERROR : PREVIEW_CART;
-  const total = priceCart(items, discounts.codes).total;
+  const items = [...(stockError ? PREVIEW_CART_STOCK_ERROR : PREVIEW_CART), ...(offers.freeGift ? [PREVIEW_FREE_GIFT] : [])];
+  const total = priceCart(items, discounts?.codes).total;
   return (
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
       <PreviewFrame header={header}>
@@ -400,8 +473,15 @@ function CartPreview({ settings, header, discounts, stockError = false, terms })
           <SlideCart
             items={items}
             currency={CURRENCY}
+            lineItemOffer={offers.lineItem ? PREVIEW_LINE_ITEM_OFFER : undefined}
+            cartBlock={offers.cartBlock ? PREVIEW_CART_BLOCK : undefined}
+            top={
+              rewardsBar && (
+                <RewardsBar settings={PREVIEW_REWARDS_BAR} cartTotal={REWARDS_BAR_TOTALS[rewardsBar] ?? total} />
+              )
+            }
+            stickyTop
             totalLabel={settings.totalTitle}
-            showDiscount
             totals={cartTotals(settings)}
             discounts={discounts}
             note={settings.enabled ? 'Shipping is calculated in the next step' : undefined}
@@ -420,8 +500,11 @@ function CartPreview({ settings, header, discounts, stockError = false, terms })
 }
 
 function SlideCartSettings() {
-  // The open slide cart section: 'delivery', 'total', 'checkoutButtons' or 'design' (the others have no page here).
+  // The open slide cart section: 'delivery', 'total', 'checkoutButtons', 'design' or one of SECTION_PAGES (the others
+  // have no page here).
   const [page, setPage] = useState('delivery');
+  const [storedSections, setSections] = usePersistentState(SECTIONS_KEY, SECTIONS_DEFAULT);
+  const sections = { ...SECTIONS_DEFAULT, ...storedSections };
   // The admin navigation's slot for the prototype settings (rendered by the Frame, outside this component).
   const [prototypeSlot, setPrototypeSlot] = useState(null);
   useEffect(() => setPrototypeSlot(document.getElementById(PROTOTYPE_SLOT_ID)), []);
@@ -453,7 +536,13 @@ function SlideCartSettings() {
   // TEMPORARY ("Preview popover"): Design's "Terms and conditions checkbox" – the checkbox, checked at first so the
   // checkmark color shows, even without Terms and conditions on; it can be unchecked in the preview.
   const [previewTerms, setPreviewTerms] = useState(false);
-  const [previewTermsChecked, setPreviewTermsChecked] = useState(true);
+  const [previewTermsChecked, setPreviewTermsChecked] = useState(false);
+  // TEMPORARY ("Preview popover"): Terms and conditions' "Error" – the required consent error (the box unchecked).
+  const [previewTermsError, setPreviewTermsError] = useState(false);
+  // TEMPORARY ("Preview popover"): Discounts' "Error" – the discount field open with its error.
+  const [previewDiscountError, setPreviewDiscountError] = useState(false);
+  // TEMPORARY ("Preview popover"): Rewards bar's "Progress" (REWARDS_BAR_STATES).
+  const [previewRewardsBar, setPreviewRewardsBar] = useState('inProgress');
   // Leaving a section resets the preview to its default state: preview options set for one section don't carry
   // over to the next (the previews remount too, so their own state – typed codes, open pickers – resets).
   const openPage = (next) => {
@@ -464,7 +553,10 @@ function SlideCartSettings() {
     setDeliveryState(INITIAL_DELIVERY_STATE);
     setPreviewStockError(false);
     setPreviewTerms(false);
-    setPreviewTermsChecked(true);
+    setPreviewTermsChecked(false);
+    setPreviewTermsError(false);
+    setPreviewDiscountError(false);
+    setPreviewRewardsBar('inProgress');
   };
   // TEMPORARY: where "Show order discount in preview" is (Preview variant, settings.js). The Preview popover goes
   // into every section's heading ("popover") or above the preview, next to the Cart / Delivery switch
@@ -482,12 +574,44 @@ function SlideCartSettings() {
   // The popover shows only the states the open section's settings affect: Delivery – a chosen method, the errors
   // and free shipping; Design – the stock error (error color) and the Terms and
   // conditions checkbox (accent, checkmark color); Totals – the order discount and free shipping.
-  const previewPopover = (
+  // Discounts – the field's error and the order discount; Rewards bar – its progress; Terms and conditions – the
+  // required consent error. The offer placements and Checkout buttons have none: all they set shows in the preview.
+  const hasPreviewOptions = !['checkoutButtons', ...OFFER_PAGES].includes(page);
+  const previewPopover = hasPreviewOptions && (
     <PreviewPopover>
-      {page === 'design' ? (
+      {page === 'discounts' ? (
+        <BlockStack gap="200">
+          <Checkbox label="Error" checked={previewDiscountError} onChange={setPreviewDiscountError} />
+          <Checkbox label="Order discount" checked={previewDiscount} onChange={setPreviewDiscount} />
+        </BlockStack>
+      ) : page === 'rewardsBar' ? (
+        <ChoiceList
+          title="Progress"
+          choices={REWARDS_BAR_STATES}
+          selected={[previewRewardsBar]}
+          onChange={([value]) => setPreviewRewardsBar(value)}
+        />
+      ) : page === 'terms' ? (
+        <Checkbox
+          label="Error"
+          checked={previewTermsError}
+          onChange={(checked) => {
+            setPreviewTermsError(checked);
+            if (checked) setPreviewTermsChecked(false);
+          }}
+        />
+      ) : page === 'design' ? (
         <BlockStack gap="200">
           <Checkbox label="Stock error" checked={previewStockError} onChange={setPreviewStockError} />
-          <Checkbox label="Terms and conditions checkbox" checked={previewTerms} onChange={setPreviewTerms} />
+          <Checkbox
+            label="Terms and conditions checkbox"
+            checked={previewTerms}
+            onChange={(checked) => {
+              setPreviewTerms(checked);
+              // Checked, so the checkmark color shows; it can be unchecked in the preview.
+              setPreviewTermsChecked(checked);
+            }}
+          />
         </BlockStack>
       ) : page === 'delivery' ? (
         <BlockStack gap="300">
@@ -512,8 +636,7 @@ function SlideCartSettings() {
   );
   const previewAction = previewControl === 'popover' ? previewPopover : null;
   const aboveVariant = previewControl === 'popoverAbove';
-  // Checkout buttons has no preview options: everything it sets is visible in the preview.
-  const popoverAbove = aboveVariant && page !== 'checkoutButtons';
+  const popoverAbove = aboveVariant && hasPreviewOptions;
   // The Cart / Delivery switch centered; with the Preview popover above the preview, the switch on the left and
   // the popover on the right (Checkout buttons, without the popover: the switch still on the left).
   const stepSwitch = (twoSteps || popoverAbove) && (
@@ -566,7 +689,7 @@ function SlideCartSettings() {
               <InlineStack align="start">
                 {!isWide && (
                   <Box paddingInline={{ xs: '400', sm: '0' }} paddingBlockEnd="400">
-                    <SectionsMenu deliveryOn={settings.enabled} page={page} onOpen={openPage} />
+                    <SectionsMenu deliveryOn={settings.enabled} sections={sections} page={page} onOpen={openPage} />
                   </Box>
                 )}
               </InlineStack>
@@ -575,7 +698,7 @@ function SlideCartSettings() {
                 {isWide && (
                   <Card padding="0">
                     <Box paddingBlock="150">
-                      <SlideCartNavigation deliveryOn={settings.enabled} page={page} onOpen={openPage} />
+                      <SlideCartNavigation deliveryOn={settings.enabled} sections={sections} page={page} onOpen={openPage} />
                     </Box>
                   </Card>
                 )}
@@ -592,6 +715,28 @@ function SlideCartSettings() {
                 )}
                 {page === 'design' && (
                   <DesignCard settings={settings} onChange={setSettings} previewAction={previewAction} />
+                )}
+                {SECTION_PAGES[page] && (
+                  <SectionCard
+                    key={`card-${page}`}
+                    title={SECTION_PAGES[page].title}
+                    {...(OFFER_PAGES.includes(page)
+                      ? { offers: { count: sections[page] ? 1 : 0, noOffersText: SECTION_PAGES[page].noOffersText } }
+                      : {
+                          enabled: sections[page],
+                          onToggle: () => setSections({ ...sections, [page]: !sections[page] }),
+                        })}
+                    previewAction={previewAction}
+                  >
+                    {/* TEMPORARY: offers are created on the Dashboard – here a switch stands in for an active offer. */}
+                    {OFFER_PAGES.includes(page) && (
+                      <Checkbox
+                        label="Active offer (prototype only)"
+                        checked={sections[page]}
+                        onChange={(checked) => setSections({ ...sections, [page]: checked })}
+                      />
+                    )}
+                  </SectionCard>
                 )}
                 {page === 'total' && (
                   <TotalCard
@@ -619,9 +764,32 @@ function SlideCartSettings() {
                     key={page}
                     settings={preview}
                     header={stepSwitch}
-                    discounts={previewDiscounts}
+                    // Discounts' "Error" opens the field with its error.
+                    discounts={
+                      sections.discounts || page === 'discounts'
+                        ? { ...previewDiscounts, error: page === 'discounts' ? previewDiscountError : undefined }
+                        : undefined
+                    }
                     stockError={previewStockError}
-                    terms={previewTerms ? { checked: previewTermsChecked, onChange: setPreviewTermsChecked } : undefined}
+                    terms={
+                      sections.terms || page === 'terms' || previewTerms
+                        ? {
+                            checked: previewTermsChecked,
+                            onChange: (checked) => {
+                              setPreviewTermsChecked(checked);
+                              if (checked) setPreviewTermsError(false);
+                            },
+                            error: previewTermsError,
+                          }
+                        : undefined
+                    }
+                    // Offer placements: with an active offer, and always on their own section.
+                    offers={{
+                      lineItem: sections.lineItem || page === 'lineItem',
+                      freeGift: sections.freeGift || page === 'freeGift',
+                      cartBlock: sections.cartBlock || page === 'cartBlock',
+                    }}
+                    rewardsBar={sections.rewardsBar || page === 'rewardsBar' ? previewRewardsBar : null}
                   />
                 )}
               </InlineGrid>

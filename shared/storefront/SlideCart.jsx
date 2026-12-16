@@ -6,6 +6,7 @@ import deleteIcon from './images/delete.svg';
 import discountIcon from './images/discount.svg';
 import plusIcon from './images/plus.svg';
 import spinnerIcon from './images/spinner.svg';
+import { CartBlockOffers, LineItemOffer } from './SlideCartOffers.jsx';
 import './tokens.css';
 import './SlideCart.css';
 
@@ -72,22 +73,28 @@ function Icon({ source }) {
 // admin previews, so its styles are scoped to .sf-SlideCart and only need tokens.css, not storefront.css.
 //   items        – [{ id, title, variant, price, quantity, image }], price as a number; optional `compareAtPrice`
 //                  (the price before, struck through above the price; counts into the savings), `available` (the
-//                  stock – the most the stepper allows) and `stockError` (the "Only N items were added" error)
+//                  stock – the most the stepper allows) and `stockError` (the "Only N items were added" error);
+//                  a free gift line has `gift: { badge }` and `originalPrice` (struck through above its price of 0;
+//                  not counted into the savings, as in production) – no stepper and no remove button
 //   currency     – currency code for the prices, e.g. "USD"
+//   lineItemOffer – { title, price, image }: a Candy Rack line item offer under every product (not under gifts)
+//   cartBlock    – { title, offers }: Candy Rack cart block offers after the products (SlideCartOffers.jsx)
 //   top          – shown at the top of the cart body, above the products (e.g. a rewards bar)
 //   stickyTop    – `top` stays in place while the products scroll under it
 //   totalLabel   – "Subtotal" (default) or e.g. "Estimated total"
 //   showDiscount – the discount code row above the total (the Discounts section of the slide cart), static
 //   discounts    – { codes, onChange, preview } makes it work (DiscountSection): codes applied (DISCOUNT_CODES), the
 //                  prices follow (priceCart) – product discounts on the products, order discounts above the total;
-//                  `preview` – the admin preview (no code can be applied, PREVIEW_DISCOUNT_CODE only)
+//                  `preview` – the admin preview (no code can be applied, PREVIEW_DISCOUNT_CODE only);
+//                  `error` – the admin preview's Preview popover: the section open with the error
 //   totals       – the Total section of the slide cart, all optional:
 //                  { showTotal, totalSize, showSubtotal, subtotalLabel, subtotalSize, showSavings, savingsLabel,
 //                    savingsSize }. With an order discount the subtotal and the codes show above the total, with any
 //                  discount the savings under them – each if shown. Sizes in px (default: the design's sizes).
 //   note         – a line under the total, e.g. "Shipping is calculated in the next step"
-//   terms        – { checked, onChange }: the Terms and conditions checkbox above the buttons (Figma CR – Slide
-//                  Cart – Terms and Conditions 22:242); without onChange it can't be changed (admin preview)
+//   terms        – { checked, onChange, error }: the Terms and conditions checkbox above the buttons (Figma CR –
+//                  Slide Cart – Terms and Conditions 22:242); without onChange it can't be changed (admin preview);
+//                  `error` – the required consent error under it
 //   checkoutLabel, onCheckout – the footer button (default "Checkout", does nothing)
 //   actions      – the footer's buttons instead of that one (e.g. a feature's own checkout buttons)
 //   fullHeight   – fills its container and scrolls the body (storefront), otherwise as tall as its content
@@ -101,6 +108,8 @@ function Icon({ source }) {
 export function SlideCart({
   items,
   currency,
+  lineItemOffer,
+  cartBlock,
   top,
   stickyTop = false,
   totalLabel = 'Subtotal',
@@ -198,14 +207,21 @@ export function SlideCart({
                 onQuantityChange={(quantity) => changeQuantity(item.id, quantity)}
                 onRemove={() => remove(item.id)}
               />
+              {lineItemOffer && !item.gift && <LineItemOffer offer={lineItemOffer} formatPrice={formatPrice} />}
             </div>
           ))}
         </div>
+        {cartBlock && <CartBlockOffers block={cartBlock} formatPrice={formatPrice} />}
       </div>
 
       <footer className="sf-SlideCart__footer">
         {discounts ? (
-          <DiscountSection codes={discounts.codes} onChange={discounts.onChange} preview={discounts.preview} />
+          <DiscountSection
+            codes={discounts.codes}
+            onChange={discounts.onChange}
+            preview={discounts.preview}
+            forceError={discounts.error}
+          />
         ) : (
           showDiscount && (
             <div className="sf-SlideCart__discount">
@@ -249,7 +265,7 @@ export function SlideCart({
           </div>
         )}
         {note && <p className="sf-SlideCart__note">{note}</p>}
-        {terms && <TermsCheckbox checked={terms.checked} onChange={terms.onChange} />}
+        {terms && <TermsCheckbox checked={terms.checked} onChange={terms.onChange} error={terms.error} />}
         {actions ?? (
           <button type="button" className="sf-PrimaryButton sf-SlideCart__checkout" onClick={onCheckout}>
             {checkoutLabel}
@@ -268,6 +284,7 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityC
       <div className="sf-ProductCard__content">
         <div className="sf-ProductCard__heading">
           <div className="sf-ProductCard__name">
+            {item.gift && <span className="sf-OfferBadge sf-OfferBadge--gift">{item.gift.badge}</span>}
             <p className="sf-ProductCard__title">{item.title}</p>
             <p className="sf-ProductCard__variant">{item.variant}</p>
             {/* A product discount code with its amount (Figma "3.5 Product Discount"). */}
@@ -279,7 +296,7 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityC
               </p>
             )}
           </div>
-          {removing ? (
+          {item.gift ? null : removing ? (
             // Icon button "Loading" state – stays at full opacity while the rest of the card fades.
             <span className="sf-SlideCart__iconButton sf-SlideCart__iconButton--loading" role="status" aria-label="Removing">
               <Icon source={spinnerIcon} />
@@ -290,6 +307,13 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityC
             </button>
           )}
         </div>
+        {item.gift ? (
+          // A free gift (production preview): its price before struck through and 0, at the bottom right.
+          <p className="sf-ProductCard__price sf-ProductCard__giftPrice">
+            {item.originalPrice > 0 && <s className="sf-ProductCard__compareAt">{formatPrice(item.originalPrice)}</s>}
+            <span>{formatPrice(0)}</span>
+          </p>
+        ) : (
         <div className="sf-ProductCard__quantity">
           <div className="sf-ProductCard__bottom">
             <QuantityStepper
@@ -314,6 +338,7 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityC
             </p>
           )}
         </div>
+        )}
       </div>
     </div>
   );
@@ -327,11 +352,18 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityC
 // The Discount section: the accordion, the code field with Apply and the applied codes as tags.
 //   preview – the admin preview, as in production: Apply shows the error right away (no code is checked or
 //             applied) and a tag's remove button does nothing
-export function DiscountSection({ codes = [], onChange, preview = false }) {
-  const [open, setOpen] = useState(false);
+//   forceError – the admin preview's Preview popover: opens the section with the error (as after Apply); turned off,
+//             the error goes
+export function DiscountSection({ codes = [], onChange, preview = false, forceError }) {
+  const [open, setOpen] = useState(Boolean(forceError));
   const [value, setValue] = useState('');
   const [applying, setApplying] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState(Boolean(forceError));
+  useEffect(() => {
+    if (forceError === undefined) return;
+    if (forceError) setOpen(true);
+    setError(forceError);
+  }, [forceError]);
   const timer = useRef();
   useEffect(() => () => clearTimeout(timer.current), []);
   const inputId = useId();
@@ -432,19 +464,32 @@ export function DiscountSection({ codes = [], onChange, preview = false }) {
 
 // Terms and conditions checkbox (Figma CR – Slide Cart – UXD-187, Checkbox 11416:32815): checked it's filled with
 // the accent and shows the checkmark in Design › Checkmark color.
-function TermsCheckbox({ checked = false, onChange }) {
-  return (
-    <label className="sf-Checkbox">
+// error – the required consent error (production: after Checkout with the box unchecked) – red box, the message under it.
+function TermsCheckbox({ checked = false, onChange, error = false }) {
+  const errorId = useId();
+  const checkbox = (
+    <label className={`sf-Checkbox${error ? ' sf-Checkbox--error' : ''}`}>
       <input
         type="checkbox"
         className="sf-Checkbox__input"
         checked={checked}
         readOnly={!onChange}
+        aria-invalid={error}
+        aria-describedby={error ? errorId : undefined}
         onChange={onChange ? (event) => onChange(event.target.checked) : undefined}
       />
       <span className="sf-Checkbox__box" aria-hidden="true" style={{ '--sf-icon-source': `url("${checkIcon}")` }} />
       <span>I agree to the terms and conditions</span>
     </label>
+  );
+  if (!error) return checkbox;
+  return (
+    <div className="sf-Terms">
+      {checkbox}
+      <p id={errorId} className="sf-Field__error sf-Terms__error" role="alert">
+        You must agree to the terms and conditions
+      </p>
+    </div>
   );
 }
 
