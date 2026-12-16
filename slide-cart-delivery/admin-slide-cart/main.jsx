@@ -74,6 +74,7 @@ import { PreviewPopover } from './PreviewPopover.jsx';
 import { CheckoutButtonsCard } from './CheckoutButtonsCard.jsx';
 import { SectionCard } from './SectionCard.jsx';
 import { RewardsBar } from '../../reward-bar-tiers/RewardsBar.jsx';
+import { AnnouncementBar } from '../../shared/storefront/AnnouncementBar.jsx';
 import { DEFAULT_SETTINGS as REWARDS_BAR_DEFAULTS } from '../../reward-bar-tiers/settings.js';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
@@ -437,7 +438,8 @@ const SECTION_PAGES = {
   lineItem: { title: 'Line item offers', key: 'lineItem', noOffersText: "You don't have any active line item offers." },
   freeGift: { title: 'Free gift offers', key: 'freeGift', noOffersText: "You don't have any active free gift offers." },
   cartBlock: { title: 'Cart block offers', key: 'cartBlock', noOffersText: "You don't have any active embedded block offers." },
-  // Placeholders: only skeleton settings (Custom text: its line shows in the preview when on or open).
+  // Placeholders: only skeleton settings (Custom text, Announcement bar: shown in the preview when on or open;
+  // Empty cart: the preview shows the empty cart).
   layout: { title: 'Layout', key: 'layout' },
   emptyCart: { title: 'Empty cart', key: 'emptyCart' },
   topBar: { title: 'Top bar', key: 'topBar' },
@@ -488,9 +490,22 @@ const PREVIEW_CART_STOCK_ERROR = PREVIEW_CART.map((item) => ({ ...item, quantity
 // rewardsBar – the rewards bar's state (REWARDS_BAR_STATES) or null: no rewards bar.
 // customText – the Custom text feature's line under the total: production's default text, with Delivery on the
 //              text a merchant would write for it.
-function CartPreview({ settings, header, discounts, stockError = false, terms, offers, rewardsBar, customText }) {
+// empty – the empty cart (Empty cart section), as production's preview.
+// announcementBar – the announcement bar shows, above the rewards bar (both stay at the top while the products scroll).
+function CartPreview({
+  settings,
+  header,
+  discounts,
+  stockError = false,
+  terms,
+  offers,
+  rewardsBar,
+  customText,
+  empty,
+  announcementBar,
+}) {
   const { lgUp } = useBreakpoints();
-  const items = [...(stockError ? PREVIEW_CART_STOCK_ERROR : PREVIEW_CART), ...(offers.freeGift ? [PREVIEW_FREE_GIFT] : [])];
+  const items = empty ? [] : [...(stockError ? PREVIEW_CART_STOCK_ERROR : PREVIEW_CART), ...(offers.freeGift ? [PREVIEW_FREE_GIFT] : [])];
   const total = priceCart(items, discounts?.codes).total;
   return (
     <div style={lgUp ? PREVIEW_STICKY_STYLE : undefined}>
@@ -502,8 +517,13 @@ function CartPreview({ settings, header, discounts, stockError = false, terms, o
             lineItemOffer={offers.lineItem ? PREVIEW_LINE_ITEM_OFFER : undefined}
             cartBlock={offers.cartBlock ? PREVIEW_CART_BLOCK : undefined}
             top={
-              rewardsBar && (
-                <RewardsBar settings={PREVIEW_REWARDS_BAR} cartTotal={REWARDS_BAR_TOTALS[rewardsBar] ?? total} />
+              (announcementBar || rewardsBar) && (
+                <>
+                  {announcementBar && <AnnouncementBar />}
+                  {rewardsBar && (
+                    <RewardsBar settings={PREVIEW_REWARDS_BAR} cartTotal={REWARDS_BAR_TOTALS[rewardsBar] ?? total} />
+                  )}
+                </>
               )
             }
             stickyTop
@@ -844,6 +864,8 @@ function SlideCartSettings() {
                     }}
                     rewardsBar={sections.rewardsBar || page === 'rewardsBar' ? previewRewardsBar : null}
                     customText={sections.customText || page === 'customText'}
+                    empty={page === 'emptyCart'}
+                    announcementBar={sections.announcementBar || page === 'announcementBar'}
                   />
                 )}
               </InlineGrid>
