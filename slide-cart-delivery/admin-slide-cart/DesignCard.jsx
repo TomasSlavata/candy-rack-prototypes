@@ -5,7 +5,9 @@ import { CART_WIDTH, CORNER_RADIUS } from '../settings.js';
 
 // Design section of the slide cart settings (Figma 15192:26699, as in production slide-cart-settings?tab=design):
 // the look of the whole slide cart – also the Delivery step. Custom CSS is only a field here (not applied).
-export function DesignCard({ settings, onChange, previewAction }) {
+//   onStockErrorColor(true | false) – editing Error message color starts / ends: the preview shows the stock error,
+//                      where the color is used (also an option of the Preview popover), while it's edited.
+export function DesignCard({ settings, onChange, previewAction, onStockErrorColor = () => {} }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
 
   return (
@@ -24,7 +26,13 @@ export function DesignCard({ settings, onChange, previewAction }) {
           <ColorField label="Background color" value={settings.backgroundColor} onChange={set('backgroundColor')} />
           <ColorField label="Text color" value={settings.textColor} onChange={set('textColor')} />
           <BlockStack gap="100">
-            <ColorField label="Error message color" value={settings.errorColor} onChange={set('errorColor')} />
+            <ColorField
+              label="Error message color"
+              value={settings.errorColor}
+              onChange={set('errorColor')}
+              onFocus={() => onStockErrorColor(true)}
+              onBlur={() => onStockErrorColor(false)}
+            />
             <Text as="p" tone="subdued">
               Appears when a customer adds more items than are in stock.
             </Text>

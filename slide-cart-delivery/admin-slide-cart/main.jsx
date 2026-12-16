@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ActionList,
@@ -601,6 +601,18 @@ function SlideCartSettings() {
   const [previewRewardsBar, setPreviewRewardsBar] = useState('inProgress');
   // Leaving a section resets the preview to its default state: preview options set for one section don't carry
   // over to the next (the previews remount too, so their own state – typed codes, open pickers – resets).
+  // Editing a setting whose state the preview doesn't show at first shows it (the Preview popover's option) and
+  // hides it again afterwards – only if editing turned it on, not if it was already on from the popover.
+  const stockErrorShownByEditing = useRef(false);
+  const showStockErrorWhileEditing = (editing) => {
+    if (editing && !previewStockError) {
+      stockErrorShownByEditing.current = true;
+      setPreviewStockError(true);
+    } else if (!editing && stockErrorShownByEditing.current) {
+      stockErrorShownByEditing.current = false;
+      setPreviewStockError(false);
+    }
+  };
   const openPage = (next) => {
     // As in production: with unsaved changes another section doesn't open – they have to be saved or discarded
     // first, and the save bar draws attention to itself.
@@ -614,6 +626,7 @@ function SlideCartSettings() {
     setPreviewFreeShipping(false);
     setDeliveryState(INITIAL_DELIVERY_STATE);
     setPreviewStockError(false);
+    stockErrorShownByEditing.current = false;
     setPreviewTerms(false);
     setPreviewTermsChecked(false);
     setPreviewTermsError(false);
@@ -663,7 +676,15 @@ function SlideCartSettings() {
         />
       ) : page === 'design' ? (
         <BlockStack gap="200">
-          <Checkbox label="Stock error" checked={previewStockError} onChange={setPreviewStockError} />
+          <Checkbox
+            label="Stock error"
+            checked={previewStockError}
+            onChange={(checked) => {
+              // Set in the popover: editing the color no longer hides it.
+              stockErrorShownByEditing.current = false;
+              setPreviewStockError(checked);
+            }}
+          />
           {/* A feature that's on already shows in the preview – no option for it. */}
           {!sections.terms && (
             <Checkbox
@@ -783,7 +804,12 @@ function SlideCartSettings() {
                   />
                 )}
                 {page === 'design' && (
-                  <DesignCard settings={settings} onChange={setSettings} previewAction={previewAction} />
+                  <DesignCard
+                    settings={settings}
+                    onChange={setSettings}
+                    previewAction={previewAction}
+                    onStockErrorColor={showStockErrorWhileEditing}
+                  />
                 )}
                 {SECTION_PAGES[page] && (
                   <SectionCard
