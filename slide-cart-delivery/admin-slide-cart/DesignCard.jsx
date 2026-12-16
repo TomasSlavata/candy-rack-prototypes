@@ -1,11 +1,14 @@
-import { BlockStack, Box, Card, Checkbox, Divider, Link, Text, TextField } from '@shopify/polaris';
+import { BlockStack, Box, Card, Checkbox, Divider, InlineStack, Link, Text, TextField } from '@shopify/polaris';
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { CART_WIDTH, CORNER_RADIUS } from '../settings.js';
 
 // Design section of the slide cart settings (Figma 15192:26699, as in production slide-cart-settings?tab=design):
 // the look of the whole slide cart – also the Delivery step. Custom CSS is only a field here (not applied).
-export function DesignCard({ settings, onChange }) {
+//   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
+//   field is seen in (e.g. Error message color – the stock error)
+export function DesignCard({ settings, onChange, previewAction, onFieldEditing = () => {} }) {
+  const editing = (key) => ({ onFocus: () => onFieldEditing(key, true), onBlur: () => onFieldEditing(key, false) });
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
 
   return (
@@ -13,19 +16,38 @@ export function DesignCard({ settings, onChange }) {
     <Card padding="0">
       <Box padding="400">
         <BlockStack gap="400">
-          <Text as="h2" variant="headingSm">
-            Design
-          </Text>
+          {/* TEMPORARY: the Preview popover (variant "Preview popover in every section"). */}
+          <InlineStack align="space-between" blockAlign="center">
+            <Text as="h2" variant="headingSm">
+              Design
+            </Text>
+            {previewAction}
+          </InlineStack>
           <FontSizeField label="Desktop cart width" value={settings.cartWidth} {...CART_WIDTH} onChange={set('cartWidth')} />
           <ColorField label="Background color" value={settings.backgroundColor} onChange={set('backgroundColor')} />
           <ColorField label="Text color" value={settings.textColor} onChange={set('textColor')} />
           <BlockStack gap="100">
-            <ColorField label="Error message color" value={settings.errorColor} onChange={set('errorColor')} />
+            <ColorField
+              label="Error message color"
+              value={settings.errorColor}
+              onChange={set('errorColor')}
+              {...editing('errorColor')}
+            />
             <Text as="p" tone="subdued">
               Appears when a customer adds more items than are in stock.
             </Text>
           </BlockStack>
-          <ColorField label="Checkmark color" value={settings.checkmarkColor} onChange={set('checkmarkColor')} />
+          <BlockStack gap="100">
+            <ColorField
+              label="Checkmark color"
+              value={settings.checkmarkColor}
+              onChange={set('checkmarkColor')}
+              {...editing('checkmarkColor')}
+            />
+            <Text as="p" tone="subdued">
+              Used for checked checkboxes and radio buttons.
+            </Text>
+          </BlockStack>
           {/* The accent: checked checkboxes and radio buttons, selected options and fields being typed in. */}
           <Checkbox
             label="Custom accent color"
@@ -34,7 +56,12 @@ export function DesignCard({ settings, onChange }) {
             onChange={set('customAccent')}
           />
           {settings.customAccent && (
-            <ColorField label="Accent color" value={settings.accentColor} onChange={set('accentColor')} />
+            <ColorField
+              label="Accent color"
+              value={settings.accentColor}
+              onChange={set('accentColor')}
+              {...editing('accentColor')}
+            />
           )}
           <FontSizeField
             label="Corner radius"

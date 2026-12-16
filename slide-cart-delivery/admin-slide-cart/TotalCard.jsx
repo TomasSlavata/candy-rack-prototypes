@@ -1,5 +1,4 @@
-import { BlockStack, Box, Button, Card, Checkbox, Divider, InlineStack, Text, TextField, Tooltip } from '@shopify/polaris';
-import { HideIcon, ViewIcon } from '@shopify/polaris-icons';
+import { BlockStack, Box, Card, Checkbox, Divider, InlineStack, Text, TextField } from '@shopify/polaris';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import {
@@ -8,8 +7,7 @@ import {
   MAX_LENGTH,
   PREVIEW_CONTROL_DEFAULT,
   PREVIEW_CONTROL_KEY,
-  SHIPPING_SETTINGS_DEFAULT,
-  SHIPPING_SETTINGS_KEY,
+  previewControlOf,
 } from '../settings.js';
 import { Field, SHIPPING_FIELDS } from './DeliveryCard.jsx';
 
@@ -18,17 +16,28 @@ import { Field, SHIPPING_FIELDS } from './DeliveryCard.jsx';
 // or hidden like the subtotal and the savings.
 //   previewDiscount, onPreviewDiscountChange – "Show order discount in preview" (not a setting, as in production):
 //   the previews get the fixed ORDER10 order discount
+//   previewAction – TEMPORARY: the Preview popover for the heading (variant "Preview popover in every section")
 //   onPreviewStep('cart' | 'delivery') – a field got focus: the preview shows the step with its row (Shipping:
 //   the Delivery step, the others: the cart step)
-export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscountChange, onPreviewStep = () => {} }) {
+//   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
+//   field is seen in
+export function TotalCard({
+  settings,
+  onChange,
+  previewDiscount,
+  onPreviewDiscountChange,
+  previewAction,
+  onPreviewStep = () => {},
+  onFieldEditing = () => {},
+}) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
-  // TEMPORARY: Totals variant "In Totals" (settings.js) – the Shipping row's texts are here, with Delivery on.
-  const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
-  const showShipping = shippingSettings === 'total' && settings.enabled;
+  // The Shipping row's texts, with Delivery on.
+  const showShipping = settings.enabled;
   const showCart = () => onPreviewStep('cart');
   // TEMPORARY: where "Show order discount in preview" is (Preview variant, settings.js).
-  const [previewControl] = usePersistentState(PREVIEW_CONTROL_KEY, PREVIEW_CONTROL_DEFAULT);
-  // Preview options on a grey band, as in production – at the bottom of the card or in Subtotal and discounts.
+  const [storedPreviewControl] = usePersistentState(PREVIEW_CONTROL_KEY, PREVIEW_CONTROL_DEFAULT);
+  const previewControl = previewControlOf(storedPreviewControl);
+  // Preview options on a grey band at the bottom of the card, as in production.
   const previewBand = (
     <Box padding="400" background="bg-surface-secondary">
       <BlockStack gap="200">
@@ -39,36 +48,20 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
       </BlockStack>
     </Box>
   );
-  const previewDiscountLabel = previewDiscount ? 'Hide order discount in preview' : 'Show order discount in preview';
-  // An eye shows the order discount in the preview; while it's shown, a crossed-out eye hides it. The label wraps
-  // on narrow screens and in longer translations.
-  const previewButton = (
-    <InlineStack align="start">
-      <Button
-        variant={previewControl === 'button' ? undefined : 'tertiary'}
-        icon={previewDiscount ? HideIcon : ViewIcon}
-        onClick={() => onPreviewDiscountChange(!previewDiscount)}
-      >
-        {previewDiscountLabel}
-      </Button>
-    </InlineStack>
-  );
-  // The grey box (inside the section's padding) with the checkbox or the tertiary button.
-  const previewCheckboxBox = (
-    <Box padding="300" background="bg-surface-secondary" borderRadius="200">
-      <Checkbox label="Show order discount in preview" checked={previewDiscount} onChange={onPreviewDiscountChange} />
-    </Box>
-  );
-  const previewButtonBox = (
-    <Box padding="200" background="bg-surface-secondary" borderRadius="200">
-      {previewButton}
-    </Box>
-  );
-  const previewTop = previewControl === 'boxTop' || previewControl === 'boxTopTertiary';
-  const totalsHeading = (
+  const totalsTitle = (
     <Text as="h2" variant="headingSm">
       Totals
     </Text>
+  );
+  // "Preview popover in every section": `previewAction` from SlideCartSettings (the same in every section) on the
+  // right of the Totals heading.
+  const totalsHeading = previewAction ? (
+    <InlineStack align="space-between" blockAlign="center">
+      {totalsTitle}
+      {previewAction}
+    </InlineStack>
+  ) : (
+    totalsTitle
   );
   const subtotalHeading = (
     <Text as="h3" variant="bodyMd" fontWeight="medium">
@@ -84,47 +77,31 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
       placeholder={DEFAULT_SETTINGS[key]}
       autoComplete="off"
       onChange={set(key)}
-      onFocus={showCart}
+      onFocus={() => {
+        showCart();
+        onFieldEditing(key, true);
+      }}
+      onBlur={() => onFieldEditing(key, false)}
     />
   );
-  const fontSize = (key) => <FontSizeField label="Font size" value={settings[key]} {...FONT_SIZE} onChange={set(key)} />;
+  const fontSize = (key) => (
+    <FontSizeField
+      label="Font size"
+      value={settings[key]}
+      {...FONT_SIZE}
+      onChange={set(key)}
+      onFocus={() => onFieldEditing(key, true)}
+      onBlur={() => onFieldEditing(key, false)}
+    />
+  );
 
   return (
     // Sections split by full-width dividers, as in production; in the order of the rows in the slide cart.
     <Card padding="0">
-      {/* At the top: the order discount also shows Savings, not just Subtotal and discounts – so the box sits
-          under the heading, split from Subtotal and discounts by a divider like the other sections. */}
-      {previewTop && (
-        <>
-          <Box padding="400">
-            <BlockStack gap="400">
-              {totalsHeading}
-              {previewControl === 'boxTop' ? previewCheckboxBox : previewButtonBox}
-            </BlockStack>
-          </Box>
-          <Divider />
-        </>
-      )}
       <Box padding="400">
         <BlockStack gap="400">
-          {!previewTop && totalsHeading}
-          {previewControl === 'icon' ? (
-            // An eye shows the order discount in the preview; while it's shown, a crossed-out eye hides it.
-            <InlineStack align="space-between" blockAlign="center">
-              {subtotalHeading}
-              {/* Wide: the default (200px) wraps the label onto two lines. */}
-              <Tooltip content={previewDiscountLabel} width="wide">
-                <Button
-                  variant="tertiary"
-                  icon={previewDiscount ? HideIcon : ViewIcon}
-                  accessibilityLabel={previewDiscountLabel}
-                  onClick={() => onPreviewDiscountChange(!previewDiscount)}
-                />
-              </Tooltip>
-            </InlineStack>
-          ) : (
-            subtotalHeading
-          )}
+          {totalsHeading}
+          {subtotalHeading}
           <Checkbox label="Show subtotal and discounts" checked={settings.showSubtotal} onChange={set('showSubtotal')} />
           {settings.showSubtotal && (
             <>
@@ -132,12 +109,8 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
               {fontSize('subtotalFontSize')}
             </>
           )}
-          {previewControl === 'box' && previewCheckboxBox}
-          {(previewControl === 'button' || previewControl === 'tertiary') && previewButton}
-          {previewControl === 'boxTertiary' && previewButtonBox}
         </BlockStack>
       </Box>
-      {previewControl === 'section' && previewBand}
       <Divider />
       {showShipping && (
         <>
@@ -152,7 +125,11 @@ export function TotalCard({ settings, onChange, previewDiscount, onPreviewDiscou
                   field={field}
                   value={settings[field.key]}
                   onChange={set(field.key)}
-                  onFocus={() => onPreviewStep('delivery')}
+                  onFocus={() => {
+                    onPreviewStep('delivery');
+                    onFieldEditing(field.key, true);
+                  }}
+                  onBlur={() => onFieldEditing(field.key, false)}
                 />
               ))}
             </BlockStack>

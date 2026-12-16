@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BlockStack, Box, ColorPicker, InlineStack, Popover, Text, TextField, hexToRgb, hsbToHex, rgbToHsb } from '@shopify/polaris';
 import './ColorField.css';
 
@@ -14,10 +14,41 @@ const normalizeHex = (value) =>
 // ColorPicker in a Polaris Popover; the field is a Polaris TextField.
 //   value     – hex code without "#", e.g. "F8F8F8"
 //   onChange  – gets a valid 6-digit hex code, uppercase, without "#"
+//   onFocus   – editing starts: the field gets focus or the color picker opens (e.g. the preview shows where the
+//               color is used)
+//   onBlur    – editing ends: neither the field has focus nor the picker is open (checked a moment later, so going
+//               from the field to the swatch doesn't end it)
 // The field takes up to 6 hex digits; a code that isn't valid goes back to the last color on blur.
-export function ColorField({ label, value, onChange }) {
+export function ColorField({ label, value, onChange, onFocus, onBlur }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(null); // what's typed, while the field is focused
+  const [focused, setFocused] = useState(false);
+
+  // Editing = the field focused or the picker open; the handlers get only its start and end.
+  const editing = focused || open;
+  const handlers = useRef({ onFocus, onBlur });
+  handlers.current = { onFocus, onBlur };
+  const wasEditing = useRef(false);
+  useEffect(() => {
+    if (editing === wasEditing.current) return undefined;
+    if (editing) {
+      wasEditing.current = true;
+      handlers.current.onFocus?.();
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      wasEditing.current = false;
+      handlers.current.onBlur?.();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [editing]);
+  // Hidden while edited (e.g. its setting turned off by Discard): no blur comes, so editing ends here.
+  useEffect(
+    () => () => {
+      if (wasEditing.current) handlers.current.onBlur?.();
+    },
+    [],
+  );
 
   const hsb = rgbToHsb(hexToRgb(`#${value}`));
   const pick = (color) => onChange(hsbToHex(color).slice(1).toUpperCase());
@@ -63,7 +94,11 @@ export function ColorField({ label, value, onChange }) {
             autoComplete="off"
             value={draft ?? value}
             onChange={type}
-            onBlur={finish}
+            onFocus={() => setFocused(true)}
+            onBlur={() => {
+              setFocused(false);
+              finish();
+            }}
           />
         </Box>
       </InlineStack>

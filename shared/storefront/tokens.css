@@ -39,6 +39,10 @@
   --sf-color-bg-subtle: rgba(40, 42, 44, 0.05); /* info box, "Select different shipping method" – not in Figma yet */
   --sf-color-critical: #be1414; /* error text, icon and input border */
   --sf-color-critical-bg: rgba(190, 20, 20, 0.05); /* error box, input with an error */
+  --sf-color-badge-offer: #d2280a; /* offer badges ("20% Off") – production preview's default, not in Figma yet */
+  /* Announcement bar – its Background color and Text color settings, defaults from Figma 18280:29038 */
+  --sf-color-announcement-bg: #bdfcc2;
+  --sf-color-announcement-text: #0c5132;
   --sf-color-skeleton: rgba(40, 42, 44, 0.1); /* placeholder bars while content loads – not in Figma yet */
   /* Colors "not in Figma yet": see slide-cart-delivery/TODO.md. */
 
@@ -97,7 +101,7 @@
   /* Component state changes (hover, active, disabled…) */
   --sf-duration-state: 150ms;
   --sf-easing-state: ease;
-  --sf-duration-spin: 1s; /* one turn of a spinner */
+  --sf-duration-spin: 600ms; /* one turn of a spinner (Figma "Spinner": 4 quarter turns, 150ms each, linear) */
   --sf-duration-skeleton: 1.6s; /* one pulse of a loading skeleton – not in Figma yet */
   /* Going from one slide cart step to the next (cart → Delivery) – not in Figma yet; it moves with --sf-duration-open and --sf-easing-open */
   --sf-offset-step-under: -25%; /* "Parallax": how far the step underneath shifts */

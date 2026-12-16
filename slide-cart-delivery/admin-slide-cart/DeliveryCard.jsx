@@ -3,24 +3,19 @@ import { Badge, Banner, BlockStack, Box, Button, Card, Divider, InlineStack, Lin
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
-import {
-  ACTIONS_VARIANT_DEFAULT,
-  ACTIONS_VARIANT_KEY,
-  DEFAULT_SETTINGS,
-  FONT_SIZE,
-  MAX_LENGTH,
-  SHIPPING_SETTINGS_DEFAULT,
-  SHIPPING_SETTINGS_KEY,
-} from '../settings.js';
+import { DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH } from '../settings.js';
 
-// The Shipping row of the Delivery step's summary – in Delivery › Total or on the Totals page (TEMPORARY variant).
+// The Shipping row of the Delivery step's summary – its texts are on the Totals page (TotalCard), between Subtotal
+// and discounts and Savings, as the rows go in the slide cart.
 export const SHIPPING_FIELDS = [
   { key: 'shippingTitle', label: 'Shipping title' },
   { key: 'shippingValue', label: 'Shipping value', helpText: 'Shown until customers select a shipping method.' },
   { key: 'freeShippingValue', label: 'Free shipping value', helpText: 'Shown when a discount code makes shipping free.' },
 ];
 
-// The sections of the card, top to bottom (Figma "37.1 Admin • Shipping Method", frame 1.1).
+// The sections of the card, top to bottom (Figma "37.1 Admin • Shipping Method", frame 1.1), changed: no Total
+// section (its Shipping row texts are on the Totals page) and no Primary button section (the Delivery step's
+// button is the checkout button, its label is in Checkout buttons).
 // Each field: a text (with its max length), a font size or a color; helpText where the design has one.
 const SECTIONS = [
   { title: 'Top bar', fields: [{ key: 'topBarTitle', label: 'Title' }] },
@@ -74,27 +69,17 @@ const SECTIONS = [
       { key: 'changeLinkColor', label: 'Text link color', type: 'color' },
     ],
   },
-  // TEMPORARY: only with the Totals variant "In Delivery" (settings.js) – otherwise on the Totals page.
-  { title: 'Total', fields: SHIPPING_FIELDS },
-  {
-    title: 'Primary button',
-    fields: [
-      // The {{total}} variable is an open question for the dev team – the preview already fills it in.
-      {
-        key: 'buttonLabel',
-        label: 'Button label',
-        helpText: 'Use the {{total}} variable to display the estimated total.',
-      },
-    ],
-  },
 ];
 
-export function Field({ field, value, onChange, onFocus }) {
+// onFocus / onBlur – editing the field starts / ends (e.g. the preview shows the state the field is seen in).
+export function Field({ field, value, onChange, onFocus, onBlur }) {
   if (field.type === 'fontSize') {
-    return <FontSizeField label={field.label} value={value} {...FONT_SIZE} onChange={onChange} />;
+    return (
+      <FontSizeField label={field.label} value={value} {...FONT_SIZE} onChange={onChange} onFocus={onFocus} onBlur={onBlur} />
+    );
   }
   if (field.type === 'color') {
-    return <ColorField label={field.label} value={value} onChange={onChange} />;
+    return <ColorField label={field.label} value={value} onChange={onChange} onFocus={onFocus} onBlur={onBlur} />;
   }
   return (
     <TextField
@@ -108,26 +93,20 @@ export function Field({ field, value, onChange, onFocus }) {
       autoComplete="off"
       onChange={onChange}
       onFocus={onFocus}
+      onBlur={onBlur}
     />
   );
 }
 
 // Delivery section of the slide cart settings: on/off and the texts and look of the Delivery step.
-export function DeliveryCard({ settings, onChange }) {
+//   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
+//   field is seen in
+export function DeliveryCard({ settings, onChange, previewAction, onFieldEditing = () => {} }) {
   // A dismissed banner stays dismissed for this viewer (not a setting – it isn't saved with the page).
   const [bannerDismissed, setBannerDismissed] = usePersistentState('slide-cart-delivery:banner-dismissed', false);
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
-  // TEMPORARY: Checkout buttons variant (settings.js). "Separate buttons": the Delivery step's button is the
-  // checkout button, its label is in Checkout buttons – so no Primary button section here.
-  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
-  const separate = actionsVariant === 'separate';
-  // TEMPORARY: Totals variant (settings.js) – "In Totals" moves the Total section to the Totals page.
-  const [shippingSettings] = usePersistentState(SHIPPING_SETTINGS_KEY, SHIPPING_SETTINGS_DEFAULT);
-  const sections = SECTIONS.filter(
-    (section) =>
-      !(separate && section.title === 'Primary button') && !(shippingSettings === 'total' && section.title === 'Total'),
-  );
-  // "Separate buttons": a button going to the cart page gets a warning before Delivery turns on.
+  const sections = SECTIONS;
+  // A button going to the cart page gets a warning before Delivery turns on.
   const [confirmOpen, setConfirmOpen] = useState(false);
   // A shown secondary button going to the cart page counts too: with Delivery on it acts as "Stay on page".
   const primaryToCartPage = settings.primaryAction === 'cartPage';
@@ -135,7 +114,7 @@ export function DeliveryCard({ settings, onChange }) {
   const turnOn = () => onChange({ ...settings, enabled: true });
   const toggle = () => {
     if (settings.enabled) onChange({ ...settings, enabled: false });
-    else if (separate && (primaryToCartPage || secondaryToCartPage)) setConfirmOpen(true);
+    else if (primaryToCartPage || secondaryToCartPage) setConfirmOpen(true);
     else turnOn();
   };
 
@@ -187,9 +166,11 @@ export function DeliveryCard({ settings, onChange }) {
                       </Text>
                       {settings.enabled ? <Badge tone="success">On</Badge> : <Badge>Off</Badge>}
                     </InlineStack>
-                    <Button onClick={toggle}>
-                      {settings.enabled ? 'Turn off' : 'Turn on'}
-                    </Button>
+                    {/* TEMPORARY: the Preview popover (variant "Preview popover in every section"). */}
+                    <InlineStack gap="200">
+                      {previewAction}
+                      <Button onClick={toggle}>{settings.enabled ? 'Turn off' : 'Turn on'}</Button>
+                    </InlineStack>
                   </InlineStack>
                   {!bannerDismissed && (
                     <Banner tone="info" onDismiss={() => setBannerDismissed(true)}>
@@ -204,7 +185,14 @@ export function DeliveryCard({ settings, onChange }) {
                 {section.title}
               </Text>
               {section.fields.map((field) => (
-                <Field key={field.key} field={field} value={settings[field.key]} onChange={set(field.key)} />
+                <Field
+                  key={field.key}
+                  field={field}
+                  value={settings[field.key]}
+                  onChange={set(field.key)}
+                  onFocus={() => onFieldEditing(field.key, true)}
+                  onBlur={() => onFieldEditing(field.key, false)}
+                />
               ))}
             </BlockStack>
           </Box>

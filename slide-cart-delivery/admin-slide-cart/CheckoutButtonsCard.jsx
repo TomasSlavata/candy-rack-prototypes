@@ -7,6 +7,7 @@ import {
   ChoiceList,
   Divider,
   InlineGrid,
+  InlineStack,
   Select,
   Text,
   TextField,
@@ -14,28 +15,25 @@ import {
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
-import {
-  ACTIONS_VARIANT_DEFAULT,
-  ACTIONS_VARIANT_KEY,
-  BORDER_WIDTH,
-  DEFAULT_SETTINGS,
-  FONT_SIZE,
-  MAX_LENGTH,
-  checkoutButtonDefault,
-} from '../settings.js';
+import { BORDER_WIDTH, DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH } from '../settings.js';
 
 // Two colors side by side: default and hover (as in production).
-function ColorPair({ settings, set, prefix, label }) {
+function ColorPair({ settings, set, editing, prefix, label }) {
   return (
     <InlineGrid columns={2} gap="400">
       <ColorField label={`${label} default color`} value={settings[prefix]} onChange={set(prefix)} />
-      <ColorField label={`${label} hover color`} value={settings[`${prefix}Hover`]} onChange={set(`${prefix}Hover`)} />
+      <ColorField
+        label={`${label} hover color`}
+        value={settings[`${prefix}Hover`]}
+        onChange={set(`${prefix}Hover`)}
+        {...editing(`${prefix}Hover`)}
+      />
     </InlineGrid>
   );
 }
 
 // "Show border" and, when on, its width and colors (as the production secondary button).
-function BorderFields({ settings, set, prefix }) {
+function BorderFields({ settings, set, editing, prefix }) {
   return (
     <BlockStack gap="400">
       <Checkbox label="Show border" checked={settings[`${prefix}Border`]} onChange={set(`${prefix}Border`)} />
@@ -57,6 +55,7 @@ function BorderFields({ settings, set, prefix }) {
               label="Border hover color"
               value={settings[`${prefix}BorderHover`]}
               onChange={set(`${prefix}BorderHover`)}
+              {...editing(`${prefix}BorderHover`)}
             />
           </InlineGrid>
         </>
@@ -66,20 +65,20 @@ function BorderFields({ settings, set, prefix }) {
 }
 
 // Checkout buttons section of the slide cart settings (as in production, slide-cart-settings?tab=checkoutButtons),
-// with what Delivery changes: with Delivery on, the primary button always goes to the Delivery step (the other
-// actions aren't shown) and the secondary button can't go to the cart page (not shown either); a shown secondary
-// button is on the Delivery step too (no setting to hide it there). The look applies to the Delivery step's
-// buttons too.
-// Variant "Separate buttons": with Delivery on, the primary button has two labels – the cart's own button and
-// the checkout button (on the Delivery step) – and no Button action.
+// with what Delivery changes: with Delivery on, the primary button has two labels – the cart's own button and the
+// checkout button (on the Delivery step) – and no Button action; the secondary button can't go to the cart page
+// (not shown); a shown secondary button is on the Delivery step too (no setting to hide it there). The look applies
+// to the Delivery step's buttons too.
 //   onPreviewStep('cart' | 'delivery') – a label field got focus: the preview shows the step with that button
-export function CheckoutButtonsCard({ settings, onChange, onPreviewStep = () => {} }) {
+//   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
+//   field is seen in (the hover colors – the button as while hovered)
+export function CheckoutButtonsCard({ settings, onChange, previewAction, onPreviewStep = () => {}, onFieldEditing = () => {} }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
+  const editing = (key) => ({ onFocus: () => onFieldEditing(key, true), onBlur: () => onFieldEditing(key, false) });
   const delivery = settings.enabled;
 
-  const [actionsVariant] = usePersistentState(ACTIONS_VARIANT_KEY, ACTIONS_VARIANT_DEFAULT);
-  const allActions = actionsVariant === 'allDisabled';
-  const separate = delivery && actionsVariant === 'separate';
+  // With Delivery on: two primary buttons (the cart's own one and the checkout button on the Delivery step).
+  const separate = delivery;
   const showCart = () => onPreviewStep('cart');
   // A dismissed banner stays dismissed for this viewer (not a setting – it isn't saved with the page).
   const [bannerDismissed, setBannerDismissed] = usePersistentState('slide-cart-delivery:checkout-banner-dismissed', false);
@@ -92,11 +91,15 @@ export function CheckoutButtonsCard({ settings, onChange, onPreviewStep = () => 
       <Box padding="400">
         <BlockStack gap="400">
           <BlockStack gap="300">
-            <Text as="h2" variant="headingSm">
-              Checkout buttons
-            </Text>
-            {/* "Separate buttons": no Button action with Delivery on – the saved action isn't changed, it applies
-                again when Delivery is turned off. */}
+            {/* TEMPORARY: the Preview popover (variant "Preview popover in every section"). */}
+            <InlineStack align="space-between" blockAlign="center">
+              <Text as="h2" variant="headingSm">
+                Checkout buttons
+              </Text>
+              {previewAction}
+            </InlineStack>
+            {/* No Button action with Delivery on – the saved action isn't changed, it applies again when Delivery
+                is turned off. */}
             {separate && !bannerDismissed && (
               <Banner tone="info" onDismiss={() => setBannerDismissed(true)}>
                 With Delivery on, customers go from the cart to the Delivery step and from there to checkout.
@@ -106,22 +109,7 @@ export function CheckoutButtonsCard({ settings, onChange, onPreviewStep = () => 
           <Text as="h3" variant="bodyMd" fontWeight="medium">
             Primary button
           </Text>
-          {separate ? null : delivery && actionsVariant === 'noAction' ? null : delivery ? (
-            <ChoiceList
-              title="Button action"
-              choices={[
-                { label: 'Go to Delivery step', value: 'delivery' },
-                ...(allActions
-                  ? [
-                      { label: 'Go to checkout', value: 'checkout', disabled: true },
-                      { label: 'Go to cart page', value: 'cartPage', disabled: true },
-                    ]
-                  : []),
-              ]}
-              selected={['delivery']}
-              onChange={() => {}}
-            />
-          ) : (
+          {!separate && (
             <ChoiceList
               title="Button action"
               choices={[
@@ -147,12 +135,11 @@ export function CheckoutButtonsCard({ settings, onChange, onPreviewStep = () => 
           )}
           <TextField
             label={separate ? 'Checkout button label' : 'Button label'}
-            // Not edited yet: the default for the Delivery state as the value (as in production); cleared: as
-            // the placeholder.
-            value={settings.checkoutButtonLabel ?? checkoutButtonDefault(settings, actionsVariant)}
+            // Cleared: the default as the placeholder (as in production).
+            value={settings.checkoutButtonLabel ?? ''}
             maxLength={MAX_LENGTH.checkoutButtonLabel}
             showCharacterCount
-            placeholder={checkoutButtonDefault(settings, actionsVariant)}
+            placeholder={DEFAULT_SETTINGS.checkoutButtonLabel}
             helpText={
               separate
                 ? 'Shown in the Delivery step, goes to checkout. Use the {{total}} variable to display the estimated total.'
@@ -163,9 +150,9 @@ export function CheckoutButtonsCard({ settings, onChange, onPreviewStep = () => 
             onChange={set('checkoutButtonLabel')}
           />
           <FontSizeField label="Font size" value={settings.primaryFontSize} {...FONT_SIZE} onChange={set('primaryFontSize')} />
-          <ColorPair settings={settings} set={set} prefix="primaryBg" label="Background" />
-          <ColorPair settings={settings} set={set} prefix="primaryText" label="Text" />
-          <BorderFields settings={settings} set={set} prefix="primary" />
+          <ColorPair settings={settings} set={set} editing={editing} prefix="primaryBg" label="Background" />
+          <ColorPair settings={settings} set={set} editing={editing} prefix="primaryText" label="Text" />
+          <BorderFields settings={settings} set={set} editing={editing} prefix="primary" />
         </BlockStack>
       </Box>
       <Divider />
@@ -192,14 +179,12 @@ export function CheckoutButtonsCard({ settings, onChange, onPreviewStep = () => 
               />
               <ChoiceList
                 title="Button action"
-                // With Delivery on, "Go to cart page" isn't shown – or is disabled and last, under the available
-                // actions as with the primary button (variant "All actions").
+                // With Delivery on, "Go to cart page" isn't shown.
                 choices={
                   delivery
                     ? [
                         { label: 'Stay on page', value: 'stay' },
                         { label: 'Custom link', value: 'link' },
-                        ...(allActions ? [{ label: 'Go to cart page', value: 'cartPage', disabled: true }] : []),
                       ]
                     : [
                         { label: 'Stay on page', value: 'stay' },
@@ -231,10 +216,10 @@ export function CheckoutButtonsCard({ settings, onChange, onPreviewStep = () => 
                 onChange={set('secondaryLabel')}
               />
               {settings.secondaryStyle === 'button' && (
-                <ColorPair settings={settings} set={set} prefix="secondaryBg" label="Background" />
+                <ColorPair settings={settings} set={set} editing={editing} prefix="secondaryBg" label="Background" />
               )}
-              <ColorPair settings={settings} set={set} prefix="secondaryText" label="Text" />
-              {settings.secondaryStyle === 'button' && <BorderFields settings={settings} set={set} prefix="secondary" />}
+              <ColorPair settings={settings} set={set} editing={editing} prefix="secondaryText" label="Text" />
+              {settings.secondaryStyle === 'button' && <BorderFields settings={settings} set={set} editing={editing} prefix="secondary" />}
             </>
           )}
         </BlockStack>

@@ -33,8 +33,6 @@ export const DEFAULT_SETTINGS = {
   shippingValue: 'Not selected',
   // In place of a shipping price that a free shipping code takes off (method cards and the summary)
   freeShippingValue: 'FREE',
-  // Primary button of the Delivery step (its look comes from Checkout buttons)
-  buttonLabel: 'Checkout',
 
   // Design (slide cart section "Design", Figma 15192:26699) – the whole slide cart (design.js).
   cartWidth: 480, // px, desktop
@@ -72,13 +70,13 @@ export const DEFAULT_SETTINGS = {
 
   // Checkout buttons (slide cart section "Checkout buttons", as in production) – the buttons of the cart step;
   // their look also applies to the Delivery step's buttons.
-  // Primary button. With Delivery on, the action is always "Go to Delivery step" (the others are disabled).
-  primaryAction: 'checkout', // 'checkout' | 'cartPage' – only with Delivery off
-  // The cart step's button label: null until the merchant edits it – the field then shows the default for the
-  // Delivery state as its value (checkoutButtonDefault); '' after they clear it (the default as placeholder).
-  checkoutButtonLabel: null,
-  // Checkout buttons variant "Separate buttons" only: the cart step's own button with Delivery on (the checkout
-  // button then shows on the Delivery step with checkoutButtonLabel).
+  // Primary button – two buttons with Delivery on (from the meeting with the dev team): the checkout button keeps
+  // its settings and shows on the Delivery step; the cart step gets its own "Continue to delivery" button. Both
+  // labels are in Checkout buttons, both share the primary button's look.
+  primaryAction: 'checkout', // 'checkout' | 'cartPage' – only with Delivery off (no Button action with it on)
+  // The checkout button: in the cart with Delivery off, on the Delivery step with it on.
+  checkoutButtonLabel: 'Checkout',
+  // The cart step's own button with Delivery on, opening the Delivery step.
   deliveryButtonLabel: 'Continue to delivery',
   primaryFontSize: 16,
   primaryBg: '282A2C',
@@ -118,7 +116,6 @@ export const MAX_LENGTH = {
   shippingTitle: 30,
   shippingValue: 30,
   freeShippingValue: 20,
-  buttonLabel: 30,
   checkoutButtonLabel: 30,
   deliveryButtonLabel: 30,
   totalTitle: 30,
@@ -127,87 +124,38 @@ export const MAX_LENGTH = {
   secondaryLabel: 30,
 };
 
-// TEMPORARY: how Delivery changes the Checkout buttons settings, until one is picked – the switch is in the
-// admin navigation (admin-slide-cart/main.jsx). Read by the admin and the storefront.
-//   'radio'       – the unavailable actions aren't shown (as elsewhere in Candy Rack): the primary button has a
-//                   single "Go to Delivery step" radio button, the secondary one no "Go to cart page"
-//   'allDisabled' – all actions shown, the unavailable ones disabled (primary and secondary)
-//   'noAction'    – the primary button has no Button action at all; the secondary one as with 'radio'
-//   'separate'    – two buttons (meeting with the dev team): the checkout button keeps its settings and with
-//                   Delivery on shows on the Delivery step; the cart step gets its own "Continue to delivery"
-//                   button. Both labels are in Checkout buttons, both share the primary button's look.
-export const ACTIONS_VARIANT_KEY = 'slide-cart-delivery:actions-variant';
-// The variant a new tester of the prototype starts with – first in the list.
-export const ACTIONS_VARIANT_DEFAULT = 'separate';
-export const ACTIONS_VARIANTS = [
-  { label: 'Separate buttons', value: 'separate' },
-  { label: 'Single radio button', value: 'radio' },
-  { label: 'All actions', value: 'allDisabled' },
-  { label: 'No Button action', value: 'noAction' },
-];
-
-// TEMPORARY – not part of the design: where the admin keeps the Shipping row's texts (Shipping title, Shipping
-// value, Free shipping value), picked in the admin navigation, until the team picks one:
-//   delivery – A: Delivery › Total section
-//   total    – B: the Totals page, a Shipping block between Subtotal and discounts and Savings (the rows' order)
-export const SHIPPING_SETTINGS_KEY = 'slide-cart-delivery:shipping-settings';
-// The variant a new tester of the prototype starts with – first in the list.
-export const SHIPPING_SETTINGS_DEFAULT = 'total';
-export const SHIPPING_SETTINGS_VARIANTS = [
-  { label: 'In Totals', value: 'total' },
-  { label: 'In Delivery', value: 'delivery' },
-];
-
 // TEMPORARY – not part of the design: where Totals has "Show order discount in preview", picked in the admin
 // navigation, until the team picks one:
-//   band    – 1: a grey Preview band at the bottom of the card (as in production)
-//   section – 2: a grey Preview band right in the Subtotal and discounts section
-//   icon    – 3: an icon button on the right of the Subtotal and discounts heading, with a tooltip
-//   box     – 4: the checkbox in a grey box (inside the section's padding) at the bottom of Subtotal and discounts
-//   button  – 5: a button (secondary) with an eye icon and its label at the bottom of Subtotal and discounts
-//   tertiary – 6: the same as a tertiary button (no border)
-//   boxTertiary – 7: the tertiary button in the grey box of variant 4
-//   boxTop – 8: the grey box of variant 4 at the top, under the Totals heading (the discount shows Savings too)
-//   boxTopTertiary – 9: the grey box of variant 7 at the top, under the Totals heading
+//   popoverAbove – a "Preview" button with a disclosure above the preview, next to the Cart / Delivery switch,
+//                  opening a popover with the checkbox (room for more preview options later)
+//   band         – the grey Preview band at the bottom of the card (the current design, as in production)
+//   popover      – the same "Preview" button on the right of every section's heading (not just Totals)
 export const PREVIEW_CONTROL_KEY = 'slide-cart-delivery:preview-control';
 // The variant a new tester of the prototype starts with – first in the list.
-export const PREVIEW_CONTROL_DEFAULT = 'band';
+export const PREVIEW_CONTROL_DEFAULT = 'popoverAbove';
 export const PREVIEW_CONTROL_VARIANTS = [
-  { label: 'Band at the bottom', value: 'band' },
-  { label: 'Band in Subtotal', value: 'section' },
-  { label: 'Icon button', value: 'icon' },
-  { label: 'Box in Subtotal', value: 'box' },
-  { label: 'Button in Subtotal', value: 'button' },
-  { label: 'Tertiary button in Subtotal', value: 'tertiary' },
-  { label: 'Tertiary button in box', value: 'boxTertiary' },
-  { label: 'Box at the top', value: 'boxTop' },
-  { label: 'Tertiary button in box at the top', value: 'boxTopTertiary' },
+  { label: 'Preview popover above the preview', value: 'popoverAbove' },
+  { label: 'Current design', value: 'band' },
+  { label: 'Preview popover in every section', value: 'popover' },
 ];
 
-// The checkout button label default. In the first three variants it's the cart step's button and follows
-// Delivery while the merchant hasn't written their own (not edited, or cleared): "Checkout", or "Continue to
-// delivery" with Delivery on. Proposal for the dev team: merchants whose default "Checkout" is already saved
-// should count as not changed too (not done in the prototype – it would clear the field while someone types
-// "Checkout"). With "Separate buttons" it's always "Checkout" – the cart step has its own button.
-export const checkoutButtonDefault = (settings, actionsVariant) =>
-  settings.enabled && actionsVariant !== 'separate' ? 'Continue to delivery' : 'Checkout';
+// The Preview variant to show: a variant removed meanwhile (still saved in the browser) falls back to the default.
+export const previewControlOf = (stored) =>
+  PREVIEW_CONTROL_VARIANTS.some((variant) => variant.value === stored) ? stored : PREVIEW_CONTROL_DEFAULT;
 
 // As in production: a text setting left empty shows its default as the field's placeholder, and the default
 // is what the slide cart shows – so no label, title or button is ever empty. For the storefront and previews.
-// Also resolves the Checkout buttons variant, so the parts only read:
-//   cartButtonLabel  – the cart step's primary button
-//   buttonLabel      – the Delivery step's primary button
-export function withDefaultTexts(settings, actionsVariant) {
+// Also resolves the two primary buttons, so the parts only read:
+//   cartButtonLabel  – the cart step's primary button ("Continue to delivery" with Delivery on, else the checkout
+//                      button)
+//   buttonLabel      – the Delivery step's primary button (the checkout button)
+export function withDefaultTexts(settings) {
   const filled = { ...settings };
   for (const key of Object.keys(MAX_LENGTH)) {
     if (typeof filled[key] !== 'string' || filled[key].trim() === '') filled[key] = DEFAULT_SETTINGS[key];
   }
-  filled.checkoutButtonLabel = settings.checkoutButtonLabel?.trim()
-    ? settings.checkoutButtonLabel
-    : checkoutButtonDefault(settings, actionsVariant);
-  const separate = actionsVariant === 'separate';
-  filled.cartButtonLabel = separate && settings.enabled ? filled.deliveryButtonLabel : filled.checkoutButtonLabel;
-  if (separate) filled.buttonLabel = filled.checkoutButtonLabel;
+  filled.cartButtonLabel = settings.enabled ? filled.deliveryButtonLabel : filled.checkoutButtonLabel;
+  filled.buttonLabel = filled.checkoutButtonLabel;
   return filled;
 }
 

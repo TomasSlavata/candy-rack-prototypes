@@ -1,0 +1,207 @@
+/* Candy Rack offers in the slide cart – see SlideCartOffers.jsx. Storefront tokens only (tokens.css).
+   Sizes from the production admin preview's defaults (LineItemOffers, EmbeddedBlockOffers); corners follow the
+   slide cart's Corner radius setting (--sf-corner-…). */
+
+/* ——— Badge: offer discount ("20% Off") and the free gift's "Free" ——— */
+
+.sf-OfferBadge {
+  display: inline-block;
+  align-self: flex-start;
+  margin-bottom: var(--sf-space-1-5);
+  padding: var(--sf-space-0-5) var(--sf-space-2);
+  border-radius: var(--sf-corner-badge);
+  background: var(--sf-color-badge-offer);
+  color: var(--sf-color-on-primary);
+  font-weight: var(--sf-font-weight-semibold);
+  white-space: nowrap;
+}
+
+.sf-OfferBadge--gift {
+  background: var(--sf-color-primary);
+}
+
+/* ——— Line item offer (layout "Button") ——— */
+
+/* 16px under the product (the product's 20px gap less 4px), as in production. */
+.sf-LineItemOffer {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-4);
+  margin-top: calc(-1 * var(--sf-space-1));
+  padding: var(--sf-space-3-5) var(--sf-space-4);
+  border-radius: var(--sf-corner-card);
+  background: var(--sf-color-bg-muted);
+}
+
+.sf-LineItemOffer__image {
+  flex-shrink: 0;
+  width: var(--sf-space-10);
+  height: var(--sf-space-10);
+  border-radius: var(--sf-corner-thumbnail);
+  object-fit: cover;
+}
+
+.sf-LineItemOffer__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.sf-LineItemOffer__content p {
+  margin: 0;
+}
+
+.sf-LineItemOffer__title {
+  font-weight: var(--sf-font-weight-semibold);
+}
+
+.sf-SlideCart .sf-LineItemOffer__add {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--sf-stepper-button-size);
+  height: var(--sf-stepper-button-size);
+  padding: 0;
+  border: none;
+  border-radius: var(--sf-corner-icon-button);
+  background: var(--sf-color-primary);
+  color: var(--sf-color-on-primary);
+  cursor: pointer;
+  transition: background var(--sf-duration-state) var(--sf-easing-state);
+}
+
+/* ——— Cart block offers (layout "Carousel", card style) ——— */
+
+.sf-CartBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sf-space-4);
+  padding: var(--sf-space-5);
+  border-top: var(--sf-space-px) solid var(--sf-color-border);
+}
+
+.sf-CartBlock__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sf-space-4);
+}
+
+.sf-CartBlock__title {
+  margin: 0;
+  font-size: var(--sf-font-size-lg);
+  line-height: var(--sf-line-height-lg);
+  font-weight: var(--sf-font-weight-semibold);
+}
+
+.sf-CartBlock__arrows {
+  display: flex;
+  gap: var(--sf-space-1-5);
+}
+
+.sf-SlideCart .sf-CartBlock__arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sf-stepper-button-size);
+  height: var(--sf-stepper-button-size);
+  padding: 0;
+  border: var(--sf-space-px) solid var(--sf-color-option-border);
+  border-radius: var(--sf-corner-icon-button);
+  background: var(--sf-color-bg);
+  color: var(--sf-color-icon);
+  cursor: pointer;
+  transition: border-color var(--sf-duration-state) var(--sf-easing-state), color var(--sf-duration-state) var(--sf-easing-state);
+}
+
+.sf-SlideCart .sf-CartBlock__arrow:disabled {
+  color: var(--sf-color-icon-disabled);
+  cursor: default;
+}
+
+/* The cards run to the cart's edges; the next one peeks in from the right. */
+.sf-CartBlock__track {
+  display: flex;
+  gap: var(--sf-space-3);
+  margin-inline: calc(-1 * var(--sf-space-5));
+  padding-inline: var(--sf-space-5);
+  overflow-x: auto;
+  scroll-padding-inline: var(--sf-space-5);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.sf-CartBlock__track::-webkit-scrollbar {
+  display: none;
+}
+
+.sf-CartBlock__slide {
+  flex: 0 0 calc(100% + var(--sf-space-5) - var(--sf-space-3) - var(--sf-space-10));
+  scroll-snap-align: start;
+}
+
+.sf-OfferCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sf-space-4);
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--sf-space-3-5);
+  border: var(--sf-space-px) solid var(--sf-color-border);
+  border-radius: var(--sf-corner-card);
+  background: var(--sf-color-bg);
+}
+
+.sf-OfferCard__image {
+  flex-shrink: 0;
+  width: calc(var(--sf-space-10) * 2);
+  height: calc(var(--sf-space-10) * 2);
+  border-radius: var(--sf-corner-thumbnail);
+  object-fit: cover;
+}
+
+.sf-OfferCard__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sf-OfferCard__name {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-weight: var(--sf-font-weight-semibold);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.sf-OfferCard__price {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sf-space-1-5);
+  margin: 0;
+  padding-top: var(--sf-space-0-5);
+}
+
+.sf-OfferCard__original {
+  color: var(--sf-color-text-muted);
+}
+
+.sf-SlideCart .sf-PrimaryButton.sf-OfferCard__add {
+  flex-shrink: 0;
+  padding: var(--sf-space-2-5) var(--sf-space-5);
+  font-size: var(--sf-font-size-md);
+  line-height: var(--sf-line-height-md);
+}
+
+@media (hover: hover) {
+  .sf-SlideCart .sf-LineItemOffer__add:hover {
+    background: var(--sf-color-primary-hover);
+  }
+
+  .sf-SlideCart .sf-CartBlock__arrow:not(:disabled):hover {
+    border-color: var(--sf-color-input-border);
+    color: var(--sf-color-icon-hover);
+  }
+}

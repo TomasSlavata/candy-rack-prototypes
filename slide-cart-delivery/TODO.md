@@ -20,20 +20,14 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **Accent border** – with Custom accent color on, the selected shipping method card's border is the accent
   at 40, 60, 80 or 100% (default); without it the text color at 40% (storefront prototype settings, shown only
   with the accent on; the admin preview follows it).
-- [ ] **Checkout buttons variant** (prototype setting "Checkout buttons") – Checkout buttons with Delivery on: unavailable actions hidden
-  ("Single radio button"), shown disabled ("All actions"), no Button action for the primary
-  button at all ("No Button action") or two separate buttons ("Separate buttons", default for new testers, `ACTIONS_VARIANT_DEFAULT`; from the meeting with the dev
-  team: the checkout button keeps its settings and shows on the Delivery step, the cart gets its own "Continue to
-  delivery" button with the same look, both labels in Checkout buttons, a modal when turning Delivery on with
-  "Go to cart page" as the primary or secondary action); switch in the admin navigation (Checkout buttons, Delivery and Totals pages).
-- [ ] **"Separate buttons": primary button label names** – with Delivery on, "Button label" becomes "Checkout button
+- [ ] **Checkout buttons with Delivery: primary button label names** – with Delivery on, "Button label" becomes "Checkout button
   label" and "Cart button label" shows above it. Can confuse: the known field changes its name and place; "Cart
   button" reads like "Go to cart page"; the secondary button keeps "Button label". Proposals: A (recommended) – keep
   "Button label" (help text: "Goes to checkout. With Delivery on, shown in the Delivery step."), add "Delivery
   button label" under it (help text: "Shown in the cart with Delivery on, opens the Delivery step."); B – groups
   "In the cart" and "In the Delivery step", each with "Button label", the look fields shared under them. Kept as
   is for now.
-- [ ] **"Separate buttons": Delivery section and the buttons** – the Delivery step's buttons are set only in
+- [ ] **Checkout buttons with Delivery: Delivery section and the buttons** – the Delivery step's buttons are set only in
   Checkout buttons. Idea: a "Checkout buttons" part in Delivery with "Edit checkout buttons", opening Checkout
   buttons with the preview on the Delivery step. (Mirroring the label in Delivery was tried and dropped: editable
   while Delivery is off, and the secondary button would still be missing.)
@@ -65,9 +59,6 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **Postal code data** – which service gives the suggestions and checks that a code exists; what happens
   with codes the service doesn't know (the prototype treats them as invalid); overlap with browser autofill.
 - [ ] **United States** – ZIP code and state (no sample data, no state field in the prototype).
-- [ ] **`{{total}}` variable** – one variable for both buttons (the estimated total: cart without shipping,
-  Delivery step with it), replacing `{{subtotal}}`. What does `{{subtotal}}` return today (before or after
-  discounts)? Keep `{{subtotal}}` working as an alias for merchants who use it.
 - [ ] **Cart button label default** – while not changed it follows Delivery ("Checkout" / "Continue to
   delivery"). Should a saved "Checkout" of existing merchants count as not changed?
 - [ ] **Accessibility of errors** – link each error to its field (`aria-describedby`, `aria-invalid`) and
@@ -81,6 +72,13 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **Card hover (Cards variant)** – 40% like a selected card (now) or a weaker 30%?
 - [ ] **Secondary button defaults** – Figma: border `#C8CACC`, hover `#888A8C`. Production admin: `#A9AAAB`,
   hover `#282A2C`. The prototype uses the production values – align.
+- [ ] **Info and Alert icons** – the Delivery step's info box ("Enter your postal code…") and error box ("Select
+  a shipping method") use Info and Alert, which aren't on the Icons page (4.0 Icons, 2043:9319) yet – add them
+  there (the prototype's `shared/storefront/images/info.svg`, `alert.svg`).
+- [ ] **Spinner** – decided: Figma's Spinner component (an arc with round ends, 600ms a turn – 4 × 150ms, linear)
+  and the label and the spinner cross-fade (150ms, with the background) in the Checkout and Apply buttons. The
+  prototype does both. Production differs (a 2px ring with the top quarter transparent, 1s a turn, swapped without
+  a fade) – tell the devs. In Figma, add the cross-fade to the buttons' Loading state.
 - [ ] **Variables for the new designs** – once the prototype is approved, add Figma variables for the values
   below (the prototype uses temporary ones).
 
@@ -138,28 +136,65 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 - [ ] **Totals (renamed from "Total")** – the slide cart section is "Totals" in the prototype (navigation and card
   heading; the block for the Estimated total row stays "Total"). Production and its URL (`tab=total`) say "Total" –
   tell the dev team.
-- [ ] **Where the Shipping row's texts live** – prototype setting "Totals" in the admin navigation
-  (TEMPORARY, `SHIPPING_SETTINGS_KEY`): "In Delivery" (A) – Delivery › Total section; "In Totals" (B) – the Totals
-  page, a Shipping block between Subtotal and discounts and Savings (only with Delivery
-  on; its fields switch the preview to the Delivery step). Default for new testers: "In Totals"
-  (`SHIPPING_SETTINGS_DEFAULT`). Pick one, then remove the other and the switch.
 - [ ] **Where "Show order discount in preview" is** – prototype setting "Preview" in the admin navigation
   (TEMPORARY, `PREVIEW_CONTROL_KEY`), on the Totals page:
-  - "Band at the bottom" (1, default, as in production) – the grey Preview band at the bottom of the card;
-  - "Band in Subtotal" (2) – the grey band right in Subtotal and discounts;
-  - "Icon button" (3) – on the right of the Subtotal and discounts heading: ViewIcon with tooltip "Show order discount
-    in preview", once on HideIcon with "Hide order discount in preview" (tooltip `width="wide"`);
-  - "Box in Subtotal" (4) – the checkbox in a grey box with rounded corners at the bottom of Subtotal and discounts;
-  - "Button in Subtotal" (5) – a button (secondary) with the eye icon and its label (Show / Hide order discount in preview)
-    at the bottom of Subtotal and discounts;
-  - "Tertiary button in Subtotal" (6) – the same as a tertiary button (no border);
-  - "Tertiary button in box" (7) – the tertiary button in the grey box of variant 4;
-  - "Box at the top" (8) and "Tertiary button in box at the top" (9) – the grey boxes of 4 and 7 under the Totals
-    heading: the order discount shows Savings too, not just Subtotal and discounts.
-  Pick one, then remove the others and the switch. Later maybe "Show free shipping in preview" for Shipping › Free
-  shipping value. The winning variant then goes to every slide cart section with a preview option: Line item ("Show
-  line item offers in preview", `tab=lineItemOffers`) and Cart block ("Show embedded block offers in preview",
-  `tab=embeddedBlockOffers`), which have it in production too, and Free gift (`tab=freeGifts`), which gets a new one.
+  - "Preview popover above the preview" (default, first) – a "Preview" button (eye icon, disclosure) above the
+    preview, next to the Cart / Delivery switch, opening a popover with the checkbox "Show order discount" – the
+    preview can be set from any section; room for "Show free shipping" and more later;
+  - "Current design" (as in production) – the grey Preview band at the bottom of the card;
+  - "Preview popover in every section" – the same button on the right of every section's heading (Delivery: next
+    to Turn off);
+  - in both popover variants each section shows only the states its own settings affect, not visible at first
+    and not just an interaction (hover, a focused input stay interactions with the preview); a section with
+    nothing to show has no popover. Leaving a section resets the preview to its default state. Per section
+    (decided; built where the prototype has the page):
+    - Delivery (built): "Delivery" – No shipping method selected / Shipping method selected (a pickup point, so
+      the Change link shows too) / Postal code error / Shipping method error (one at a time; clicking in the
+      preview changes it too). No "Free shipping": no Delivery setting affects it (Free shipping value is in
+      Totals);
+    - Design (built): "Stock error" (Figma 10745:37042, Shopify's message as in production) and "Terms and
+      conditions checkbox" (the checkbox above the buttons even without T&C on, checked at first so the
+      Checkmark color shows, can be unchecked; Figma CR – Slide Cart – Terms and Conditions 22:242, Checkbox
+      11416:32815); no Cart / Delivery switch; Checkmark color got a help text;
+    - Totals (built): "Order discount" and, with Delivery on, "Free shipping" (opens the Delivery step and picks a
+      method if none is – the Shipping row shows the code only with a method chosen);
+    - Discounts (built, page without its settings): "Discount code error" (opens the field with its error) and "Order
+      discount" (the tag); not "Expanded";
+    - Reward bar (built, page without its settings): "Progress" – In progress / Reward reached / All rewards
+      reached. Production's preview total is fixed, so there only "in progress" shows – the prototype sets the
+      total the bar shows (the cart's prices stay) and has two tiers (free shipping $50, discount $100), so
+      "Reward reached" differs from "All rewards reached". With production's one default tier the two are the same –
+      decide what the popover offers then;
+    - Terms and conditions (built, page without its settings): "Consent error" (unchecks the box; checking it clears the
+      error, as in production; text "You must agree to the terms and conditions");
+    - no popover: Checkout buttons, Layout, Empty cart, Top bar, Cart items, Announcement bar, Custom text,
+      Custom blocks, and Line item, Free gifts and Cart block (see the offers rule below);
+    - editing a setting shows it (all preview variants): while a field is focused (or its color picker is open)
+      the preview switches to the state where the setting is seen, whatever the popover or a click in the preview
+      set, and goes back when editing ends – only what editing changed. Delivery: Error message → postal code
+      error; Info text → no postal code (info box); Error text → shipping method error; Banners font size → the
+      info box unless an error box shows; Shipping option → the methods; Change link → the pickup method chosen.
+      Design: Error message color → stock error; Checkmark color → the T&C checkbox checked; Accent color → the
+      same and the quantity stepper as while typing in it. Totals: Subtotal and discounts → order discount;
+      Shipping value → no method chosen; Free shipping value → free shipping with a method chosen. Checkout
+      buttons: the hover colors → that button as while hovered. Going to a field seen in what's already shown
+      keeps it (no flicker);
+  Tried and dropped: an icon button (tertiary or secondary) on the right of the Totals heading; the checkbox or
+  a tertiary button in a grey box under the Totals heading; a band, a grey box, a secondary or tertiary button
+  inside Subtotal and discounts. Pick one, then remove the others and the switch. Offers in the preview (decided): remove "Show line item offers in preview" and
+  "Show embedded block offers in preview". On another section, an offer placement (Line item, Free gifts, Cart
+  block) shows in the preview only if it has an active offer (the green dot in the navigation), like the other
+  sections show only when on; on its own section it always shows, and leaving it hides it again if none is active.
+  Built: the preview cart, offers and images are production's (PreviewCard): Day Cream, the free gift "Hand Cream •
+  samples" (badge Free, $4.99 → $0.00), the line item offer "Gift Packaging" and the cart block offers Lip Balm and
+  Night Cream (carousel). The offer pages (and Discounts, Rewards bar, Terms and conditions) have only a header as
+  in production (offers: active count, Create offer / Manage offers, the "no active offers" banner) – their
+  settings aren't in the prototype. TEMPORARY: "Active offer (prototype only)" on an offer page stands in for
+  an active offer and applies at once; Turn on / Turn off of the features is confirmed in the save bar (Save /
+  Discard), like the settings. Both kept in the browser (`slide-cart-delivery:sections`). Assumed, to confirm:
+  Rewards bar and Terms and conditions follow the same rule as offers – shown when on, and always on their own
+  section (so the popover has something to show).
+  Not in Figma yet: the offer badge's red (`--sf-color-badge-offer`, production's default #D2280A).
 - [x] **Discounts in the admin previews** – as in production (candyrack repo, SlideCartSettings › DiscountInput and
   FooterSubtotalSection): Apply always shows the error, no code is checked; "Show order discount in preview" adds
   the fixed ORDER10 (−1.50, not a percentage) as a tag and a row under Subtotal; the tag's remove does nothing.

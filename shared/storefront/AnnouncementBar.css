@@ -1,0 +1,20 @@
+/* Announcement bar – see AnnouncementBar.jsx. Its colors are the feature's settings (defaults in tokens.css). */
+.sf-AnnouncementBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sf-space-3) var(--sf-space-5);
+  background: var(--sf-color-announcement-bg);
+}
+
+.sf-AnnouncementBar__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--sf-color-announcement-text);
+  font-size: var(--sf-font-size-md);
+  line-height: var(--sf-line-height-md);
+  font-weight: var(--sf-font-weight-semibold);
+  text-align: center;
+  overflow-wrap: break-word;
+}
