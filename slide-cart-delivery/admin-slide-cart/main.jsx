@@ -76,7 +76,7 @@ import { usePersistentState } from '../../shared/usePersistentState.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { designStyle } from '../design.js';
 import { PREVIEW_DISCOUNT_CODE, SlideCart, formatMoney, priceCart } from '../../shared/storefront/SlideCart.jsx';
-import nikeZoomFly from '../../shared/storefront/images/nike-zoom-fly.png';
+import dayCream from '../../shared/storefront/images/day-cream.png';
 
 // Page layout from Figma "4.0 Responsive Layout" (same as the rewards bar prototype):
 //   1280+      three columns: SC navigation card | settings card | preview
@@ -378,7 +378,9 @@ function DeliveryPreview({ settings, header, discounts, state, onStateChange }) 
 // Preview of the cart step for the Checkout buttons page: the buttons with the edited settings (the same
 // component the storefront shows). The buttons do nothing here.
 const PREVIEW_CART = [
-  { id: 'zoom-fly', title: 'Nike Zoom Fly 5 Premium', variant: '44 / White', price: 100, quantity: 1, image: nikeZoomFly },
+  // As the production admin preview (PreviewCard MOCK_CART_DATA). Its free gift line isn't here: offers show in the
+  // preview only when one is active or on their own section (see TODO.md).
+  { id: 'day-cream', title: 'Day Cream', variant: '160 ml', price: 14.99, compareAtPrice: 17.99, quantity: 1, image: dayCream },
 ];
 
 // The preview cart with the stock error (Design's Preview popover, "Stock error"): 2 in stock, both in the cart.
@@ -469,10 +471,17 @@ function SlideCartSettings() {
   // ("popoverAbove").
   const [storedPreviewControl] = usePersistentState(PREVIEW_CONTROL_KEY, PREVIEW_CONTROL_DEFAULT);
   const previewControl = previewControlOf(storedPreviewControl);
+  // Totals' free shipping shows in the Delivery step's Shipping row, and only with a method chosen (otherwise the
+  // row says "Not selected") – so it opens that step and picks a method if none is.
+  const showTotalsFreeShipping = (checked) => {
+    setPreviewFreeShipping(checked);
+    if (!checked) return;
+    setPreviewStep('delivery');
+    setDeliveryState((current) => (current.selectedId ? current : deliveryStateFor('selected', current)));
+  };
   // The popover shows only the states the open section's settings affect: Delivery – a chosen method, the errors
-  // and free shipping; Design – the stock error (error color) and a checked Terms
-  // and conditions checkbox (accent, checkmark color); the other
-  // sections – the order discount (as Totals in production).
+  // and free shipping; Design – the stock error (error color) and the Terms and
+  // conditions checkbox (accent, checkmark color); Totals – the order discount and free shipping.
   const previewPopover = (
     <PreviewPopover>
       {page === 'design' ? (
@@ -491,7 +500,13 @@ function SlideCartSettings() {
           <Checkbox label="Free shipping" checked={previewFreeShipping} onChange={setPreviewFreeShipping} />
         </BlockStack>
       ) : (
-        <Checkbox label="Show order discount" checked={previewDiscount} onChange={setPreviewDiscount} />
+        // Totals: the order discount and, with Delivery on, free shipping (the Shipping row in the Delivery step).
+        <BlockStack gap="200">
+          <Checkbox label="Order discount" checked={previewDiscount} onChange={setPreviewDiscount} />
+          {settings.enabled && (
+            <Checkbox label="Free shipping" checked={previewFreeShipping} onChange={showTotalsFreeShipping} />
+          )}
+        </BlockStack>
       )}
     </PreviewPopover>
   );

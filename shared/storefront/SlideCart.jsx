@@ -48,7 +48,8 @@ export function priceCart(items, codes = []) {
     const amount = (item.price * item.quantity * DISCOUNT_CODES[productCode].percent) / 100;
     return { ...item, discountedPrice: item.price * item.quantity - amount, productDiscount: { code: productCode, amount } };
   });
-  const before = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  // Savings count the compare-at prices too, as in production.
+  const before = items.reduce((sum, item) => sum + Math.max(item.compareAtPrice ?? 0, item.price) * item.quantity, 0);
   const subtotal = lines.reduce((sum, line) => sum + (line.discountedPrice ?? line.price * line.quantity), 0);
   const orderDiscounts = codes
     .filter((code) => DISCOUNT_CODES[code]?.type === 'order')
@@ -69,7 +70,8 @@ function Icon({ source }) {
 
 // Candy Rack slide cart as the shopper sees it (Figma "CR Slide Cart"). Used by storefront parts and by
 // admin previews, so its styles are scoped to .sf-SlideCart and only need tokens.css, not storefront.css.
-//   items        – [{ id, title, variant, price, quantity, image }], price as a number; optional `available` (the
+//   items        – [{ id, title, variant, price, quantity, image }], price as a number; optional `compareAtPrice`
+//                  (the price before, struck through above the price; counts into the savings), `available` (the
 //                  stock – the most the stepper allows) and `stockError` (the "Only N items were added" error)
 //   currency     – currency code for the prices, e.g. "USD"
 //   top          – shown at the top of the cart body, above the products (e.g. a rewards bar)
@@ -297,8 +299,10 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, onQuantityC
               onChange={onQuantityChange}
             />
             <p className={`sf-ProductCard__price${updating ? ' sf-ProductCard__price--updating' : ''}`}>
-              {item.discountedPrice !== undefined && (
-                <s className="sf-ProductCard__compareAt">{formatPrice(item.price * item.quantity)}</s>
+              {(item.discountedPrice !== undefined || item.compareAtPrice > item.price) && (
+                <s className="sf-ProductCard__compareAt">
+                  {formatPrice(Math.max(item.compareAtPrice ?? 0, item.price) * item.quantity)}
+                </s>
               )}
               <span>{formatPrice(item.discountedPrice ?? item.price * item.quantity)}</span>
             </p>

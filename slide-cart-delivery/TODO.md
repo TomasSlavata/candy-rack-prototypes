@@ -139,27 +139,38 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
     heading (Delivery: next to Turn off), opening a popover with the checkbox "Show order discount" – the preview can
     be set from any section; room for "Show free shipping" and more later;
   - "Preview popover above the preview" – the same button above the preview, next to the Cart / Delivery switch;
-  - in both popover variants each section shows only the states its own settings affect. Trying it on Delivery:
-    "Delivery" – No shipping method selected / Shipping method selected (a pickup point, so the Change link
-    shows too) / Postal code error / Shipping method error (one at a time; clicking in the preview changes it too), and "Free shipping"
-    (adds the FREE code). Checkout buttons has no popover (everything it sets is visible
-    in the preview). Design: "Stock error" (Figma 10745:37042, Shopify's message as in
-    production) and "Terms and conditions checkbox" (the checkbox above the buttons even without T&C on, checked at
-    first so the Checkmark color can be seen, can be unchecked in the preview; Figma CR – Slide Cart – Terms and Conditions 22:242, Checkbox 11416:32815); no
-    Cart / Delivery switch there; Checkmark color got a help text. A focused input stays an interaction with the preview, like
-    hover. Totals still has "Show order discount" – idea: free shipping, selected method;
-  - leaving a section resets the preview to its default state (Cart step, no discount, no free shipping, no
-    method selected, no errors) – a state set for one section doesn't carry over to the next;
+  - in both popover variants each section shows only the states its own settings affect, not visible at first
+    and not just an interaction (hover, a focused input stay interactions with the preview); a section with
+    nothing to show has no popover. Leaving a section resets the preview to its default state. Per section
+    (decided; built where the prototype has the page):
+    - Delivery (built): "Delivery" – No shipping method selected / Shipping method selected (a pickup point, so
+      the Change link shows too) / Postal code error / Shipping method error (one at a time; clicking in the
+      preview changes it too), and "Free shipping" (adds the FREE code);
+    - Design (built): "Stock error" (Figma 10745:37042, Shopify's message as in production) and "Terms and
+      conditions checkbox" (the checkbox above the buttons even without T&C on, checked at first so the
+      Checkmark color shows, can be unchecked; Figma CR – Slide Cart – Terms and Conditions 22:242, Checkbox
+      11416:32815); no Cart / Delivery switch; Checkmark color got a help text;
+    - Totals (built): "Order discount" and, with Delivery on, "Free shipping" (opens the Delivery step and picks a
+      method if none is – the Shipping row shows the code only with a method chosen);
+    - Discounts (no page in the prototype): "Error" (the error under the field) and "Order discount" (the tag);
+      not "Expanded";
+    - Reward bar (no page): "Progress" – In progress / Reward reached / All rewards reached (the preview total
+      is fixed, so today only "in progress" shows);
+    - Terms and conditions (no page): "Error" (with Required consent on);
+    - no popover: Checkout buttons, Layout, Empty cart, Top bar, Cart items, Announcement bar, Custom text,
+      Custom blocks, and Line item, Free gifts and Cart block (see the offers rule below);
   - "Box at the top" – the checkbox in a grey box with rounded corners under the Totals heading, a divider above
     Subtotal and discounts;
   - "Tertiary button in box at the top" – a tertiary button with the eye icon and its label (Show / Hide order
     discount in preview) in that grey box.
   At the top, as the order discount also shows Savings, not just Subtotal and discounts. Tried and dropped: a band,
   a grey box, a secondary or tertiary button inside Subtotal and discounts. Pick one, then remove the others and the
-  switch. Later maybe "Show free shipping in preview" for Shipping › Free shipping value. The winning variant then
-  goes to every slide cart section with a preview option: Line item ("Show line item offers in preview",
-  `tab=lineItemOffers`) and Cart block ("Show embedded block offers in preview", `tab=embeddedBlockOffers`), which
-  have it in production too, and Free gift (`tab=freeGifts`), which gets a new one.
+  switch. Offers in the preview (decided): remove "Show line item offers in preview" and
+  "Show embedded block offers in preview". On another section, an offer placement (Line item, Free gifts, Cart
+  block) shows in the preview only if it has an active offer (the green dot in the navigation), like the other
+  sections show only when on; on its own section it always shows, and leaving it hides it again if none is active.
+  The admin preview's cart is production's (Day Cream 160 ml, $14.99, compare-at $17.99), without its free gift
+  line – the prototype has no active offers.
 - [x] **Discounts in the admin previews** – as in production (candyrack repo, SlideCartSettings › DiscountInput and
   FooterSubtotalSection): Apply always shows the error, no code is checked; "Show order discount in preview" adds
   the fixed ORDER10 (−1.50, not a percentage) as a tag and a row under Subtotal; the tag's remove does nothing.
