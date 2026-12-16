@@ -1,16 +1,4 @@
-import {
-  BlockStack,
-  Box,
-  Button,
-  Card,
-  Checkbox,
-  Divider,
-  InlineStack,
-  Text,
-  TextField,
-  Tooltip,
-} from '@shopify/polaris';
-import { HideIcon, ViewIcon } from '@shopify/polaris-icons';
+import { BlockStack, Box, Card, Checkbox, Divider, InlineStack, Text, TextField } from '@shopify/polaris';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import {
@@ -60,59 +48,17 @@ export function TotalCard({
       </BlockStack>
     </Box>
   );
-  const previewDiscountLabel = previewDiscount ? 'Hide order discount in preview' : 'Show order discount in preview';
-  // An eye shows the order discount in the preview; while it's shown, a crossed-out eye hides it. The label wraps
-  // on narrow screens and in longer translations.
-  const previewButton = (
-    <InlineStack align="start">
-      <Button
-        variant="tertiary"
-        icon={previewDiscount ? HideIcon : ViewIcon}
-        onClick={() => onPreviewDiscountChange(!previewDiscount)}
-      >
-        {previewDiscountLabel}
-      </Button>
-    </InlineStack>
-  );
-  // The grey box (inside the section's padding) with the checkbox or the tertiary button.
-  const previewCheckboxBox = (
-    <Box padding="300" background="bg-surface-secondary" borderRadius="200">
-      <Checkbox label="Show order discount in preview" checked={previewDiscount} onChange={onPreviewDiscountChange} />
-    </Box>
-  );
-  const previewButtonBox = (
-    <Box padding="200" background="bg-surface-secondary" borderRadius="200">
-      {previewButton}
-    </Box>
-  );
-  const previewTop = previewControl === 'boxTop' || previewControl === 'boxTopTertiary';
   const totalsTitle = (
     <Text as="h2" variant="headingSm">
       Totals
     </Text>
   );
-  // On the right of the Totals heading – the order discount also shows Savings, not just Subtotal and discounts.
-  //   "Icon button" / "Secondary icon button": an eye (tertiary / secondary); while the discount is shown, a
-  //   crossed-out eye hides it.
-  //   "Preview popover in every section": `previewAction` from SlideCartSettings (the same in every section).
-  const headingAction =
-    previewControl === 'icon' || previewControl === 'iconSecondary' ? (
-      // Wide: the default (200px) wraps the label onto two lines.
-      <Tooltip content={previewDiscountLabel} width="wide">
-        <Button
-          variant={previewControl === 'icon' ? 'tertiary' : undefined}
-          icon={previewDiscount ? HideIcon : ViewIcon}
-          accessibilityLabel={previewDiscountLabel}
-          onClick={() => onPreviewDiscountChange(!previewDiscount)}
-        />
-      </Tooltip>
-    ) : (
-      previewAction
-    );
-  const totalsHeading = headingAction ? (
+  // "Preview popover in every section": `previewAction` from SlideCartSettings (the same in every section) on the
+  // right of the Totals heading.
+  const totalsHeading = previewAction ? (
     <InlineStack align="space-between" blockAlign="center">
       {totalsTitle}
-      {headingAction}
+      {previewAction}
     </InlineStack>
   ) : (
     totalsTitle
@@ -152,22 +98,9 @@ export function TotalCard({
   return (
     // Sections split by full-width dividers, as in production; in the order of the rows in the slide cart.
     <Card padding="0">
-      {/* At the top: the order discount also shows Savings, not just Subtotal and discounts – so the box sits
-          under the heading, split from Subtotal and discounts by a divider like the other sections. */}
-      {previewTop && (
-        <>
-          <Box padding="400">
-            <BlockStack gap="400">
-              {totalsHeading}
-              {previewControl === 'boxTop' ? previewCheckboxBox : previewButtonBox}
-            </BlockStack>
-          </Box>
-          <Divider />
-        </>
-      )}
       <Box padding="400">
         <BlockStack gap="400">
-          {!previewTop && totalsHeading}
+          {totalsHeading}
           {subtotalHeading}
           <Checkbox label="Show subtotal and discounts" checked={settings.showSubtotal} onChange={set('showSubtotal')} />
           {settings.showSubtotal && (

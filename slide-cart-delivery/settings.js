@@ -126,26 +126,17 @@ export const MAX_LENGTH = {
 
 // TEMPORARY – not part of the design: where Totals has "Show order discount in preview", picked in the admin
 // navigation, until the team picks one:
-//   band           – the grey Preview band at the bottom of the card (the current design, as in production)
-//   icon           – an icon button on the right of the Totals heading, with a tooltip
-//   iconSecondary  – the same as a secondary button (with a border)
-//   popover        – a "Preview" button with a disclosure on the right of every section's heading (not just
-//                    Totals), opening a popover with the checkbox (room for more preview options later)
-//   popoverAbove   – the same "Preview" button above the preview, next to the Cart / Delivery switch
-//   boxTop         – the checkbox in a grey box under the Totals heading
-//   boxTopTertiary – a tertiary button with an eye icon in that grey box
-// At the top, as the order discount also shows Savings, not just Subtotal and discounts.
+//   popoverAbove – a "Preview" button with a disclosure above the preview, next to the Cart / Delivery switch,
+//                  opening a popover with the checkbox (room for more preview options later)
+//   band         – the grey Preview band at the bottom of the card (the current design, as in production)
+//   popover      – the same "Preview" button on the right of every section's heading (not just Totals)
 export const PREVIEW_CONTROL_KEY = 'slide-cart-delivery:preview-control';
 // The variant a new tester of the prototype starts with – first in the list.
-export const PREVIEW_CONTROL_DEFAULT = 'band';
+export const PREVIEW_CONTROL_DEFAULT = 'popoverAbove';
 export const PREVIEW_CONTROL_VARIANTS = [
-  { label: 'Current design', value: 'band' },
-  { label: 'Icon button', value: 'icon' },
-  { label: 'Secondary icon button', value: 'iconSecondary' },
-  { label: 'Preview popover in every section', value: 'popover' },
   { label: 'Preview popover above the preview', value: 'popoverAbove' },
-  { label: 'Box at the top', value: 'boxTop' },
-  { label: 'Tertiary button in box at the top', value: 'boxTopTertiary' },
+  { label: 'Current design', value: 'band' },
+  { label: 'Preview popover in every section', value: 'popover' },
 ];
 
 // The Preview variant to show: a variant removed meanwhile (still saved in the browser) falls back to the default.

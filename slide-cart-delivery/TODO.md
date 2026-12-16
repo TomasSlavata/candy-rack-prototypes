@@ -137,15 +137,13 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
   heading; the block for the Estimated total row stays "Total"). Production and its URL (`tab=total`) say "Total" –
   tell the dev team.
 - [ ] **Where "Show order discount in preview" is** – prototype setting "Preview" in the admin navigation
-  (TEMPORARY, `PREVIEW_CONTROL_KEY`), on the Totals page. None of them is right yet – more variants to come:
-  - "Current design" (default, as in production) – the grey Preview band at the bottom of the card;
-  - "Icon button" – on the right of the Totals heading: ViewIcon with tooltip "Show order discount in preview",
-    once on HideIcon with "Hide order discount in preview" (tooltip `width="wide"`);
-  - "Secondary icon button" – the same as a secondary button (with a border);
-  - "Preview popover in every section" – a "Preview" button (eye icon, disclosure) on the right of every section's
-    heading (Delivery: next to Turn off), opening a popover with the checkbox "Show order discount" – the preview can
-    be set from any section; room for "Show free shipping" and more later;
-  - "Preview popover above the preview" – the same button above the preview, next to the Cart / Delivery switch;
+  (TEMPORARY, `PREVIEW_CONTROL_KEY`), on the Totals page:
+  - "Preview popover above the preview" (default, first) – a "Preview" button (eye icon, disclosure) above the
+    preview, next to the Cart / Delivery switch, opening a popover with the checkbox "Show order discount" – the
+    preview can be set from any section; room for "Show free shipping" and more later;
+  - "Current design" (as in production) – the grey Preview band at the bottom of the card;
+  - "Preview popover in every section" – the same button on the right of every section's heading (Delivery: next
+    to Turn off);
   - in both popover variants each section shows only the states its own settings affect, not visible at first
     and not just an interaction (hover, a focused input stay interactions with the preview); a section with
     nothing to show has no popover. Leaving a section resets the preview to its default state. Per section
@@ -181,13 +179,9 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
       Shipping value → no method chosen; Free shipping value → free shipping with a method chosen. Checkout
       buttons: the hover colors → that button as while hovered. Going to a field seen in what's already shown
       keeps it (no flicker);
-  - "Box at the top" – the checkbox in a grey box with rounded corners under the Totals heading, a divider above
-    Subtotal and discounts;
-  - "Tertiary button in box at the top" – a tertiary button with the eye icon and its label (Show / Hide order
-    discount in preview) in that grey box.
-  At the top, as the order discount also shows Savings, not just Subtotal and discounts. Tried and dropped: a band,
-  a grey box, a secondary or tertiary button inside Subtotal and discounts. Pick one, then remove the others and the
-  switch. Offers in the preview (decided): remove "Show line item offers in preview" and
+  Tried and dropped: an icon button (tertiary or secondary) on the right of the Totals heading; the checkbox or
+  a tertiary button in a grey box under the Totals heading; a band, a grey box, a secondary or tertiary button
+  inside Subtotal and discounts. Pick one, then remove the others and the switch. Offers in the preview (decided): remove "Show line item offers in preview" and
   "Show embedded block offers in preview". On another section, an offer placement (Line item, Free gifts, Cart
   block) shows in the preview only if it has an active offer (the green dot in the navigation), like the other
   sections show only when on; on its own section it always shows, and leaving it hides it again if none is active.
