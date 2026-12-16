@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { DISCOUNT_CODES, DiscountSection, formatMoney, sizeStyle } from '../shared/storefront/SlideCart.jsx';
 import alertIcon from '../shared/storefront/images/alert.svg';
 import chevronDownIcon from '../shared/storefront/images/chevron-down.svg';
-import chevronLeftIcon from '../shared/storefront/images/chevron-left.svg';
+import chevronLeftIcon from '../shared/storefront/images/chevron-left-medium.svg';
 import closeIcon from '../shared/storefront/images/close.svg';
 import discountIcon from '../shared/storefront/images/discount.svg';
 import infoIcon from '../shared/storefront/images/info.svg';

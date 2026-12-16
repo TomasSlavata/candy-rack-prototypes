@@ -72,6 +72,13 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **Card hover (Cards variant)** – 40% like a selected card (now) or a weaker 30%?
 - [ ] **Secondary button defaults** – Figma: border `#C8CACC`, hover `#888A8C`. Production admin: `#A9AAAB`,
   hover `#282A2C`. The prototype uses the production values – align.
+- [ ] **Info and Alert icons** – the Delivery step's info box ("Enter your postal code…") and error box ("Select
+  a shipping method") use Info and Alert, which aren't on the Icons page (4.0 Icons, 2043:9319) yet – add them
+  there (the prototype's `shared/storefront/images/info.svg`, `alert.svg`).
+- [ ] **Spinner** – decided: Figma's Spinner component (an arc with round ends, 600ms a turn – 4 × 150ms, linear)
+  and the label and the spinner cross-fade (150ms, with the background) in the Checkout and Apply buttons. The
+  prototype does both. Production differs (a 2px ring with the top quarter transparent, 1s a turn, swapped without
+  a fade) – tell the devs. In Figma, add the cross-fade to the buttons' Loading state.
 - [ ] **Variables for the new designs** – once the prototype is approved, add Figma variables for the values
   below (the prototype uses temporary ones).
 

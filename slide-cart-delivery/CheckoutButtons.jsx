@@ -29,7 +29,8 @@ export function CheckoutButtons({ settings, label, loading = false, onPrimary, o
 
   return (
     <div className="sf-CheckoutButtons" style={style}>
-      {/* Loading: a spinner in place of the label (kept, invisible, so the button keeps its size). */}
+      {/* Loading: a spinner in place of the label (kept, invisible, so the button keeps its size). Both stay in
+          the button and cross-fade (CheckoutButtons.css). */}
       <button
         type="button"
         className={`sf-PrimaryButton sf-CheckoutButtons__primary${loading ? ' sf-PrimaryButton--loading' : ''}`}
@@ -37,11 +38,9 @@ export function CheckoutButtons({ settings, label, loading = false, onPrimary, o
         onClick={loading ? undefined : onPrimary}
       >
         <span className="sf-PrimaryButton__label">{label}</span>
-        {loading && (
-          <span className="sf-PrimaryButton__spinner">
-            <span className="sf-Icon" style={{ '--sf-icon-source': `url("${spinnerIcon}")` }} aria-hidden="true" />
-          </span>
-        )}
+        <span className="sf-PrimaryButton__spinner">
+          <span className="sf-Icon" style={{ '--sf-icon-source': `url("${spinnerIcon}")` }} aria-hidden="true" />
+        </span>
       </button>
       {settings.secondaryShow && (
         <button

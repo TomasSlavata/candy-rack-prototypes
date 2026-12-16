@@ -1,14 +1,15 @@
 import { useRef, useState } from 'react';
 import plusIcon from './images/plus.svg';
 import chevronLeftIcon from './images/chevron-left.svg';
+import chevronRightIcon from './images/chevron-right.svg';
 import './SlideCartOffers.css';
 
 // Candy Rack offers in the slide cart, as the production admin preview shows them with the default settings
 // (candyrack repo, SlideCartSettings › CartPreview: LineItemOffers, EmbeddedBlockOffers). Adding does nothing.
 
 // A 20px icon in the color of its button (CSS mask) – as Icon in SlideCart.jsx.
-function Icon({ source, className = '' }) {
-  return <span className={`sf-Icon ${className}`} style={{ '--sf-icon-source': `url("${source}")` }} aria-hidden="true" />;
+function Icon({ source }) {
+  return <span className="sf-Icon" style={{ '--sf-icon-source': `url("${source}")` }} aria-hidden="true" />;
 }
 
 // Line item offer under a cart line (layout "Button", the default): image, name, price and an add button.
@@ -51,7 +52,7 @@ export function CartBlockOffers({ block, formatPrice }) {
             <Icon source={chevronLeftIcon} />
           </button>
           <button type="button" className="sf-CartBlock__arrow" aria-label="Next offer" disabled={index === last} onClick={() => go(index + 1)}>
-            <Icon source={chevronLeftIcon} className="sf-Icon--mirrored" />
+            <Icon source={chevronRightIcon} />
           </button>
         </div>
       </div>

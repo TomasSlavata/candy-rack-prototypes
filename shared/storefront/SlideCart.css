@@ -320,14 +320,6 @@
   cursor: default;
 }
 
-/* The minus is drawn in the button's color (the plus is an icon). */
-.sf-QuantityStepper__minus {
-  width: calc(var(--sf-icon-size) / 2);
-  height: 1.5px;
-  border-radius: var(--sf-space-px);
-  background: currentColor;
-}
-
 /* The quantity can be typed (I-beam cursor on hover). Its focus shows on the whole stepper. */
 .sf-QuantityStepper__value {
   padding: 0;
@@ -409,23 +401,6 @@
   color: var(--sf-color-icon);
 }
 
-/* Figma "Minus": a 10 × 1.5px bar in a 20px icon. */
-.sf-DiscountSection__minus {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--sf-icon-size);
-  height: var(--sf-icon-size);
-}
-
-.sf-DiscountSection__minus::before {
-  content: '';
-  width: calc(var(--sf-icon-size) / 2);
-  height: 1.5px;
-  border-radius: var(--sf-space-px);
-  background: var(--sf-color-icon);
-}
-
 .sf-DiscountSection__form {
   display: flex;
   align-items: flex-start;
@@ -457,16 +432,27 @@
   cursor: default;
 }
 
-.sf-DiscountSection__apply--loading .sf-DiscountSection__applyLabel {
-  visibility: hidden;
-}
-
 .sf-DiscountSection__spinner {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* The label and the spinner cross-fade, in step with the background (--sf-duration-state). */
+.sf-DiscountSection__applyLabel,
+.sf-DiscountSection__spinner {
+  transition: opacity var(--sf-duration-state) var(--sf-easing-state);
+}
+
+.sf-DiscountSection__spinner,
+.sf-DiscountSection__apply--loading .sf-DiscountSection__applyLabel {
+  opacity: 0;
+}
+
+.sf-DiscountSection__apply--loading .sf-DiscountSection__spinner {
+  opacity: 1;
 }
 
 .sf-DiscountSection__spinner .sf-Icon {

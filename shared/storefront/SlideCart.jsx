@@ -4,6 +4,7 @@ import checkIcon from './images/check.svg';
 import closeIcon from './images/close.svg';
 import deleteIcon from './images/delete.svg';
 import discountIcon from './images/discount.svg';
+import minusIcon from './images/minus.svg';
 import plusIcon from './images/plus.svg';
 import spinnerIcon from './images/spinner.svg';
 import { CartBlockOffers, LineItemOffer } from './SlideCartOffers.jsx';
@@ -395,7 +396,7 @@ export function DiscountSection({ codes = [], onChange, preview = false, forceEr
     <div className="sf-DiscountSection">
       <button type="button" className="sf-DiscountSection__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>Discount</span>
-        {open ? <span className="sf-DiscountSection__minus" aria-hidden="true" /> : <Icon source={plusIcon} />}
+        <Icon source={open ? minusIcon : plusIcon} />
       </button>
       {open && (
         <>
@@ -433,11 +434,10 @@ export function DiscountSection({ codes = [], onChange, preview = false, forceEr
               aria-busy={applying}
             >
               <span className="sf-DiscountSection__applyLabel">Apply</span>
-              {applying && (
-                <span className="sf-DiscountSection__spinner">
-                  <Icon source={spinnerIcon} />
-                </span>
-              )}
+              {/* Always there: the label and the spinner cross-fade (SlideCart.css). */}
+              <span className="sf-DiscountSection__spinner" aria-hidden="true">
+                <Icon source={spinnerIcon} />
+              </span>
             </button>
           </form>
           {codes.length > 0 && (
@@ -519,7 +519,7 @@ function QuantityStepper({ quantity, max = MAX_QUANTITY, label, focused = false,
         disabled={quantity <= 1}
         onClick={() => onChange(quantity - 1)}
       >
-        <span className="sf-QuantityStepper__minus" />
+        <Icon source={minusIcon} />
       </button>
       <input
         className="sf-QuantityStepper__value"

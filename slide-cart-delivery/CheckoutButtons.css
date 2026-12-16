@@ -76,10 +76,6 @@
   cursor: default;
 }
 
-.sf-PrimaryButton--loading .sf-PrimaryButton__label {
-  visibility: hidden;
-}
-
 .sf-PrimaryButton__spinner {
   position: absolute;
   inset: 0;
@@ -88,13 +84,30 @@
   justify-content: center;
 }
 
+/* The label and the spinner cross-fade, in step with the background (--sf-duration-state). */
+.sf-PrimaryButton__label,
+.sf-PrimaryButton__spinner {
+  transition: opacity var(--sf-duration-state) var(--sf-easing-state);
+}
+
+.sf-PrimaryButton__spinner,
+.sf-PrimaryButton--loading .sf-PrimaryButton__label {
+  opacity: 0;
+}
+
+.sf-PrimaryButton--loading .sf-PrimaryButton__spinner {
+  opacity: 1;
+}
+
 .sf-PrimaryButton__spinner .sf-Icon {
   animation: sf-spin var(--sf-duration-spin) linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sf-SlideCart .sf-CheckoutButtons__secondary,
-  .sf-SlideCart .sf-CheckoutButtons__link {
+  .sf-SlideCart .sf-CheckoutButtons__link,
+  .sf-PrimaryButton__label,
+  .sf-PrimaryButton__spinner {
     transition: none;
   }
 

@@ -119,10 +119,6 @@
   cursor: default;
 }
 
-.sf-Icon--mirrored {
-  transform: scaleX(-1);
-}
-
 /* The cards run to the cart's edges; the next one peeks in from the right. */
 .sf-CartBlock__track {
   display: flex;
