@@ -153,14 +153,14 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
       11416:32815); no Cart / Delivery switch; Checkmark color got a help text;
     - Totals (built): "Order discount" and, with Delivery on, "Free shipping" (opens the Delivery step and picks a
       method if none is – the Shipping row shows the code only with a method chosen);
-    - Discounts (built, page without its settings): "Error" (opens the field with its error) and "Order
+    - Discounts (built, page without its settings): "Discount code error" (opens the field with its error) and "Order
       discount" (the tag); not "Expanded";
     - Reward bar (built, page without its settings): "Progress" – In progress / Reward reached / All rewards
       reached. Production's preview total is fixed, so there only "in progress" shows – the prototype sets the
       total the bar shows (the cart's prices stay) and has two tiers (free shipping $50, discount $100), so
       "Reward reached" differs from "All rewards reached". With production's one default tier the two are the same –
       decide what the popover offers then;
-    - Terms and conditions (built, page without its settings): "Error" (unchecks the box; checking it clears the
+    - Terms and conditions (built, page without its settings): "Consent error" (unchecks the box; checking it clears the
       error, as in production; text "You must agree to the terms and conditions");
     - no popover: Checkout buttons, Layout, Empty cart, Top bar, Cart items, Announcement bar, Custom text,
       Custom blocks, and Line item, Free gifts and Cart block (see the offers rule below);

@@ -642,7 +642,7 @@ function SlideCartSettings() {
     <PreviewPopover>
       {page === 'discounts' ? (
         <BlockStack gap="200">
-          <Checkbox label="Error" checked={previewDiscountError} onChange={setPreviewDiscountError} />
+          <Checkbox label="Discount code error" checked={previewDiscountError} onChange={setPreviewDiscountError} />
           <Checkbox label="Order discount" checked={previewDiscount} onChange={setPreviewDiscount} />
         </BlockStack>
       ) : page === 'rewardsBar' ? (
@@ -654,7 +654,7 @@ function SlideCartSettings() {
         />
       ) : page === 'terms' ? (
         <Checkbox
-          label="Error"
+          label="Consent error"
           checked={previewTermsError}
           onChange={(checked) => {
             setPreviewTermsError(checked);
