@@ -15,6 +15,7 @@ import {
 } from '../settings.js';
 import { CheckoutButtons } from '../CheckoutButtons.jsx';
 import { cornerStyle, designStyle } from '../design.js';
+import { discountSectionProps } from '../discounts.js';
 import {
   ChosenShippingMethod,
   DeliveryStep,
@@ -203,7 +204,7 @@ function Storefront() {
   // Applied discount codes (DISCOUNT_CODES), the same on the cart step and the Delivery step; the Delivery step
   // gets the cart priced with them.
   const [discountCodes, setDiscountCodes] = useState([]);
-  const discounts = { codes: discountCodes, onChange: setDiscountCodes };
+  const discounts = { codes: discountCodes, onChange: setDiscountCodes, ...discountSectionProps(settings) };
   const pricing = priceCart(cart, discountCodes);
   const subtotal = pricing.total;
   const selected = METHODS.find((method) => method.id === selectedId);

@@ -99,6 +99,10 @@
   --sf-duration-close: 220ms;
   --sf-easing-close: ease-in;
   /* Component state changes (hover, active, disabled…) */
+  /* Opening and closing a part of the cart in place (the Discount section) – production's discount input; not in
+     Figma yet */
+  --sf-duration-expand: 200ms;
+  --sf-easing-expand: ease-in-out;
   --sf-duration-state: 150ms;
   --sf-easing-state: ease;
   --sf-duration-spin: 600ms; /* one turn of a spinner (Figma "Spinner": 4 quarter turns, 150ms each, linear) */

@@ -61,6 +61,16 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **United States** – ZIP code and state (no sample data, no state field in the prototype).
 - [ ] **Cart button label default** – while not changed it follows Delivery ("Checkout" / "Continue to
   delivery"). Should a saved "Checkout" of existing merchants count as not changed?
+- [ ] **Postal code suggestions texts only in translations** – "Searching…" and "No matching postal codes" aren't
+  in the slide cart settings (decided). Proposal: add them to the slide cart's wording metaobject (Translate & Adapt)
+  with defaults translated via Localazy, so a store in another language doesn't show English. Note: the store's
+  primary language can't be edited in Translate & Adapt – there the default is what customers see.
+- [ ] **Delivery title size** – the Delivery step's title ("Delivery") takes Top bar › Font size, so the cart and
+  the Delivery step look the same (the prototype has no Top bar settings: both use 20px, production's default).
+- [ ] **Free gift price (production bug)** – on a free gift line the price before is in the text color at 70%
+  opacity and the price ($0.00) is medium weight; both prices should have the same font weight. Fix later.
+- [ ] **Free gift line layout** – not ideal yet (price in a column to the right of the name, at its top; the
+  prototype copies production). Rework later.
 - [ ] **Accessibility of errors** – link each error to its field (`aria-describedby`, `aria-invalid`) and
   announce it to screen readers.
 
@@ -129,6 +139,18 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 
 ## Admin
 
+- [ ] **Navigation order (changed from Figma "SC navigation")** – General (Design, Layout), Offers, Essentials,
+  Features; Empty cart moved from General to the end of Essentials. Update Figma.
+- [ ] **Delivery › Other methods label (new, not in Figma)** – Shipping option › "Other methods label", default
+  "Select different shipping method" (Grouped variant: under the chosen method), with its own Font size (default
+  14px), last in the section. Shipping
+  option starts with Background color (as production's offer cards: the background before the font sizes).
+  Postal code › Error message and Banners › Info text got shorter / more accurate help texts. Update Figma
+  "37.1 Admin • Shipping Method".
+- [ ] **Delivery › Country and postal code (changed from Figma)** – Country and Postal code are one section: Country
+  label, Postal code label, Error message and one Font size for both labels and the error (as production's Terms
+  and conditions: Text and Error message share one Font size). The field's typed text stays a fixed size (as the
+  discount code field). Update Figma "37.1 Admin • Shipping Method".
 - [ ] **Delivery › Banners (changed from Figma "Banner")** – the section holds both boxes above the methods: Info text
   (was Text), Error text (was Shipping method › Error message) and one Font size for both boxes (the error box had a
   fixed 14px). Shipping method keeps Title and Font size; Postal code › Error message stays with its field. Update
@@ -136,68 +158,66 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 - [ ] **Totals (renamed from "Total")** – the slide cart section is "Totals" in the prototype (navigation and card
   heading; the block for the Estimated total row stays "Total"). Production and its URL (`tab=total`) say "Total" –
   tell the dev team.
-- [ ] **Where "Show order discount in preview" is** – prototype setting "Preview" in the admin navigation
-  (TEMPORARY, `PREVIEW_CONTROL_KEY`), on the Totals page:
-  - "Preview popover above the preview" (default, first) – a "Preview" button (eye icon, disclosure) above the
-    preview, next to the Cart / Delivery switch, opening a popover with the checkbox "Show order discount" – the
-    preview can be set from any section; room for "Show free shipping" and more later;
-  - "Current design" (as in production) – the grey Preview band at the bottom of the card;
-  - "Preview popover in every section" – the same button on the right of every section's heading (Delivery: next
-    to Turn off);
-  - in both popover variants each section shows only the states its own settings affect, not visible at first
-    and not just an interaction (hover, a focused input stay interactions with the preview); a section with
-    nothing to show has no popover. Leaving a section resets the preview to its default state. Per section
-    (decided; built where the prototype has the page):
-    - Delivery (built): "Delivery" – No shipping method selected / Shipping method selected (a pickup point, so
-      the Change link shows too) / Postal code error / Shipping method error (one at a time; clicking in the
-      preview changes it too). No "Free shipping": no Delivery setting affects it (Free shipping value is in
-      Totals);
-    - Design (built): "Stock error" (Figma 10745:37042, Shopify's message as in production) and "Terms and
-      conditions checkbox" (the checkbox above the buttons even without T&C on, checked at first so the
-      Checkmark color shows, can be unchecked; Figma CR – Slide Cart – Terms and Conditions 22:242, Checkbox
-      11416:32815); no Cart / Delivery switch; Checkmark color got a help text;
-    - Totals (built): "Order discount" and, with Delivery on, "Free shipping" (opens the Delivery step and picks a
-      method if none is – the Shipping row shows the code only with a method chosen);
-    - Discounts (built, page without its settings): "Discount code error" (opens the field with its error) and "Order
-      discount" (the tag); not "Expanded";
-    - Reward bar (built, page without its settings): "Progress" – In progress / Reward reached / All rewards
-      reached. Production's preview total is fixed, so there only "in progress" shows – the prototype sets the
-      total the bar shows (the cart's prices stay) and has two tiers (free shipping $50, discount $100), so
-      "Reward reached" differs from "All rewards reached". With production's one default tier the two are the same –
-      decide what the popover offers then;
-    - Terms and conditions (built, page without its settings): "Consent error" (unchecks the box; checking it clears the
-      error, as in production; text "You must agree to the terms and conditions");
-    - no popover: Checkout buttons, Layout, Empty cart, Top bar, Cart items, Announcement bar, Custom text,
-      Custom blocks, and Line item, Free gifts and Cart block (see the offers rule below);
-    - editing a setting shows it (all preview variants): while a field is focused (or its color picker is open)
-      the preview switches to the state where the setting is seen, whatever the popover or a click in the preview
-      set, and goes back when editing ends – only what editing changed. Delivery: Error message → postal code
-      error; Info text → no postal code (info box); Error text → shipping method error; Banners font size → the
-      info box unless an error box shows; Shipping option → the methods; Change link → the pickup method chosen.
-      Design: Error message color → stock error; Checkmark color → the T&C checkbox checked; Accent color → the
-      same and the quantity stepper as while typing in it. Totals: Subtotal and discounts → order discount;
-      Shipping value → no method chosen; Free shipping value → free shipping with a method chosen. Checkout
-      buttons: the hover colors → that button as while hovered. Going to a field seen in what's already shown
-      keeps it (no flicker);
-  Tried and dropped: an icon button (tertiary or secondary) on the right of the Totals heading; the checkbox or
-  a tertiary button in a grey box under the Totals heading; a band, a grey box, a secondary or tertiary button
-  inside Subtotal and discounts. Pick one, then remove the others and the switch. Offers in the preview (decided): remove "Show line item offers in preview" and
+- [ ] **Preview states shown while editing (no Preview popover)** – decided: no Preview button, popover or band
+  in any section; the prototype setting "Preview" and its variants are removed. The preview shows a state only
+  while a setting seen in it is edited (a field focused or its color picker open) and goes back when editing ends –
+  only what editing changed, so a state clicked in the preview stays. Going to another field always shows that
+  field's state – the previous one goes in the same render, so nothing flickers; a field with no state of its own
+  (e.g. a default color after a hover color) shows the preview as at first. Show border: turning it on shows where
+  the border is seen, turning it off puts the preview back. The Cart / Delivery step a field picks stays (Totals,
+  Checkout buttons). Leaving a section resets the preview to its default state. Per section:
+  - Delivery: Error message and Country and postal code › Font size → postal code error; Info text → no postal code (info box); Error text → shipping
+    method error; Banners font size → the info box unless an error box shows; Shipping option → the methods
+    (Description and price font size: each method with a sample description, the preview's methods have none;
+    Other methods label and its Font size: a method chosen);
+    Change link → the pickup method chosen. Other states by clicking in the preview, as before.
+  - Design: Error message color → stock error (Figma 10745:37042, Shopify's message as in production); Checkmark
+    color → the Terms and conditions checkbox checked (even without T&C on); Accent color → the same and the
+    quantity stepper as while typing in it.
+  - Totals: Subtotal and discounts → order discount; Shipping value → no method chosen; Free shipping value → free
+    shipping with a method chosen. **Production's "Show order discount in preview" checkbox is dropped** – tell
+    the dev team.
+  - Checkout buttons: the hover colors → that button as while hovered.
+  - Discounts (all of production's settings, DiscountsCard): the title shows anyway; Input placeholder, Button
+    (label, font size, default colors, border) → the field open; the hover colors → open, Apply as while hovered;
+    Error message and its font size → open with the error; Tag › Font size → open with the ORDER10 tag. The section
+    opens and closes with production's animation (height, 200ms ease-in-out, `--sf-duration-expand` – not in
+    Figma yet), also when editing opens it. Collapsible discount field off: no title, the field always shows.
+    Apply's default colors: the prototype's dark 282A2C (production's default is 2B2A2C).
+  - Terms and conditions (only these settings): Required consent; its Error message (only when required, as in
+    production) → the box unchecked with the error. As production's preview: the primary button with the box
+    unchecked shows the error, checking the box clears it. Required consent off: only the text, no checkbox (as
+    production). Assumed, to confirm: with Delivery on the box is on the cart step, so "Continue to delivery"
+    checks it (production has only Checkout).
+  - Rewards bar – the reward bar tiers prototype's card (RewardBarCard), with its tiers' Text before reward and
+    Text after reward editable here. As production: the field holds the reward type's default (bold included) until
+    it's changed; emptied, the default is the placeholder and the bar shows it. The editor keeps bold only (Bold
+    button or ⌘B, Insert variable adds {{amount}}); italic, underline, strikethrough and link do nothing. Text before
+    reward → the bar between the previous tier and this one (the cart's total if it's there); Text after reward →
+    the bar at this tier's amount (the last tier's: all rewards reached; the others' held, as it otherwise shows
+    only for a moment after unlocking). The prototype sets the total the bar shows (the cart's prices stay).
+    Production's preview total is fixed, so there only "in progress" shows.
+  - Cost: states can't be browsed without editing a field (e.g. to check the error box with the current texts,
+    focus its field). Tried and dropped earlier: a Preview popover above the preview or in every section's
+    heading, the grey Preview band (production), an icon or tertiary button on the Totals heading, a grey box.
+
+  Offers in the preview (decided): remove "Show line item offers in preview" and
   "Show embedded block offers in preview". On another section, an offer placement (Line item, Free gifts, Cart
   block) shows in the preview only if it has an active offer (the green dot in the navigation), like the other
   sections show only when on; on its own section it always shows, and leaving it hides it again if none is active.
   Built: the preview cart, offers and images are production's (PreviewCard): Day Cream, the free gift "Hand Cream •
   samples" (badge Free, $4.99 → $0.00), the line item offer "Gift Packaging" and the cart block offers Lip Balm and
-  Night Cream (carousel). The offer pages (and Discounts, Rewards bar, Terms and conditions) have only a header as
-  in production (offers: active count, Create offer / Manage offers, the "no active offers" banner) – their
-  settings aren't in the prototype. TEMPORARY: "Active offer (prototype only)" on an offer page stands in for
-  an active offer and applies at once; Turn on / Turn off of the features is confirmed in the save bar (Save /
+  Night Cream (carousel). The offer pages have only a header as in production (offers: active count, Create offer
+  / Manage offers, the "no active offers" banner) – their settings aren't in the prototype; Terms and conditions
+  has only the settings above (no Text and Font size yet). TEMPORARY: "Active offer (prototype only)" on an offer page stands in
+  for an active offer and applies at once; Turn on / Turn off of the features is confirmed in the save bar (Save /
   Discard), like the settings. Both kept in the browser (`slide-cart-delivery:sections`). Assumed, to confirm:
   Rewards bar and Terms and conditions follow the same rule as offers – shown when on, and always on their own
-  section (so the popover has something to show).
+  section.
   Not in Figma yet: the offer badge's red (`--sf-color-badge-offer`, production's default #D2280A).
 - [x] **Discounts in the admin previews** – as in production (candyrack repo, SlideCartSettings › DiscountInput and
-  FooterSubtotalSection): Apply always shows the error, no code is checked; "Show order discount in preview" adds
-  the fixed ORDER10 (−1.50, not a percentage) as a tag and a row under Subtotal; the tag's remove does nothing.
+  FooterSubtotalSection): Apply always shows the error, no code is checked; editing a setting seen with an order
+  discount (Totals' Subtotal and discounts, Discounts' Tag) adds the fixed ORDER10 (−1.50, not a percentage) as a tag and a row under Subtotal; the tag's remove does nothing.
   The storefront keeps the working sample codes P10, O10 and FREE.
 - [ ] **Discounts in the Delivery step** – tested in Shopify checkout (P10 + O10 + FREE). Done: the free shipping
   code shows under Shipping once a method is chosen; a method card shows the struck price above "FREE",

@@ -19,16 +19,19 @@ export const SHIPPING_FIELDS = [
 // Each field: a text (with its max length), a font size or a color; helpText where the design has one.
 const SECTIONS = [
   { title: 'Top bar', fields: [{ key: 'topBarTitle', label: 'Title' }] },
-  { title: 'Country', fields: [{ key: 'countryLabel', label: 'Label' }] },
+  // Changed from Figma: Country and Postal code in one section – their labels sit side by side, so one font size
+  // for both labels and the error (as production's Terms and conditions: Text and Error message).
   {
-    title: 'Postal code',
+    title: 'Country and postal code',
     fields: [
-      { key: 'postalCodeLabel', label: 'Label' },
+      { key: 'countryLabel', label: 'Country label' },
+      { key: 'postalCodeLabel', label: 'Postal code label' },
       {
         key: 'postalCodeError',
         label: 'Error message',
-        helpText: 'Appears after pressing the checkout button if the postal code is empty.',
+        helpText: "Appears if the postal code is incomplete or doesn't exist.",
       },
+      { key: 'fieldFontSize', label: 'Font size', type: 'fontSize' },
     ],
   },
   {
@@ -43,7 +46,7 @@ const SECTIONS = [
   {
     title: 'Banners',
     fields: [
-      { key: 'bannerText', label: 'Info text', multiline: true, helpText: 'Shown until customers enter a postal code.' },
+      { key: 'bannerText', label: 'Info text', multiline: true, helpText: 'Shown until customers enter a valid postal code.' },
       {
         key: 'shippingMethodError',
         label: 'Error text',
@@ -53,12 +56,20 @@ const SECTIONS = [
       { key: 'bannerFontSize', label: 'Font size', type: 'fontSize' },
     ],
   },
+  // The card's background first, then its texts (as production's offer cards: Background color before the font
+  // sizes); the label under a chosen method last, it's seen only then.
   {
     title: 'Shipping option',
     fields: [
       { key: 'optionBackground', label: 'Background color', type: 'color' },
       { key: 'methodNameFontSize', label: 'Method name font size', type: 'fontSize' },
       { key: 'descriptionFontSize', label: 'Description and price font size', type: 'fontSize' },
+      {
+        key: 'selectDifferentLabel',
+        label: 'Other methods label',
+        helpText: 'Shown under the chosen shipping method. Opens all methods again.',
+      },
+      { key: 'selectDifferentFontSize', label: 'Font size', type: 'fontSize' },
     ],
   },
   {
@@ -101,7 +112,7 @@ export function Field({ field, value, onChange, onFocus, onBlur }) {
 // Delivery section of the slide cart settings: on/off and the texts and look of the Delivery step.
 //   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
 //   field is seen in
-export function DeliveryCard({ settings, onChange, previewAction, onFieldEditing = () => {} }) {
+export function DeliveryCard({ settings, onChange, onFieldEditing = () => {} }) {
   // A dismissed banner stays dismissed for this viewer (not a setting – it isn't saved with the page).
   const [bannerDismissed, setBannerDismissed] = usePersistentState('slide-cart-delivery:banner-dismissed', false);
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
@@ -166,11 +177,7 @@ export function DeliveryCard({ settings, onChange, previewAction, onFieldEditing
                       </Text>
                       {settings.enabled ? <Badge tone="success">On</Badge> : <Badge>Off</Badge>}
                     </InlineStack>
-                    {/* TEMPORARY: the Preview popover (variant "Preview popover in every section"). */}
-                    <InlineStack gap="200">
-                      {previewAction}
-                      <Button onClick={toggle}>{settings.enabled ? 'Turn off' : 'Turn on'}</Button>
-                    </InlineStack>
+                    <Button onClick={toggle}>{settings.enabled ? 'Turn off' : 'Turn on'}</Button>
                   </InlineStack>
                   {!bannerDismissed && (
                     <Banner tone="info" onDismiss={() => setBannerDismissed(true)}>

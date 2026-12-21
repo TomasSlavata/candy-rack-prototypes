@@ -1,4 +1,4 @@
-import { BlockStack, Box, Card, Checkbox, Divider, InlineStack, Link, Text, TextField } from '@shopify/polaris';
+import { BlockStack, Box, Card, Checkbox, Divider, Link, Text, TextField } from '@shopify/polaris';
 import { ColorField } from '../../shared/custom/ColorField.jsx';
 import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { CART_WIDTH, CORNER_RADIUS } from '../settings.js';
@@ -7,7 +7,7 @@ import { CART_WIDTH, CORNER_RADIUS } from '../settings.js';
 // the look of the whole slide cart – also the Delivery step. Custom CSS is only a field here (not applied).
 //   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
 //   field is seen in (e.g. Error message color – the stock error)
-export function DesignCard({ settings, onChange, previewAction, onFieldEditing = () => {} }) {
+export function DesignCard({ settings, onChange, onFieldEditing = () => {} }) {
   const editing = (key) => ({ onFocus: () => onFieldEditing(key, true), onBlur: () => onFieldEditing(key, false) });
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
 
@@ -16,13 +16,9 @@ export function DesignCard({ settings, onChange, previewAction, onFieldEditing =
     <Card padding="0">
       <Box padding="400">
         <BlockStack gap="400">
-          {/* TEMPORARY: the Preview popover (variant "Preview popover in every section"). */}
-          <InlineStack align="space-between" blockAlign="center">
-            <Text as="h2" variant="headingSm">
-              Design
-            </Text>
-            {previewAction}
-          </InlineStack>
+          <Text as="h2" variant="headingSm">
+            Design
+          </Text>
           <FontSizeField label="Desktop cart width" value={settings.cartWidth} {...CART_WIDTH} onChange={set('cartWidth')} />
           <ColorField label="Background color" value={settings.backgroundColor} onChange={set('backgroundColor')} />
           <ColorField label="Text color" value={settings.textColor} onChange={set('textColor')} />

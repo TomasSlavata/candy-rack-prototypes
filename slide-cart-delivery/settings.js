@@ -2,17 +2,23 @@
 // the customer picks a shipping method in the cart before checkout.
 // Default settings shared by the admin part (edits them) and the storefront part (reads them).
 
+import { DEFAULT_SETTINGS as REWARDS_BAR_DEFAULTS } from '../reward-bar-tiers/settings.js';
+
+// The rewards bar's settings without its on/off (that's with the other sections, SECTIONS_KEY in the admin).
+const { enabled: _rewardsBarEnabled, ...REWARDS_BAR_SETTINGS } = REWARDS_BAR_DEFAULTS;
+
 export const CURRENCY = 'USD';
 
 export const DEFAULT_SETTINGS = {
   enabled: true,
   // Top bar
   topBarTitle: 'Delivery',
-  // Country
+  // Country and postal code – one font size for both labels and the error (as Terms and conditions: Text and
+  // Error message).
   countryLabel: 'Country',
-  // Postal code
   postalCodeLabel: 'Postal code',
   postalCodeError: 'Enter a valid postal code',
+  fieldFontSize: 14,
   // Shipping method
   shippingMethodTitle: 'Shipping method',
   shippingMethodTitleSize: 16,
@@ -21,6 +27,9 @@ export const DEFAULT_SETTINGS = {
   bannerText: 'Enter your postal code to see available shipping methods and pickup points.',
   bannerFontSize: 14,
   // Shipping option
+  // Grouped variant: under the chosen method, opens all methods again.
+  selectDifferentLabel: 'Select different shipping method',
+  selectDifferentFontSize: 14,
   optionBackground: 'FFFFFF', // the shipping method cards
   methodNameFontSize: 14,
   descriptionFontSize: 14,
@@ -101,6 +110,44 @@ export const DEFAULT_SETTINGS = {
   secondaryBorderWidth: 1,
   secondaryBorderColor: 'A9AAAB',
   secondaryBorderHover: '282A2C',
+
+  // Discounts (slide cart section "Discounts", as in production, slide-cart-settings?tab=discountCodes) – on/off
+  // is with the other sections (SECTIONS_KEY in the admin). Button colors: the prototype's dark (production's
+  // default is 2B2A2C).
+  discountCollapsible: true, // off: no title, the field always shows
+  discountTitle: 'Discount',
+  discountTitleFontSize: 14,
+  // Text input
+  discountPlaceholder: 'Discount code',
+  discountErrorMessage: "Discount code can't be applied",
+  discountErrorFontSize: 14,
+  // Button
+  discountButtonLabel: 'Apply',
+  discountButtonFontSize: 14,
+  discountButtonBg: '282A2C',
+  discountButtonBgHover: '4A4E52',
+  discountButtonText: 'FFFFFF',
+  discountButtonTextHover: 'FFFFFF',
+  discountButtonBorder: false,
+  discountButtonBorderWidth: 1,
+  discountButtonBorderColor: '282A2C',
+  discountButtonBorderHover: '282A2C',
+  // Tag
+  discountTagFontSize: 14,
+
+  // Terms and conditions – only the settings whose state the preview shows (as in production).
+  termsRequiredConsent: true,
+  termsErrorMessage: 'You must agree to the terms and conditions',
+  // Rewards bar (the reward bar tiers prototype's settings and section, RewardBarCard) – its on/off is with the
+  // other sections without settings (SECTIONS_KEY in the admin). Two tiers, so "reward reached" differs from "all
+  // rewards reached" in the preview.
+  rewardsBar: {
+    ...REWARDS_BAR_SETTINGS,
+    tiers: [
+      { id: 'tier-1', rewardType: 'freeShipping', minimumAmount: '50.00' },
+      { id: 'tier-2', rewardType: 'orderDiscount', minimumAmount: '100.00' },
+    ],
+  },
 };
 
 // Max lengths of the texts (Figma character counters).
@@ -112,6 +159,7 @@ export const MAX_LENGTH = {
   shippingMethodTitle: 30,
   shippingMethodError: 200,
   bannerText: 200,
+  selectDifferentLabel: 40,
   changeLinkLabel: 30,
   shippingTitle: 30,
   shippingValue: 30,
@@ -122,26 +170,12 @@ export const MAX_LENGTH = {
   subtotalTitle: 30,
   savingsTitle: 30,
   secondaryLabel: 30,
+  discountTitle: 30,
+  discountPlaceholder: 30,
+  discountErrorMessage: 80,
+  discountButtonLabel: 16,
+  termsErrorMessage: 80,
 };
-
-// TEMPORARY – not part of the design: where Totals has "Show order discount in preview", picked in the admin
-// navigation, until the team picks one:
-//   popoverAbove – a "Preview" button with a disclosure above the preview, next to the Cart / Delivery switch,
-//                  opening a popover with the checkbox (room for more preview options later)
-//   band         – the grey Preview band at the bottom of the card (the current design, as in production)
-//   popover      – the same "Preview" button on the right of every section's heading (not just Totals)
-export const PREVIEW_CONTROL_KEY = 'slide-cart-delivery:preview-control';
-// The variant a new tester of the prototype starts with – first in the list.
-export const PREVIEW_CONTROL_DEFAULT = 'popoverAbove';
-export const PREVIEW_CONTROL_VARIANTS = [
-  { label: 'Preview popover above the preview', value: 'popoverAbove' },
-  { label: 'Current design', value: 'band' },
-  { label: 'Preview popover in every section', value: 'popover' },
-];
-
-// The Preview variant to show: a variant removed meanwhile (still saved in the browser) falls back to the default.
-export const previewControlOf = (stored) =>
-  PREVIEW_CONTROL_VARIANTS.some((variant) => variant.value === stored) ? stored : PREVIEW_CONTROL_DEFAULT;
 
 // As in production: a text setting left empty shows its default as the field's placeholder, and the default
 // is what the slide cart shows – so no label, title or button is ever empty. For the storefront and previews.
@@ -180,6 +214,9 @@ export const BORDER_WIDTH = { min: 1, max: 4, step: 1 };
 
 // Font size sliders – the range isn't in the design, same as the rewards bar.
 export const FONT_SIZE = { min: 10, max: 24, step: 1 };
+// Discounts and Terms and conditions font sizes (production FIELD_CONFIGS); Discounts › Button: 12–34.
+export const SMALL_FONT_SIZE = { min: 10, max: 20, step: 1 };
+export const DISCOUNT_BUTTON_FONT_SIZE = { min: 12, max: 34, step: 1 };
 
 // Button labels can show the estimated total: "Pay {{total}}" → "Pay $102.99" (on the cart step without
 // shipping, on the Delivery step with it). One variable for both – a proposal for the product and dev team.

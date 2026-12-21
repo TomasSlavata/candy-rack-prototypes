@@ -184,7 +184,8 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange, onFocus, 
 //   onSecondary  – the secondary checkout button, if the settings show it (CheckoutButtons)
 //   pricing      – the cart priced with its codes (priceCart in SlideCart.jsx): subtotal, order discounts,
 //                  savings and the total the shipping adds to
-//   discounts    – { codes, onChange } – the Discount section works (applied codes shared with the cart step)
+//   discounts    – { codes, onChange, preview, …DiscountSection's props } – the Discount section works (applied
+//                  codes shared with the cart step; the rest: the Discounts settings, discounts.js)
 //   subtotalMode – TEMPORARY, how the summary shows order discounts, until the team picks one:
 //                  'rows' (A) – Subtotal after product discounts (as on the cart step) with a row for each order
 //                  code under it (Figma 2.3 Footer); 'included' (C) – Subtotal after all discounts, no code rows
@@ -298,10 +299,12 @@ export function DeliveryStep({
     .join(' ');
 
   const fontStyle = {
+    '--delivery-field-size': `${settings.fieldFontSize}px`,
     '--delivery-title-size': `${settings.shippingMethodTitleSize}px`,
     '--delivery-banner-size': `${settings.bannerFontSize}px`,
     '--delivery-name-size': `${settings.methodNameFontSize}px`,
     '--delivery-description-size': `${settings.descriptionFontSize}px`,
+    '--delivery-select-different-size': `${settings.selectDifferentFontSize}px`,
     '--delivery-link-size': `${settings.changeLinkFontSize}px`,
     '--delivery-link-color': `#${settings.changeLinkColor}`,
   };
@@ -312,6 +315,7 @@ export function DeliveryStep({
         <button type="button" className="sf-SlideCart__iconButton" aria-label="Back to cart" onClick={onBack}>
           <Icon source={chevronLeftIcon} />
         </button>
+        {/* The cart step's title look – in production its size is Top bar › Font size, for both steps. */}
         <h2 className="sf-SlideCart__title">{settings.topBarTitle}</h2>
         <button type="button" className="sf-SlideCart__iconButton" aria-label="Close cart" onClick={onClose}>
           <Icon source={closeIcon} />
@@ -388,7 +392,7 @@ export function DeliveryStep({
       <footer className="sf-SlideCart__footer">
         {/* The cart's Discount section – the same applied codes as on the cart step. */}
         {discounts ? (
-          <DiscountSection codes={discounts.codes} onChange={discounts.onChange} preview={discounts.preview} />
+          <DiscountSection {...discounts} />
         ) : (
           <div className="sf-SlideCart__discount">
             <span>Discount</span>
@@ -547,7 +551,7 @@ function Methods({ settings, methods, selectedId, pickupPoint, variant, pointLay
         <div>
           <div className="sf-OptionCard sf-OptionCard--selected sf-OptionCard--raised">{row(selected, () => select(null))}</div>
           <button type="button" className="sf-SelectDifferent" onClick={() => select(null)}>
-            <span>Select different shipping method</span>
+            <span>{settings.selectDifferentLabel}</span>
             <Icon source={chevronDownIcon} />
           </button>
         </div>

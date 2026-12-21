@@ -87,15 +87,18 @@ function Icon({ source }) {
 //   discounts    – { codes, onChange, preview } makes it work (DiscountSection): codes applied (DISCOUNT_CODES), the
 //                  prices follow (priceCart) – product discounts on the products, order discounts above the total;
 //                  `preview` – the admin preview (no code can be applied, PREVIEW_DISCOUNT_CODE only);
-//                  `error` – the admin preview's Preview popover: the section open with the error
+//                  `error`, `open`, `hover` – the admin preview while a Discounts setting is edited: the section
+//                  open with the error / open / open with Apply as while hovered; the rest: DiscountSection's props
+//                  (title, collapsible, placeholder, buttonLabel, errorMessage, style – the Discounts settings)
 //   totals       – the Total section of the slide cart, all optional:
 //                  { showTotal, totalSize, showSubtotal, subtotalLabel, subtotalSize, showSavings, savingsLabel,
 //                    savingsSize }. With an order discount the subtotal and the codes show above the total, with any
 //                  discount the savings under them – each if shown. Sizes in px (default: the design's sizes).
 //   note         – a line under the total, e.g. "Shipping is calculated in the next step"
-//   terms        – { checked, onChange, error }: the Terms and conditions checkbox above the buttons (Figma CR –
-//                  Slide Cart – Terms and Conditions 22:242); without onChange it can't be changed (admin preview);
-//                  `error` – the required consent error under it
+//   terms        – { checked, onChange, error, errorMessage, required }: the Terms and conditions checkbox above the
+//                  buttons (Figma CR – Slide Cart – Terms and Conditions 22:242); without onChange it can't be changed
+//                  (admin preview); `error` – the required consent error under it, `errorMessage` its text;
+//                  `required` false – only the text, no checkbox (as production without Required consent)
 //   checkoutLabel, onCheckout – the footer button (default "Checkout", does nothing)
 //   actions      – the footer's buttons instead of that one (e.g. a feature's own checkout buttons)
 //   focusStepper – the first product's quantity stepper looks as while typing in it (admin preview: the accent)
@@ -220,12 +223,7 @@ export function SlideCart({
 
       <footer className="sf-SlideCart__footer">
         {discounts ? (
-          <DiscountSection
-            codes={discounts.codes}
-            onChange={discounts.onChange}
-            preview={discounts.preview}
-            forceError={discounts.error}
-          />
+          <DiscountSection {...discounts} forceError={discounts.error} forceOpen={discounts.open} />
         ) : (
           showDiscount && (
             <div className="sf-SlideCart__discount">
@@ -269,7 +267,15 @@ export function SlideCart({
           </div>
         )}
         {note && <p className="sf-SlideCart__note">{note}</p>}
-        {terms && <TermsCheckbox checked={terms.checked} onChange={terms.onChange} error={terms.error} />}
+        {terms && (
+          <TermsCheckbox
+            checked={terms.checked}
+            onChange={terms.onChange}
+            error={terms.error}
+            errorMessage={terms.errorMessage}
+            required={terms.required}
+          />
+        )}
         {actions ?? (
           <button type="button" className="sf-PrimaryButton sf-SlideCart__checkout" onClick={onCheckout}>
             {checkoutLabel}
@@ -300,7 +306,14 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, focusSteppe
               </p>
             )}
           </div>
-          {item.gift ? null : removing ? (
+          {item.gift ? (
+            // A free gift (as production): no quantity – its price before struck through and 0 to the right of
+            // the name, at its top.
+            <p className="sf-ProductCard__price sf-ProductCard__giftPrice">
+              {item.originalPrice > 0 && <s className="sf-ProductCard__compareAt">{formatPrice(item.originalPrice)}</s>}
+              <span>{formatPrice(0)}</span>
+            </p>
+          ) : removing ? (
             // Icon button "Loading" state – stays at full opacity while the rest of the card fades.
             <span className="sf-SlideCart__iconButton sf-SlideCart__iconButton--loading" role="status" aria-label="Removing">
               <Icon source={spinnerIcon} />
@@ -311,13 +324,7 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, focusSteppe
             </button>
           )}
         </div>
-        {item.gift ? (
-          // A free gift (production preview): its price before struck through and 0, at the bottom right.
-          <p className="sf-ProductCard__price sf-ProductCard__giftPrice">
-            {item.originalPrice > 0 && <s className="sf-ProductCard__compareAt">{formatPrice(item.originalPrice)}</s>}
-            <span>{formatPrice(0)}</span>
-          </p>
-        ) : (
+        {item.gift ? null : (
         <div className="sf-ProductCard__quantity">
           <div className="sf-ProductCard__bottom">
             <QuantityStepper
@@ -350,28 +357,42 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, focusSteppe
 }
 
 // Discount section of the cart footer (Figma "2.8 Storefront – Discounts"): an accordion – collapsed by default –
-// with a discount code field, Apply and a tag for each applied code (× removes it). Apply waits APPLY_DELAY with a
-// spinner; an unknown or already applied code shows an error under the field until it's edited.
+// with a discount code field, Apply and a tag for each applied code (× removes it). It opens and closes with an
+// animation (as production: the height, --sf-duration-expand). Apply waits APPLY_DELAY with a spinner; an unknown
+// or already applied code shows an error under the field until it's edited.
 //   codes    – the applied codes (DISCOUNT_CODES)
 //   onChange – the new list of codes
-// The Discount section: the accordion, the code field with Apply and the applied codes as tags.
 //   preview – the admin preview, as in production: Apply shows the error right away (no code is checked or
 //             applied) and a tag's remove button does nothing
-//   forceError – the admin preview's Preview popover: opens the section with the error (as after Apply); turned off,
-//             the error goes
-export function DiscountSection({ codes = [], onChange, preview = false, forceError }) {
-  const [open, setOpen] = useState(Boolean(forceError));
+//   forceError, forceOpen, hover – the admin preview while a Discounts setting is edited: the section open with the
+//             error (as after Apply) / open / open with Apply as while hovered; when they go, it's as before
+//   collapsible – off: no title, the field always shows (Discounts › Collapsible discount field)
+//   title, placeholder, buttonLabel, errorMessage – the texts; style – the sizes and Apply's colors as --discount-…
+//             variables (slide-cart-delivery/discounts.js; without them, the design's look)
+export function DiscountSection({
+  codes = [],
+  onChange,
+  preview = false,
+  forceError = false,
+  forceOpen = false,
+  hover = false,
+  collapsible = true,
+  title = 'Discount',
+  placeholder = 'Discount code',
+  buttonLabel = 'Apply',
+  errorMessage = 'Enter a valid discount code',
+  style,
+}) {
+  const [userOpen, setOpen] = useState(false);
   const [value, setValue] = useState('');
   const [applying, setApplying] = useState(false);
-  const [error, setError] = useState(Boolean(forceError));
-  useEffect(() => {
-    if (forceError === undefined) return;
-    if (forceError) setOpen(true);
-    setError(forceError);
-  }, [forceError]);
+  const [userError, setError] = useState(false);
+  const open = !collapsible || userOpen || forceOpen || forceError || hover;
+  const error = userError || forceError;
   const timer = useRef();
   useEffect(() => () => clearTimeout(timer.current), []);
   const inputId = useId();
+  const contentId = useId();
 
   const apply = () => {
     const code = value.trim().toUpperCase();
@@ -393,13 +414,26 @@ export function DiscountSection({ codes = [], onChange, preview = false, forceEr
   };
 
   return (
-    <div className="sf-DiscountSection">
-      <button type="button" className="sf-DiscountSection__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span>Discount</span>
-        <Icon source={open ? minusIcon : plusIcon} />
-      </button>
-      {open && (
-        <>
+    <div className={`sf-DiscountSection${collapsible ? '' : ' sf-DiscountSection--static'}`} style={style}>
+      {collapsible && (
+        <button
+          type="button"
+          className="sf-DiscountSection__toggle"
+          aria-expanded={open}
+          aria-controls={contentId}
+          onClick={() => setOpen(!open)}
+        >
+          <span>{title}</span>
+          <Icon source={open ? minusIcon : plusIcon} />
+        </button>
+      )}
+      {/* Always there, so it can open and close with the animation; closed, it can't be reached (inert). */}
+      <div
+        id={contentId}
+        className={`sf-DiscountSection__content${open ? ' sf-DiscountSection__content--open' : ''}`}
+        inert={open ? undefined : ''}
+      >
+        <div className="sf-DiscountSection__inner">
           <form
             className="sf-DiscountSection__form"
             onSubmit={(event) => {
@@ -411,8 +445,8 @@ export function DiscountSection({ codes = [], onChange, preview = false, forceEr
               <input
                 id={inputId}
                 className={`sf-TextInput${error ? ' sf-TextInput--error' : ''}`}
-                placeholder="Discount code"
-                aria-label="Discount code"
+                placeholder={placeholder}
+                aria-label={placeholder}
                 aria-invalid={error}
                 aria-describedby={error ? `${inputId}-error` : undefined}
                 value={value}
@@ -424,16 +458,16 @@ export function DiscountSection({ codes = [], onChange, preview = false, forceEr
               />
               {error && (
                 <p id={`${inputId}-error`} className="sf-Field__error">
-                  Enter a valid discount code
+                  {errorMessage}
                 </p>
               )}
             </div>
             <button
               type="submit"
-              className={`sf-PrimaryButton sf-DiscountSection__apply${applying ? ' sf-DiscountSection__apply--loading' : ''}`}
+              className={`sf-PrimaryButton sf-DiscountSection__apply${applying ? ' sf-DiscountSection__apply--loading' : ''}${hover ? ' sf-DiscountSection__apply--hover' : ''}`}
               aria-busy={applying}
             >
-              <span className="sf-DiscountSection__applyLabel">Apply</span>
+              <span className="sf-DiscountSection__applyLabel">{buttonLabel}</span>
               {/* Always there: the label and the spinner cross-fade (SlideCart.css). */}
               <span className="sf-DiscountSection__spinner" aria-hidden="true">
                 <Icon source={spinnerIcon} />
@@ -460,8 +494,8 @@ export function DiscountSection({ codes = [], onChange, preview = false, forceEr
               ))}
             </ul>
           )}
-        </>
-      )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -469,8 +503,16 @@ export function DiscountSection({ codes = [], onChange, preview = false, forceEr
 // Terms and conditions checkbox (Figma CR – Slide Cart – UXD-187, Checkbox 11416:32815): checked it's filled with
 // the accent and shows the checkmark in Design › Checkmark color.
 // error – the required consent error (production: after Checkout with the box unchecked) – red box, the message under it.
-function TermsCheckbox({ checked = false, onChange, error = false }) {
+// required – false: only the text, no checkbox and no error (Terms and conditions › Required consent off, as production).
+function TermsCheckbox({
+  checked = false,
+  onChange,
+  error = false,
+  errorMessage = 'You must agree to the terms and conditions',
+  required = true,
+}) {
   const errorId = useId();
+  if (!required) return <p className="sf-Terms__text">I agree to the terms and conditions</p>;
   const checkbox = (
     <label className={`sf-Checkbox${error ? ' sf-Checkbox--error' : ''}`}>
       <input
@@ -491,7 +533,7 @@ function TermsCheckbox({ checked = false, onChange, error = false }) {
     <div className="sf-Terms">
       {checkbox}
       <p id={errorId} className="sf-Field__error sf-Terms__error" role="alert">
-        You must agree to the terms and conditions
+        {errorMessage}
       </p>
     </div>
   );
