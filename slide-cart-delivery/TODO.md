@@ -67,6 +67,10 @@ These have a temporary switch in the prototype until the team picks one:
   primary language can't be edited in Translate & Adapt – there the default is what customers see.
 - [ ] **Delivery title size** – the Delivery step's title ("Delivery") takes Top bar › Font size, so the cart and
   the Delivery step look the same (the prototype has no Top bar settings: both use 20px, production's default).
+- [ ] **Free gift price (production bug)** – on a free gift line the price before is in the text color at 70%
+  opacity and the price ($0.00) is medium weight; both prices should have the same font weight. Fix later.
+- [ ] **Free gift line layout** – not ideal yet (price in a column to the right of the name, at its top; the
+  prototype copies production). Rework later.
 - [ ] **Accessibility of errors** – link each error to its field (`aria-describedby`, `aria-invalid`) and
   announce it to screen readers.
 

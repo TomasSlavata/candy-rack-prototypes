@@ -306,7 +306,14 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, focusSteppe
               </p>
             )}
           </div>
-          {item.gift ? null : removing ? (
+          {item.gift ? (
+            // A free gift (as production): no quantity – its price before struck through and 0 to the right of
+            // the name, at its top.
+            <p className="sf-ProductCard__price sf-ProductCard__giftPrice">
+              {item.originalPrice > 0 && <s className="sf-ProductCard__compareAt">{formatPrice(item.originalPrice)}</s>}
+              <span>{formatPrice(0)}</span>
+            </p>
+          ) : removing ? (
             // Icon button "Loading" state – stays at full opacity while the rest of the card fades.
             <span className="sf-SlideCart__iconButton sf-SlideCart__iconButton--loading" role="status" aria-label="Removing">
               <Icon source={spinnerIcon} />
@@ -317,13 +324,7 @@ function ProductCard({ item, removing, pendingQuantity, formatPrice, focusSteppe
             </button>
           )}
         </div>
-        {item.gift ? (
-          // A free gift (production preview): its price before struck through and 0, at the bottom right.
-          <p className="sf-ProductCard__price sf-ProductCard__giftPrice">
-            {item.originalPrice > 0 && <s className="sf-ProductCard__compareAt">{formatPrice(item.originalPrice)}</s>}
-            <span>{formatPrice(0)}</span>
-          </p>
-        ) : (
+        {item.gift ? null : (
         <div className="sf-ProductCard__quantity">
           <div className="sf-ProductCard__bottom">
             <QuantityStepper
