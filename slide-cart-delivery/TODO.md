@@ -139,6 +139,8 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 
 ## Admin
 
+- [ ] **Navigation order (changed from Figma "SC navigation")** – General (Design, Layout), Offers, Essentials,
+  Features; Empty cart moved from General to the end of Essentials. Update Figma.
 - [ ] **Delivery › Other methods label (new, not in Figma)** – Shipping option › "Other methods label", default
   "Select different shipping method" (Grouped variant: under the chosen method), with its own Font size (default
   14px), last in the section. Shipping

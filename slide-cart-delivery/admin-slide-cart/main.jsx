@@ -109,7 +109,7 @@ function StatusDot({ on }) {
   return <Box background={on ? 'bg-fill-success' : 'bg-fill-disabled'} borderRadius="100" width="8px" minHeight="8px" />;
 }
 
-// Slide cart sections (Figma "SC navigation"). The ones with `opens` have a page in this prototype – the others do
+// Slide cart sections (Figma "SC navigation", changed: Offers before Essentials, Empty cart in Essentials). The ones with `opens` have a page in this prototype – the others do
 // nothing. `page` is the open one, `onOpen(page)` opens another. `sections` – which are on (SECTIONS_DEFAULT); an
 // offer placement's dot is green when it has an active offer.
 function navigationSections(deliveryOn, sections, page, onOpen) {
@@ -134,7 +134,14 @@ function navigationSections(deliveryOn, sections, page, onOpen) {
       items: [
         item('Design', PaintBrushFlatIcon, { opens: 'design' }),
         item('Layout', SortIcon, { opens: 'layout' }),
-        item('Empty cart', CartAbandonedIcon, { opens: 'emptyCart' }),
+      ],
+    },
+    {
+      title: 'Offers',
+      items: [
+        item('Line item', ListBulletedIcon, { on: sections.lineItem, opens: 'lineItem' }),
+        item('Free gift', GiftCardIcon, { on: sections.freeGift, opens: 'freeGift' }),
+        item('Cart block', TextInRowsIcon, { on: sections.cartBlock, opens: 'cartBlock' }),
       ],
     },
     {
@@ -145,14 +152,7 @@ function navigationSections(deliveryOn, sections, page, onOpen) {
         item('Discounts', DiscountIcon, { on: sections.discounts, opens: 'discounts' }),
         item('Totals', CashDollarIcon, { opens: 'total' }),
         item('Checkout buttons', ButtonIcon, { opens: 'checkoutButtons' }),
-      ],
-    },
-    {
-      title: 'Offers',
-      items: [
-        item('Line item', ListBulletedIcon, { on: sections.lineItem, opens: 'lineItem' }),
-        item('Free gift', GiftCardIcon, { on: sections.freeGift, opens: 'freeGift' }),
-        item('Cart block', TextInRowsIcon, { on: sections.cartBlock, opens: 'cartBlock' }),
+        item('Empty cart', CartAbandonedIcon, { opens: 'emptyCart' }),
       ],
     },
     {
