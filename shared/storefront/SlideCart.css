@@ -380,7 +380,34 @@
 .sf-DiscountSection {
   display: flex;
   flex-direction: column;
+}
+
+/* Opening and closing: the height, as production's discount input (a grid row from 0fr to 1fr). The gap under the
+   title is the form's margin, inside, so a closed section is just its title. */
+.sf-DiscountSection__content {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--sf-duration-expand) var(--sf-easing-expand);
+}
+
+.sf-DiscountSection__content--open {
+  grid-template-rows: 1fr;
+}
+
+.sf-DiscountSection--static .sf-DiscountSection__content {
+  transition: none;
+}
+
+.sf-DiscountSection__inner {
+  display: flex;
+  flex-direction: column;
   gap: var(--sf-space-3);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sf-DiscountSection:not(.sf-DiscountSection--static) .sf-DiscountSection__form {
+  margin-top: var(--sf-space-3);
 }
 
 .sf-DiscountSection__toggle {
@@ -399,6 +426,12 @@
 
 .sf-DiscountSection__toggle .sf-Icon {
   color: var(--sf-color-icon);
+}
+
+/* Discounts › Title font size. */
+.sf-DiscountSection__toggle span {
+  font-size: var(--discount-title-size, var(--sf-font-size-md));
+  line-height: calc(var(--discount-title-size, var(--sf-font-size-md)) + var(--sf-space-1-5));
 }
 
 .sf-DiscountSection__form {
@@ -420,10 +453,23 @@
 .sf-SlideCart .sf-PrimaryButton.sf-DiscountSection__apply {
   position: relative;
   flex-shrink: 0;
-  height: var(--sf-input-height);
+  min-height: var(--sf-input-height);
   padding: 0 var(--sf-space-5);
-  font-size: var(--sf-font-size-md);
-  line-height: var(--sf-line-height-md);
+  background: var(--discount-button-bg, var(--sf-color-primary));
+  color: var(--discount-button-text, var(--sf-color-on-primary));
+  box-shadow: inset 0 0 0 var(--discount-button-border-width, 0px) var(--discount-button-border, transparent);
+  font-size: var(--discount-button-size, var(--sf-font-size-md));
+  line-height: calc(var(--discount-button-size, var(--sf-font-size-md)) + var(--sf-space-1-5));
+}
+
+/* Discounts › Button hover colors; --hover: the admin preview while they're edited. */
+.sf-SlideCart .sf-PrimaryButton.sf-DiscountSection__apply:hover,
+.sf-SlideCart .sf-PrimaryButton.sf-DiscountSection__apply:active,
+.sf-SlideCart .sf-PrimaryButton.sf-DiscountSection__apply--hover {
+  background: var(--discount-button-bg-hover, var(--sf-color-primary-hover));
+  color: var(--discount-button-text-hover, var(--sf-color-on-primary));
+  box-shadow: inset 0 0 0 var(--discount-button-border-width, 0px)
+    var(--discount-button-border-hover, transparent);
 }
 
 .sf-SlideCart .sf-PrimaryButton.sf-DiscountSection__apply--loading,
@@ -492,6 +538,17 @@
 
 .sf-DiscountTag__code .sf-Icon {
   color: var(--sf-color-icon);
+}
+
+/* Discounts › Error message font size and Tag › Font size (set on .sf-DiscountSection; the design's size without). */
+.sf-DiscountSection .sf-Field__error {
+  font-size: var(--discount-error-size, var(--sf-font-size-md));
+  line-height: calc(var(--discount-error-size, var(--sf-font-size-md)) + var(--sf-space-1-5));
+}
+
+.sf-DiscountTag {
+  font-size: var(--discount-tag-size, var(--sf-font-size-md));
+  line-height: calc(var(--discount-tag-size, var(--sf-font-size-md)) + var(--sf-space-1-5));
 }
 
 .sf-DiscountTag__remove {
@@ -720,6 +777,11 @@
 .sf-Terms {
   display: flex;
   flex-direction: column;
+}
+
+/* Without Required consent: the text alone. */
+.sf-Terms__text {
+  margin: 0;
 }
 
 /* Under the label, past the box and the gap. */

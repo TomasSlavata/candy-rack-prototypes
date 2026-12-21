@@ -7,7 +7,6 @@ import {
   ChoiceList,
   Divider,
   InlineGrid,
-  InlineStack,
   Select,
   Text,
   TextField,
@@ -17,11 +16,17 @@ import { FontSizeField } from '../../shared/custom/FontSizeField.jsx';
 import { usePersistentState } from '../../shared/usePersistentState.js';
 import { BORDER_WIDTH, DEFAULT_SETTINGS, FONT_SIZE, MAX_LENGTH } from '../settings.js';
 
-// Two colors side by side: default and hover (as in production).
-function ColorPair({ settings, set, editing, prefix, label }) {
+// Two colors side by side: default and hover (as in production). Also for Discounts › Button (DiscountsCard).
+//   editing(key) – the field's onFocus / onBlur (the preview shows where the color is seen)
+export function ColorPair({ settings, set, editing, prefix, label }) {
   return (
     <InlineGrid columns={2} gap="400">
-      <ColorField label={`${label} default color`} value={settings[prefix]} onChange={set(prefix)} />
+      <ColorField
+        label={`${label} default color`}
+        value={settings[prefix]}
+        onChange={set(prefix)}
+        {...editing(prefix)}
+      />
       <ColorField
         label={`${label} hover color`}
         value={settings[`${prefix}Hover`]}
@@ -32,11 +37,23 @@ function ColorPair({ settings, set, editing, prefix, label }) {
   );
 }
 
-// "Show border" and, when on, its width and colors (as the production secondary button).
-function BorderFields({ settings, set, editing, prefix }) {
+// "Show border" and, when on, its width and colors (as the production secondary button). Also for Discounts.
+// Turning the border on counts as editing it (the preview shows where it's seen, e.g. the open Discount section);
+// turning it off ends that – the preview goes back.
+export function BorderFields({ settings, set, editing, prefix }) {
+  const border = editing(`${prefix}Border`);
   return (
     <BlockStack gap="400">
-      <Checkbox label="Show border" checked={settings[`${prefix}Border`]} onChange={set(`${prefix}Border`)} />
+      <Checkbox
+        label="Show border"
+        checked={settings[`${prefix}Border`]}
+        onChange={(checked) => {
+          set(`${prefix}Border`)(checked);
+          if (checked) border.onFocus();
+          else border.onBlur();
+        }}
+        onBlur={border.onBlur}
+      />
       {settings[`${prefix}Border`] && (
         <>
           <FontSizeField
@@ -44,12 +61,14 @@ function BorderFields({ settings, set, editing, prefix }) {
             value={settings[`${prefix}BorderWidth`]}
             {...BORDER_WIDTH}
             onChange={set(`${prefix}BorderWidth`)}
+            {...editing(`${prefix}BorderWidth`)}
           />
           <InlineGrid columns={2} gap="400">
             <ColorField
               label="Border default color"
               value={settings[`${prefix}BorderColor`]}
               onChange={set(`${prefix}BorderColor`)}
+              {...editing(`${prefix}BorderColor`)}
             />
             <ColorField
               label="Border hover color"
@@ -72,7 +91,7 @@ function BorderFields({ settings, set, editing, prefix }) {
 //   onPreviewStep('cart' | 'delivery') – a label field got focus: the preview shows the step with that button
 //   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
 //   field is seen in (the hover colors – the button as while hovered)
-export function CheckoutButtonsCard({ settings, onChange, previewAction, onPreviewStep = () => {}, onFieldEditing = () => {} }) {
+export function CheckoutButtonsCard({ settings, onChange, onPreviewStep = () => {}, onFieldEditing = () => {} }) {
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
   const editing = (key) => ({ onFocus: () => onFieldEditing(key, true), onBlur: () => onFieldEditing(key, false) });
   const delivery = settings.enabled;
@@ -91,13 +110,9 @@ export function CheckoutButtonsCard({ settings, onChange, previewAction, onPrevi
       <Box padding="400">
         <BlockStack gap="400">
           <BlockStack gap="300">
-            {/* TEMPORARY: the Preview popover (variant "Preview popover in every section"). */}
-            <InlineStack align="space-between" blockAlign="center">
-              <Text as="h2" variant="headingSm">
-                Checkout buttons
-              </Text>
-              {previewAction}
-            </InlineStack>
+            <Text as="h2" variant="headingSm">
+              Checkout buttons
+            </Text>
             {/* No Button action with Delivery on – the saved action isn't changed, it applies again when Delivery
                 is turned off. */}
             {separate && !bannerDismissed && (

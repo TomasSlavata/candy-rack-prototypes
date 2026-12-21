@@ -71,9 +71,33 @@ function TierMenu({ canDelete, onDelete }) {
   );
 }
 
-function Tier({ tier, number, open, error, canDelete, onToggle, onOpened, onChange, onDelete }) {
+function Tier({ tier, number, open, error, canDelete, editableTexts, onFieldEditing, onToggle, onOpened, onChange, onDelete }) {
   const reward = REWARD_TYPES[tier.rewardType];
   const contentId = `${tier.id}-settings`;
+  // Text before / after reward (key 'textBefore' | 'textAfter'): read-only here, editable where the RewardBarCard
+  // gets `editableTexts`. As production: the field holds the reward type's default until it's changed (a tier keeps
+  // no text of its own then, so another reward type brings its default); emptied, the default shows as the
+  // placeholder and the storefront shows it.
+  const textField = (key, label, props) => {
+    if (!editableTexts) return <RichTextField label={label} value={reward[key]} maxLength={TEXT_MAX_LENGTH} {...props} />;
+    const fieldKey = `rewardsBar:${tier.id}:${key}`;
+    return (
+      <RichTextField
+        label={label}
+        value={tier[key] ?? reward[key]}
+        placeholder={reward[key].replaceAll('**', '')}
+        maxLength={TEXT_MAX_LENGTH}
+        {...props}
+        onChange={(value) => onChange({ [key]: value })}
+        onFocus={() => onFieldEditing(fieldKey, true)}
+        onBlur={() => {
+          // The default (or the default left as it was) isn't the tier's own text.
+          if (tier[key] !== undefined && tier[key].trim() === reward[key]) onChange({ [key]: undefined });
+          onFieldEditing(fieldKey, false);
+        }}
+      />
+    );
+  };
 
   return (
     <Box id={tier.id} borderWidth="025" borderColor="border" borderRadius="200" overflowX="hidden" overflowY="hidden">
@@ -128,10 +152,9 @@ function Tier({ tier, number, open, error, canDelete, onToggle, onOpened, onChan
               onChange={(value) => onChange({ minimumAmount: toAmountInput(value) })}
               onBlur={() => onChange({ minimumAmount: formatAmount(tier.minimumAmount) })}
             />
-            <RichTextField label="Text before reward" value={reward.textBefore} maxLength={TEXT_MAX_LENGTH} variables />
-            <RichTextField label="Text after reward" value={reward.textAfter} maxLength={TEXT_MAX_LENGTH} />
-            {/* The only text that can be edited in the prototype. Left blank (or set back to the default),
-                the tier uses its reward type's default title again. */}
+            {textField('textBefore', 'Text before reward', { variables: true })}
+            {textField('textAfter', 'Text after reward')}
+            {/* Left blank (or set back to the default), the tier uses its reward type's default title again. */}
             <RichTextField
               label="Reward title"
               value={rewardTitleOf(tier)}
@@ -164,7 +187,10 @@ function showTier({ id, focusField }) {
 //   errors        – validation errors to show (see validateTiers in settings.js), empty when there are none
 //   focusRequest  – { tierId, key, focusField }: open that tier and scroll to it (and put the cursor
 //                   in its Minimum purchase amount field), a new key repeats the request
-export function RewardBarCard({ settings, onChange, errors = [], focusRequest }) {
+//   editableTexts – the tiers' Text before / after reward can be edited (the slide cart delivery prototype)
+//   onFieldEditing(key, editing) – a tier's text is being edited (true) / no longer (false); key
+//                   `rewardsBar:<tier id>:textBefore` | `…:textAfter`
+export function RewardBarCard({ settings, onChange, errors = [], focusRequest, editableTexts = false, onFieldEditing = () => {} }) {
   const { enabled, tiers } = settings;
   // A dismissed banner stays dismissed for this viewer (not a setting – it isn't saved with the page).
   const [bannerDismissed, setBannerDismissed] = usePersistentState('reward-bar-tiers:rewards-banner-dismissed', false);
@@ -256,6 +282,8 @@ export function RewardBarCard({ settings, onChange, errors = [], focusRequest })
               open={openTierId === tier.id}
               error={fieldError(tier.id)}
               canDelete={tiers.length > 1}
+              editableTexts={editableTexts}
+              onFieldEditing={onFieldEditing}
               onToggle={() => setOpenTierId(openTierId === tier.id ? null : tier.id)}
               onOpened={() => onTierOpened(tier.id)}
               onChange={(patch) => updateTier(tier.id, patch)}

@@ -29,3 +29,26 @@
 .cr-RichTextField__input--bold {
   font-weight: var(--p-font-weight-semibold);
 }
+
+/* Placeholder: the color of a Polaris text field's placeholder (the rich text: while it's empty). */
+.cr-RichTextField__input::placeholder,
+.cr-RichTextField__input:empty::before {
+  color: var(--p-color-text-secondary);
+}
+
+.cr-RichTextField__input:empty::before {
+  content: attr(data-placeholder);
+}
+
+/* Rich text: bold as Polaris Text semibold (the read-only look); one line that wraps. */
+.cr-RichTextField__input strong,
+.cr-RichTextField__input b {
+  font-weight: var(--p-font-weight-semibold);
+}
+
+div.cr-RichTextField__input {
+  min-height: var(--p-text-body-md-font-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+}

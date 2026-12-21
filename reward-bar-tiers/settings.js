@@ -38,6 +38,9 @@ export const REWARD_TITLE_MAX_LENGTH = 30;
 // default. A tier without its own title follows its reward type when that changes.
 export const defaultRewardTitle = (tier) => REWARD_TYPES[tier.rewardType].rewardTitle.replaceAll('**', '');
 export const rewardTitleOf = (tier) => tier.rewardTitle ?? defaultRewardTitle(tier);
+// A tier's "Text before reward" / "Text after reward" (key 'textBefore' | 'textAfter'): its own (tier[key], set in
+// the slide cart delivery prototype; bold as **…**) or, when it has none or it's empty, its reward type's default.
+export const tierTextOf = (tier, key) => tier[key] || REWARD_TYPES[tier.rewardType][key];
 
 export const CURRENCY = 'USD';
 
@@ -226,10 +229,9 @@ export function rewardsBarState(settings, cartTotal, market = STORE_MARKET) {
   });
 
   const next = tiers.find((entry) => cartTotal < entry.amount);
-  const reward = (entry) => REWARD_TYPES[entry.tier.rewardType];
   return {
     tiers: withProgress,
-    text: next ? reward(next).textBefore : reward(tiers.at(-1)).textAfter,
+    text: next ? tierTextOf(next.tier, 'textBefore') : tierTextOf(tiers.at(-1).tier, 'textAfter'),
     missing: next ? next.amount - cartTotal : null,
   };
 }

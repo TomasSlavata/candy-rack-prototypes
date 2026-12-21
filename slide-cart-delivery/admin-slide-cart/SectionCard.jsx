@@ -12,15 +12,15 @@ import {
 } from '@shopify/polaris';
 
 // A slide cart section whose settings aren't part of this prototype (Discounts, Rewards bar, Terms and conditions,
-// the offer placements) – the page exists for its Preview popover and for what the preview shows while it's open.
+// the offer placements) – the page exists for what the preview shows while it's open, and for the few settings whose
+// state the preview shows only while they're edited.
 //   title         – the section's name, as in the navigation
 //   enabled       – on/off for features (badge + Turn on / Turn off, as in production); undefined: no switch
 //   onToggle      – turns the feature on or off
 //   offers        – an offer placement: { count, noOffersText } – as production: the count of active offers in a
 //                   badge, Manage offers / Create offer (do nothing here) and an info banner without active offers
-//   previewAction – TEMPORARY: the Preview popover (variant "Preview popover in every section")
 //   children      – the section's few settings the prototype has
-export function SectionCard({ title, enabled, onToggle, offers, previewAction, children }) {
+export function SectionCard({ title, enabled, onToggle, offers, children }) {
   return (
     <Card>
       <BlockStack gap="400">
@@ -33,7 +33,6 @@ export function SectionCard({ title, enabled, onToggle, offers, previewAction, c
             {offers && <Badge tone={offers.count > 0 ? 'success' : undefined}>{String(offers.count)}</Badge>}
           </InlineStack>
           <InlineStack gap="200">
-            {previewAction}
             {enabled !== undefined && <Button onClick={onToggle}>{enabled ? 'Turn off' : 'Turn on'}</Button>}
             {offers && <Button>{offers.count > 0 ? 'Manage offers' : 'Create offer'}</Button>}
           </InlineStack>

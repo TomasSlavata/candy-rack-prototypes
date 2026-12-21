@@ -101,7 +101,7 @@ export function Field({ field, value, onChange, onFocus, onBlur }) {
 // Delivery section of the slide cart settings: on/off and the texts and look of the Delivery step.
 //   onFieldEditing(key, editing) – editing a field starts (true) / ends (false): the preview can show the state the
 //   field is seen in
-export function DeliveryCard({ settings, onChange, previewAction, onFieldEditing = () => {} }) {
+export function DeliveryCard({ settings, onChange, onFieldEditing = () => {} }) {
   // A dismissed banner stays dismissed for this viewer (not a setting – it isn't saved with the page).
   const [bannerDismissed, setBannerDismissed] = usePersistentState('slide-cart-delivery:banner-dismissed', false);
   const set = (key) => (value) => onChange({ ...settings, [key]: value });
@@ -166,11 +166,7 @@ export function DeliveryCard({ settings, onChange, previewAction, onFieldEditing
                       </Text>
                       {settings.enabled ? <Badge tone="success">On</Badge> : <Badge>Off</Badge>}
                     </InlineStack>
-                    {/* TEMPORARY: the Preview popover (variant "Preview popover in every section"). */}
-                    <InlineStack gap="200">
-                      {previewAction}
-                      <Button onClick={toggle}>{settings.enabled ? 'Turn off' : 'Turn on'}</Button>
-                    </InlineStack>
+                    <Button onClick={toggle}>{settings.enabled ? 'Turn off' : 'Turn on'}</Button>
                   </InlineStack>
                   {!bannerDismissed && (
                     <Banner tone="info" onDismiss={() => setBannerDismissed(true)}>

@@ -1,6 +1,6 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';
 import { formatMoney } from '../shared/storefront/SlideCart.jsx';
-import { REWARD_TYPES, STORE_MARKET, rewardTitleOf, rewardsBarState } from './settings.js';
+import { REWARD_TYPES, STORE_MARKET, rewardTitleOf, rewardsBarState, tierTextOf } from './settings.js';
 import './RewardsBar.css';
 
 // "You're **{{amount}}** away from **free shipping**" → text with the bold parts in <strong>.
@@ -188,7 +188,17 @@ function playMessageSwitch(messageArea, outgoing, fromHeight) {
 //                moves on AFTER_TEXT_MS after the bar is full. (Changes made in the open cart wait for the bar.)
 // The colors and font sizes are the merchant's settings, so they come in as CSS variables
 // instead of storefront tokens.
-export function RewardsBar({ settings, cartTotal, market = STORE_MARKET, delay = 0, fromEmpty = false, textFirst = false }) {
+// heldAfterText – a tier's id: its "Text after reward" shows and stays (the admin preview while that text is edited –
+// otherwise it shows only for a moment after the tier unlocks).
+export function RewardsBar({
+  settings,
+  cartTotal,
+  market = STORE_MARKET,
+  delay = 0,
+  fromEmpty = false,
+  textFirst = false,
+  heldAfterText,
+}) {
   const state = rewardsBarState(settings, cartTotal, market);
   const { position, motion } = useProgressAnimation(state?.tiers ?? [], delay, fromEmpty);
   const { unlocks, losses } = useUnlockChanges(state?.tiers ?? [], cartTotal, motion, fromEmpty);
@@ -236,7 +246,7 @@ export function RewardsBar({ settings, cartTotal, market = STORE_MARKET, delay =
       // Several tiers unlocked at once: the highest one's text.
       const at = Math.max(...unlocks.map((unlock) => unlock.at));
       const unlocked = state.tiers.find((entry) => entry.tier.id === unlocks.at(-1).id);
-      const afterText = { value: REWARD_TYPES[unlocked.tier.rewardType].textAfter, missing: null };
+      const afterText = { value: tierTextOf(unlocked.tier, 'textAfter'), missing: null };
       if (textFirst) {
         // Right away and without the switch animation – the cart is still opening.
         setMessageOverride(afterText);
@@ -273,7 +283,8 @@ export function RewardsBar({ settings, cartTotal, market = STORE_MARKET, delay =
 
   if (!state) return null;
 
-  const shownMessage = messageOverride ?? message;
+  const heldTier = heldAfterText && state.tiers.find((entry) => entry.tier.id === heldAfterText);
+  const shownMessage = heldTier ? { value: tierTextOf(heldTier.tier, 'textAfter'), missing: null } : messageOverride ?? message;
   const { appearance } = settings;
   const showLabels = appearance.showRewardTitle && !(appearance.hideWhenOneTier && state.tiers.length === 1);
   const showAmount = showLabels && appearance.showAmount;

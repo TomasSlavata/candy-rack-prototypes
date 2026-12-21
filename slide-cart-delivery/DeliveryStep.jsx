@@ -184,7 +184,8 @@ function PostalCodeInput({ country, value, invalid, suggest, onChange, onFocus, 
 //   onSecondary  – the secondary checkout button, if the settings show it (CheckoutButtons)
 //   pricing      – the cart priced with its codes (priceCart in SlideCart.jsx): subtotal, order discounts,
 //                  savings and the total the shipping adds to
-//   discounts    – { codes, onChange } – the Discount section works (applied codes shared with the cart step)
+//   discounts    – { codes, onChange, preview, …DiscountSection's props } – the Discount section works (applied
+//                  codes shared with the cart step; the rest: the Discounts settings, discounts.js)
 //   subtotalMode – TEMPORARY, how the summary shows order discounts, until the team picks one:
 //                  'rows' (A) – Subtotal after product discounts (as on the cart step) with a row for each order
 //                  code under it (Figma 2.3 Footer); 'included' (C) – Subtotal after all discounts, no code rows
@@ -388,7 +389,7 @@ export function DeliveryStep({
       <footer className="sf-SlideCart__footer">
         {/* The cart's Discount section – the same applied codes as on the cart step. */}
         {discounts ? (
-          <DiscountSection codes={discounts.codes} onChange={discounts.onChange} preview={discounts.preview} />
+          <DiscountSection {...discounts} />
         ) : (
           <div className="sf-SlideCart__discount">
             <span>Discount</span>
