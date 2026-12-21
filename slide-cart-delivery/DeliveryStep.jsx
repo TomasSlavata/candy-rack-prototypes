@@ -299,10 +299,12 @@ export function DeliveryStep({
     .join(' ');
 
   const fontStyle = {
+    '--delivery-field-size': `${settings.fieldFontSize}px`,
     '--delivery-title-size': `${settings.shippingMethodTitleSize}px`,
     '--delivery-banner-size': `${settings.bannerFontSize}px`,
     '--delivery-name-size': `${settings.methodNameFontSize}px`,
     '--delivery-description-size': `${settings.descriptionFontSize}px`,
+    '--delivery-select-different-size': `${settings.selectDifferentFontSize}px`,
     '--delivery-link-size': `${settings.changeLinkFontSize}px`,
     '--delivery-link-color': `#${settings.changeLinkColor}`,
   };
@@ -313,6 +315,7 @@ export function DeliveryStep({
         <button type="button" className="sf-SlideCart__iconButton" aria-label="Back to cart" onClick={onBack}>
           <Icon source={chevronLeftIcon} />
         </button>
+        {/* The cart step's title look – in production its size is Top bar › Font size, for both steps. */}
         <h2 className="sf-SlideCart__title">{settings.topBarTitle}</h2>
         <button type="button" className="sf-SlideCart__iconButton" aria-label="Close cart" onClick={onClose}>
           <Icon source={closeIcon} />
@@ -548,7 +551,7 @@ function Methods({ settings, methods, selectedId, pickupPoint, variant, pointLay
         <div>
           <div className="sf-OptionCard sf-OptionCard--selected sf-OptionCard--raised">{row(selected, () => select(null))}</div>
           <button type="button" className="sf-SelectDifferent" onClick={() => select(null)}>
-            <span>Select different shipping method</span>
+            <span>{settings.selectDifferentLabel}</span>
             <Icon source={chevronDownIcon} />
           </button>
         </div>

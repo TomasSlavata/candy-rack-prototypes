@@ -13,11 +13,12 @@ export const DEFAULT_SETTINGS = {
   enabled: true,
   // Top bar
   topBarTitle: 'Delivery',
-  // Country
+  // Country and postal code – one font size for both labels and the error (as Terms and conditions: Text and
+  // Error message).
   countryLabel: 'Country',
-  // Postal code
   postalCodeLabel: 'Postal code',
   postalCodeError: 'Enter a valid postal code',
+  fieldFontSize: 14,
   // Shipping method
   shippingMethodTitle: 'Shipping method',
   shippingMethodTitleSize: 16,
@@ -26,6 +27,9 @@ export const DEFAULT_SETTINGS = {
   bannerText: 'Enter your postal code to see available shipping methods and pickup points.',
   bannerFontSize: 14,
   // Shipping option
+  // Grouped variant: under the chosen method, opens all methods again.
+  selectDifferentLabel: 'Select different shipping method',
+  selectDifferentFontSize: 14,
   optionBackground: 'FFFFFF', // the shipping method cards
   methodNameFontSize: 14,
   descriptionFontSize: 14,
@@ -155,6 +159,7 @@ export const MAX_LENGTH = {
   shippingMethodTitle: 30,
   shippingMethodError: 200,
   bannerText: 200,
+  selectDifferentLabel: 40,
   changeLinkLabel: 30,
   shippingTitle: 30,
   shippingValue: 30,

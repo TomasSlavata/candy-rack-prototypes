@@ -37,6 +37,13 @@
   min-width: 0;
 }
 
+/* Labels and the postal code error: Delivery › Country and postal code › Font size. */
+.sf-Delivery__fields .sf-Field__label,
+.sf-Delivery__fields .sf-Field__error {
+  font-size: var(--delivery-field-size);
+  line-height: calc(var(--delivery-field-size) + var(--sf-space-1-5));
+}
+
 .sf-Select select {
   width: 100%;
   height: var(--sf-input-height);
@@ -506,6 +513,8 @@
   padding: calc(var(--sf-space-8) + var(--sf-space-3-5)) var(--sf-space-4) var(--sf-space-3-5);
   border-radius: var(--sf-corner-card);
   background: var(--sf-color-bg-subtle);
+  font-size: var(--delivery-select-different-size);
+  line-height: calc(var(--delivery-select-different-size) + var(--sf-space-1-5));
 }
 
 .sf-Delivery .sf-SelectDifferent:hover {

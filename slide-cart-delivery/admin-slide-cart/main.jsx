@@ -100,6 +100,8 @@ const PREVIEW_METHODS = [
   { id: 'pickup', title: 'Pickup points', price: 2.99, pickupPoints: true },
   { id: 'home', title: 'Home delivery', price: 4.99 },
 ];
+// While Description and price font size is edited, the methods show a description too (DeliveryPreview).
+const PREVIEW_DESCRIPTIONS = { pickup: '1–2 business days', home: '2–4 business days' };
 const PREVIEW_PICKUP_POINT = { name: 'Main Street Pickup Point', address: '125 Main Street, Springfield 12345' };
 
 // Status dot after a navigation item: green = the feature is on, grey = off (Figma).
@@ -286,12 +288,15 @@ const FREE_SHIPPING_CODE = 'FREE';
 const EDIT_PREVIEW_GROUPS = {
   // Delivery
   postalCodeError: 'postalCodeError',
+  fieldFontSize: 'postalCodeError',
   bannerText: 'infoBox',
   shippingMethodError: 'methodError',
   bannerFontSize: 'banner',
+  selectDifferentLabel: 'chosen',
+  selectDifferentFontSize: 'chosen',
   optionBackground: 'methods',
   methodNameFontSize: 'methods',
-  descriptionFontSize: 'methods',
+  descriptionFontSize: 'descriptions',
   changeLinkLabel: 'pickup',
   changeLinkFontSize: 'pickup',
   changeLinkColor: 'pickup',
@@ -399,7 +404,11 @@ function DeliveryPreview({ settings, header, discounts, state, onStateChange, bu
             country={PREVIEW_COUNTRIES[0]}
             postalCode={postalCode}
             methodsState={hasPostalCode ? 'shown' : 'none'}
-            methods={PREVIEW_METHODS}
+            methods={
+              state.descriptions
+                ? PREVIEW_METHODS.map((method) => ({ ...method, description: PREVIEW_DESCRIPTIONS[method.id] }))
+                : PREVIEW_METHODS
+            }
             selectedId={selectedId}
             pickupPoint={selectedId === 'pickup' ? PREVIEW_PICKUP_POINT : null}
             errors={errors}
@@ -707,6 +716,20 @@ function SlideCartSettings() {
     },
     methods: {
       show: () => showWhileEditing(setDeliveryState, withMethods),
+    },
+    // The methods with a description each (the preview's methods have none).
+    descriptions: {
+      show: () => showWhileEditing(setDeliveryState, (current) => ({ ...withMethods(current), descriptions: true })),
+    },
+    // A method chosen (Grouped variant: "Select different shipping method" under it) – the one chosen, else Home
+    // delivery.
+    chosen: {
+      show: () =>
+        showWhileEditing(setDeliveryState, (current) => ({
+          ...withMethods(current),
+          selectedId: current.selectedId ?? 'home',
+          errors: {},
+        })),
     },
     // The Change link: the pickup method chosen (with its point).
     pickup: {

@@ -61,6 +61,12 @@ These have a temporary switch in the prototype until the team picks one:
 - [ ] **United States** – ZIP code and state (no sample data, no state field in the prototype).
 - [ ] **Cart button label default** – while not changed it follows Delivery ("Checkout" / "Continue to
   delivery"). Should a saved "Checkout" of existing merchants count as not changed?
+- [ ] **Postal code suggestions texts only in translations** – "Searching…" and "No matching postal codes" aren't
+  in the slide cart settings (decided). Proposal: add them to the slide cart's wording metaobject (Translate & Adapt)
+  with defaults translated via Localazy, so a store in another language doesn't show English. Note: the store's
+  primary language can't be edited in Translate & Adapt – there the default is what customers see.
+- [ ] **Delivery title size** – the Delivery step's title ("Delivery") takes Top bar › Font size, so the cart and
+  the Delivery step look the same (the prototype has no Top bar settings: both use 20px, production's default).
 - [ ] **Accessibility of errors** – link each error to its field (`aria-describedby`, `aria-invalid`) and
   announce it to screen readers.
 
@@ -129,6 +135,16 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
 
 ## Admin
 
+- [ ] **Delivery › Other methods label (new, not in Figma)** – Shipping option › "Other methods label", default
+  "Select different shipping method" (Grouped variant: under the chosen method), with its own Font size (default
+  14px), last in the section. Shipping
+  option starts with Background color (as production's offer cards: the background before the font sizes).
+  Postal code › Error message and Banners › Info text got shorter / more accurate help texts. Update Figma
+  "37.1 Admin • Shipping Method".
+- [ ] **Delivery › Country and postal code (changed from Figma)** – Country and Postal code are one section: Country
+  label, Postal code label, Error message and one Font size for both labels and the error (as production's Terms
+  and conditions: Text and Error message share one Font size). The field's typed text stays a fixed size (as the
+  discount code field). Update Figma "37.1 Admin • Shipping Method".
 - [ ] **Delivery › Banners (changed from Figma "Banner")** – the section holds both boxes above the methods: Info text
   (was Text), Error text (was Shipping method › Error message) and one Font size for both boxes (the error box had a
   fixed 14px). Shipping method keeps Title and Font size; Postal code › Error message stays with its field. Update
@@ -144,8 +160,10 @@ Which `Rounding` kind each new element uses (agreed for the prototype, `--sf-cor
   (e.g. a default color after a hover color) shows the preview as at first. Show border: turning it on shows where
   the border is seen, turning it off puts the preview back. The Cart / Delivery step a field picks stays (Totals,
   Checkout buttons). Leaving a section resets the preview to its default state. Per section:
-  - Delivery: Error message → postal code error; Info text → no postal code (info box); Error text → shipping
-    method error; Banners font size → the info box unless an error box shows; Shipping option → the methods;
+  - Delivery: Error message and Country and postal code › Font size → postal code error; Info text → no postal code (info box); Error text → shipping
+    method error; Banners font size → the info box unless an error box shows; Shipping option → the methods
+    (Description and price font size: each method with a sample description, the preview's methods have none;
+    Other methods label and its Font size: a method chosen);
     Change link → the pickup method chosen. Other states by clicking in the preview, as before.
   - Design: Error message color → stock error (Figma 10745:37042, Shopify's message as in production); Checkmark
     color → the Terms and conditions checkbox checked (even without T&C on); Accent color → the same and the
